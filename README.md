@@ -1,0 +1,28 @@
+# GUNMUNCH
+
+**Genre:** Top-down action survival / survivor-like / roguelite RPG  
+**Stack:** TypeScript + HTML5 Canvas + Vite  
+**Status:** Pre-production and design documentation
+
+Gunmunch is a top-down survival action game inspired by the broad gameplay structure of Survivor.io. The player moves freely through a continuous, expansive-feeling world while hostile creatures spawn around the player and relentlessly approach. Weapons attack automatically; the player focuses on movement, positioning, collecting XP and choosing upgrades.
+
+## Documentation
+- [Game Design Document](docs/GAME_DESIGN_DOCUMENT.md)
+- [Gameplay Systems](docs/GAMEPLAY_SYSTEMS.md)
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Development Roadmap](docs/ROADMAP.md)
+- [Visual Direction](docs/VISUAL_DIRECTION.md)
+- [Claude Implementation Brief](docs/CLAUDE_PROMPT.md)
+- [Visual concept assets](assets/)
+
+## Core pillars
+1. A world much larger than the visible screen, with a smooth player-follow camera.
+2. Constant enemy pressure from off-screen spawn locations.
+3. Automatic weapons, satisfying combat and readable enemy behaviors.
+4. Roguelite run builds through XP, randomized level-up choices and weapon evolution.
+5. Long-term progression through survivors, equipment, fusion, Tech Parts, pets, collections, missions and a hub.
+
+## Important
+Gunmunch is not a tower-defense game and not a small fixed arena. The player is free to move through a large continuous world. Survivor.io is a genre/system reference only. Use original characters, art, names, UI, icons, sounds and content.
+
+Build the core gameplay first. Do not implement every meta system in the first milestone. Read the docs in order, then follow the roadmap.
