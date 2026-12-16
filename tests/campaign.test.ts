@@ -6,7 +6,8 @@ import { CACHE_RULES } from '../src/data/pickups';
 import { SPAWN_RULES } from '../src/data/spawnTimeline';
 import { XP_CURVE, xpToNextLevel } from '../src/data/xpCurve';
 import { PLAYER_BASE } from '../src/data/player';
-import { CAMPAIGN, CHAPTER_1, findMission, MISSION_1, MISSION_3 } from '../src/data/missions';
+import { MISSION_1, MISSION_3 } from '../src/data/missions';
+import { CAMPAIGN, CHAPTER_1, findMission } from '../src/data/maps';
 import { challengeUnlocked, missionStatus } from '../src/game/campaign';
 import { applyRun, type RunRewards } from '../src/meta/profile';
 import { Random } from '../src/core/Random';
@@ -126,7 +127,7 @@ describe('chapter 1 missions', () => {
         expect(m.challenges.length).toBeGreaterThan(0);
       }
     }
-    expect(CHAPTER_1.missions.map((m) => m.title)).toEqual(['Outskirts', 'Gridlock', 'Last Light']);
+    expect(CHAPTER_1.missions.map((m) => m.title).slice(0, 3)).toEqual(['Outskirts', 'Gridlock', 'Last Light']);
   });
 
   it('an elite beat can spawn several elites (Mission 3: two Elite Crushers)', () => {

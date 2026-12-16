@@ -1,4 +1,4 @@
-import { ABANDONED_CITY } from '../data/biomes';
+import { stageBiome, THEMES } from '../data/themes';
 import { GORGEMAW } from '../data/bosses';
 import type { MissionDef } from '../data/missions';
 import type { Bundle } from './bundle';
@@ -10,6 +10,8 @@ export interface DungeonDef {
   name: string;
   icon: string;
   color: string;
+  /** Map theme the dungeon is drawn with. */
+  theme: string;
   /** Campaign mission whose clear opens this dungeon. */
   unlockMission: string;
   /** Reward for clearing stage `stage` (1-based). */
@@ -24,13 +26,14 @@ export const DUNGEON_RULES = {
 } as const;
 
 export const DUNGEONS: readonly DungeonDef[] = [
-  { id: 'goldVault', name: 'Gold Vault', icon: 'coin', color: '#d99c43', unlockMission: 'city-01', reward: (s) => ({ gold: 400 + 160 * (s - 1) }) },
-  { id: 'runeMine', name: 'Rune Mine', icon: 'rune', color: '#5aa8e6', unlockMission: 'city-02', reward: (s) => ({ runes: 8 + 3 * (s - 1) }) },
+  { id: 'goldVault', name: 'Gold Vault', icon: 'coin', color: '#d99c43', theme: 'desert', unlockMission: 'city-01', reward: (s) => ({ gold: 400 + 160 * (s - 1) }) },
+  { id: 'runeMine', name: 'Rune Mine', icon: 'rune', color: '#5aa8e6', theme: 'caverns', unlockMission: 'city-02', reward: (s) => ({ runes: 8 + 3 * (s - 1) }) },
   {
     id: 'armory',
     name: 'Armory',
     icon: 'chest',
     color: '#b071e8',
+    theme: 'scrap',
     unlockMission: 'city-03',
     reward: (s) => ({ chest: { kind: s >= 8 ? 'elite' : 'basic', count: 1 + Math.floor(s / 4) } }),
   },
@@ -53,7 +56,7 @@ export function dungeonMission(d: DungeonDef, stage: number): MissionDef {
     name: `${d.name} ${stage}`,
     title: `${d.name} ${stage}`,
     description: '',
-    biome: ABANDONED_CITY,
+    biome: stageBiome(THEMES.find((t) => t.id === d.theme) ?? THEMES[0]!, (stage - 1) % 7),
     boss: GORGEMAW,
     challenges: [],
     surviveTime: t,

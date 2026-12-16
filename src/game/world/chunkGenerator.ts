@@ -84,11 +84,11 @@ export function generateChunk(seed: number, cx: number, cy: number, biome: Biome
   const halfRoad = roads.width / 2;
 
   const roadH: Rect | null =
-    mod(cy, roads.everyY) === 0
+    roads.width > 0 && mod(cy, roads.everyY) === 0
       ? { minX: ox, maxX: ox + CHUNK_SIZE, minY: oy + mid - halfRoad, maxY: oy + mid + halfRoad }
       : null;
   const roadV: Rect | null =
-    mod(cx, roads.everyX) === 0
+    roads.width > 0 && mod(cx, roads.everyX) === 0
       ? { minX: ox + mid - halfRoad, maxX: ox + mid + halfRoad, minY: oy, maxY: oy + CHUNK_SIZE }
       : null;
 

@@ -15,14 +15,17 @@ import { renderDungeons } from './dungeonsPage';
 import { renderGear } from './gearPage';
 import { renderShop } from './shopPage';
 import { renderTalents } from './talentsPage';
+import { renderMap } from './mapPage';
+import { openProfile } from './profileSheet';
 
-export type TabId = 'dungeons' | 'gear' | 'battle' | 'talents' | 'shop';
+export type TabId = 'dungeons' | 'hero' | 'battle' | 'map' | 'shop';
+export type HeroTab = 'gear' | 'talents';
 
 const TABS: readonly { id: TabId; icon: string; label: string }[] = [
   { id: 'dungeons', icon: 'door', label: 'Dungeons' },
-  { id: 'gear', icon: 'armor', label: 'Gear' },
+  { id: 'hero', icon: 'armor', label: 'Hero' },
   { id: 'battle', icon: 'battle', label: 'Battle' },
-  { id: 'talents', icon: 'tree', label: 'Talents' },
+  { id: 'map', icon: 'map', label: 'Map' },
   { id: 'shop', icon: 'shop', label: 'Shop' },
 ];
 
@@ -42,7 +45,7 @@ export interface HubCtx {
   readonly el: HTMLElement;
   update(change: (d: SaveData) => void): void;
   refresh(): void;
-  go(tab: TabId): void;
+  go(tab: TabId, sub?: HeroTab): void;
   openSheet(cls: string, html: string, bind?: (el: HTMLElement) => void): HTMLElement;
   closeSheet(): void;
   showRewards(bundle: Bundle, grant?: GrantResult, from?: Element | null): void;
@@ -50,6 +53,9 @@ export interface HubCtx {
   start(req: StartRequest): void;
   isDebug(): boolean;
   secretTap(): void;
+  /** Linked-account save (simulated cloud), and restoring it. */
+  readCloud(): SaveData | null;
+  restore(data: SaveData): void;
 }
 
 /**
@@ -66,6 +72,7 @@ export class Hub implements HubCtx {
   private readonly sheetHost: HTMLDivElement;
   private readonly battle: BattlePage;
   private tab: TabId = 'battle';
+  private heroTab: HeroTab = 'gear';
   private taps: number[] = [];
 
   constructor(
@@ -103,7 +110,7 @@ export class Hub implements HubCtx {
 
   show(tab: TabId = this.tab): void {
     this.el.hidden = false;
-    this.go(tab, true);
+    this.go(tab, undefined, true);
   }
 
   hide(): void {
@@ -118,6 +125,15 @@ export class Hub implements HubCtx {
 
   isDebug(): boolean {
     return this.cb.isDebug();
+  }
+
+  readCloud(): SaveData | null {
+    return this.repo.readCloud();
+  }
+
+  restore(data: SaveData): void {
+    this.repo.replace(data);
+    this.refresh();
   }
 
   start(req: StartRequest): void {
@@ -135,7 +151,9 @@ export class Hub implements HubCtx {
     }
   }
 
-  go(tab: TabId, instant = false): void {
+  go(tab: TabId, sub?: HeroTab | boolean, instant = false): void {
+    if (typeof sub === 'boolean') instant = sub;
+    else if (sub) this.heroTab = sub;
     const from = TABS.findIndex((t) => t.id === this.tab);
     const to = TABS.findIndex((t) => t.id === tab);
     if (tab !== 'battle') this.battle.stop();
@@ -173,7 +191,10 @@ export class Hub implements HubCtx {
         <span class="pill" data-cur="gems">${ico('gem')}<b data-value="0">0</b></span>
         <span class="pill" data-cur="runes">${ico('rune')}<b data-value="0">0</b></span>
       </div>`;
-    this.top.querySelector('.avatar')?.addEventListener('click', () => this.secretTap());
+    this.top.querySelector('.avatar')?.addEventListener('click', () => {
+      this.secretTap();
+      if (!this.sheetHost.querySelector('.sheet-profile')) openProfile(this);
+    });
   }
 
   private renderTop(): void {
@@ -240,16 +261,49 @@ export class Hub implements HubCtx {
       case 'dungeons':
         renderDungeons(this, el);
         break;
-      case 'gear':
-        renderGear(this, el);
+      case 'hero':
+        this.renderHero(el);
         break;
-      case 'talents':
-        renderTalents(this, el);
+      case 'map':
+        renderMap(this, el);
         break;
       case 'shop':
         renderShop(this, el);
         break;
     }
+  }
+
+  /** Gear and Talents share one tab: a two-way switch on top, swipe to flip. */
+  private renderHero(el: HTMLElement): void {
+    const t = this.heroTab;
+    el.innerHTML = `
+      <div class="seg" style="--seg:${t === 'gear' ? 0 : 1}">
+        <i class="seg-pill"></i>
+        <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>Gear</span></button>
+        <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>Talents</span>${tabDots(this.data).talents ? '<i class="dot"></i>' : ''}</button>
+      </div>
+      <div class="hero-body is-${t}"></div>`;
+    const body = el.querySelector<HTMLElement>('.hero-body')!;
+    if (t === 'gear') renderGear(this, body);
+    else renderTalents(this, body);
+    const flip = (to: HeroTab): void => {
+      if (to === this.heroTab) return;
+      this.heroTab = to;
+      this.page.dataset.dir = to === 'talents' ? 'right' : 'left';
+      this.renderPage();
+    };
+    el.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => flip(b.dataset.hero as HeroTab)));
+    let x0 = 0;
+    let y0 = 0;
+    body.addEventListener('touchstart', (e) => {
+      x0 = e.touches[0]?.clientX ?? 0;
+      y0 = e.touches[0]?.clientY ?? 0;
+    }, { passive: true });
+    body.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches[0]?.clientX ?? 0) - x0;
+      const dy = (e.changedTouches[0]?.clientY ?? 0) - y0;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) flip(dx < 0 ? 'talents' : 'gear');
+    }, { passive: true });
   }
 
   // ---------------------------------------------------------------- sheets

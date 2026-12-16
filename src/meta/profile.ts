@@ -1,12 +1,13 @@
 import type { StatModifier } from '../combat/stats/StatBlock';
 import type { Random } from '../core/Random';
+import { findMission } from '../data/maps';
 import { calculateRewards, type RunReport } from '../game/rewards';
 import { emptyRecord, type SaveData } from '../persistence/SaveRepository';
 import { addAccountXp, ACCOUNT_RULES } from './account';
 import type { Bundle } from './bundle';
 import { DUNGEON_RULES, type DungeonDef } from './dungeons';
 import { activeEvent } from './events';
-import { canUpgradeGear, gearModifiers, gearUpgradeCost, rollGear, type ChestKind, type GearItem } from './gear';
+import { canFuse, canUpgradeGear, fusePartners, gearModifiers, gearUpgradeCost, nextRarity, RARITIES, rollGear, type ChestKind, type GearItem } from './gear';
 import { countQuest, DAILY_QUESTS, questProgress, refreshQuests, WEEKLY_QUESTS, type QuestMetric } from './quests';
 import { rankReward, runScore, weeklyBoard } from './ranking';
 import { findOffer, SHOP, type ShopSectionId } from './shop';
@@ -157,11 +158,30 @@ export function salvageGear(save: SaveData, uid: number): Bundle | null {
   const item = save.gear.items[idx];
   if (!item || Object.values(save.gear.equipped).includes(uid)) return null;
   save.gear.items.splice(idx, 1);
-  const r = ['common', 'rare', 'epic', 'legendary'].indexOf(item.rarity) + 1;
+  const r = RARITIES.indexOf(item.rarity) + 1;
   const back = { runes: 2 * r * r + item.level, gold: 30 * r * item.level };
   save.wallet.runes += back.runes;
   save.wallet.gold += back.gold;
   return back;
+}
+
+/**
+ * Fuses `uid` with three copies of the same slot and rarity: it becomes the
+ * next rarity at level 1 (whatever the levels were) and keeps its uid, so it
+ * stays equipped if it was. The partners are removed.
+ */
+export function fuseGear(save: SaveData, uid: number): GearItem | null {
+  const item = save.gear.items.find((i) => i.uid === uid);
+  const eq = Object.values(save.gear.equipped);
+  if (!item || !canFuse(save.gear.items, item, eq)) return null;
+  const gone = new Set(fusePartners(save.gear.items, item, eq).map((p) => p.uid));
+  save.gear.items = save.gear.items.filter((i) => !gone.has(i.uid));
+  if (gone.has(save.gear.equipped[item.slot] ?? -1)) save.gear.equipped[item.slot] = uid;
+  item.rarity = nextRarity(item.rarity)!;
+  item.level = 1;
+  save.stats.fusions++;
+  countQuest(save.quests, 'upgrades', 1);
+  return item;
 }
 
 // ---------------------------------------------------------------- talents
@@ -224,8 +244,10 @@ export interface RunContext {
 export function runRewards(save: Readonly<SaveData>, report: RunReport, now: Date, ctx: RunContext = {}): RunRewards {
   const base = calculateRewards(report);
   const ev = activeEvent(now);
-  const gold = Math.floor(base.gold * (1 + talentMetaBonus(save.talents, 'goldPct')) * ev.goldMul);
-  const accountXp = Math.floor(base.battleXp * (1 + talentMetaBonus(save.talents, 'xpPct')) * ev.xpMul);
+  // Later maps pay more: +20% per map.
+  const mapMul = 1 + 0.2 * (findMission(report.missionId)?.map ?? 0);
+  const gold = Math.floor(base.gold * mapMul * (1 + talentMetaBonus(save.talents, 'goldPct')) * ev.goldMul);
+  const accountXp = Math.floor(base.battleXp * mapMul * (1 + talentMetaBonus(save.talents, 'xpPct')) * ev.xpMul);
   const gems = report.elitesKilled * ev.gemsPerElite;
   const extra = ctx.dungeon && report.outcome === 'victory' ? ctx.dungeon.def.reward(ctx.dungeon.stage) : null;
   return { gold, accountXp, gems, extra };
@@ -254,7 +276,13 @@ export function applyRun(save: SaveData, report: RunReport, rewards: RunRewards,
     );
     g.gear.push(...more.gear);
   }
-  save.stats.runs++;
+  const st = save.stats;
+  st.runs++;
+  st.kills += report.kills;
+  st.elites += report.elitesKilled;
+  st.bosses += report.bossDefeated ? 1 : 0;
+  st.victories += report.outcome === 'victory' ? 1 : 0;
+  st.playSeconds += Math.round(report.time);
   const metrics: [QuestMetric, number][] = [
     ['runs', 1],
     ['kills', report.kills],
@@ -289,11 +317,16 @@ export function applyRun(save: SaveData, report: RunReport, rewards: RunRewards,
 }
 
 /** True when any hub tab has something to do (red dots). */
-export function tabDots(save: Readonly<SaveData>): Record<'shop' | 'gear' | 'talents' | 'dungeons', boolean> {
+export function tabDots(save: Readonly<SaveData>): Record<'shop' | 'hero' | 'talents' | 'dungeons' | 'map', boolean> {
+  const eq = Object.values(save.gear.equipped);
+  const gear =
+    save.gear.items.some((i) => !eq.includes(i.uid) && !save.gear.equipped[i.slot]) ||
+    save.gear.items.some((i) => canFuse(save.gear.items, i, eq));
   return {
     shop: SHOP.some((s) => videosLeft(save, s.id) > 0),
-    gear: save.gear.items.some((i) => !Object.values(save.gear.equipped).includes(i.uid) && !save.gear.equipped[i.slot]),
+    hero: gear,
     talents: false,
     dungeons: false,
+    map: false,
   };
 }

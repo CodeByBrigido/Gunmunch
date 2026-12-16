@@ -83,3 +83,8 @@ export function flyIcons(root: HTMLElement, iconHtml: string, from: Element, to:
     ).onfinish = () => el.remove();
   }
 }
+
+/** Escapes text for HTML templates (player-entered names). */
+export function esc(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}

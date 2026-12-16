@@ -11,7 +11,30 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 3 — XP and builds | ✅ Done |
 | 4 — Mission pacing (MVP) | ✅ Done — **MVP complete** |
 | 5 — Campaign content | ✅ Done |
-| 6 — Hub and permanent progression | ✅ Done (in review) |
+| 6 — Hub and permanent progression | ✅ Done |
+| 6.1 — Maps, Hero tab, fusion, profile | ✅ Done (in review) |
+
+---
+
+## Phase 6.1 — Maps, Hero tab, fusion, profile ✅
+
+**Owner feedback on Phase 6, delivered:**
+- **Bottom nav:** Dungeons · **Hero** · Battle · **Map** · Shop. Hero holds **Gear** and **Talents** behind a two-way switch (tap or swipe).
+- **Map tab — 10 maps × 7 stages** (`src/data/themes.ts`, `src/data/maps.ts`): Abandoned City, Toxic Bog, Scorched Dunes, Frozen Reach, Verdant Ruins, Rust Yard, Crystal Hollows, Ember Rift, Drowned Docks, The Hive.
+  - Each theme has its ground and road colours, its own props (rock, crystal, pine, cactus, mushroom, log, barrel, bones, pool, pod, spire, plus the city props recoloured) and an **enemy skin**: a recolour plus an accessory (spores, horns, frost, bolts, crystals, embers). Each map has its own boss name.
+  - Each of the 7 stages is a different scene of the theme: ground shade, dominant props, density and roads (grid / sparse / none).
+  - Stages unlock in order; map N+1 opens after N-7. Enemy HP +25% per map and +7% per stage; stage 7 has a stronger boss. Rewards +20% per map. Enemy mix leans per theme.
+  - Map list → path of 7 nodes (boss last) → picking a stage sets it on the Battle card. The first three city stages keep their ids, so old progress stays.
+  - Dungeons use themes too (Gold Vault → dunes, Rune Mine → hollows, Armory → rust yard).
+  - Rendering: shared sprites are recoloured once with a colour matrix when rasterised (`SpriteCache` `tint` / `post`), so themes cost nothing per frame.
+- **Shop rebalance:** Elite Crate odds now 84% rare / 15% epic / 1% legendary (5 crates for 990 rarely give a legendary); **Legend Crate** (1,200) always gives a legendary. New top rarity **Mythic** (fusion only).
+- **Gear:** filter chips per slot; **Fusion**: 4 items of the same slot and rarity → 1 of the next rarity at level 1 (the equipped one stays equipped). Bag items that can fuse show a badge.
+- **Roulette:** the video button reads **"Spin again"**, glows and bobs.
+- **Results:** **"Bonus ×2"** video button and a **"Home"** button; no retry button.
+- **Profile** (tap the avatar): editable name (also shown on the ranking), level, lifetime stats, **17 achievements** with gem rewards, and **Google Play** link → "Account linked". Linking is simulated in this web build: the save is mirrored to a cloud slot and can be restored when linking again (real Play Games saved games come with the native app).
+- Save gains `stats` counters, `profile` and `selected` (merged with defaults, no version bump).
+
+**Verification:** `npm run check` — 155 tests (new `tests/maps.test.ts`); both builds; Playwright smoke on Pixel 7: map list, map path, stage pick, Hero gear/filters/fusion, talents switch, profile/link/awards, roulette, results; in-run screenshots of 9 themes. No console errors.
 
 ---
 

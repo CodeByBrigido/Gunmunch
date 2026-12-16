@@ -1,6 +1,6 @@
 import { CHALLENGE_REWARD_MUL } from '../../data/challenges';
-import { CHAPTER_1 } from '../../data/missions';
-import { challengeUnlocked, missionStatus } from '../../game/campaign';
+import { missionCode } from '../../data/missions';
+import { challengeUnlocked, mapOf, selectedStage, stageStatus } from '../../game/campaign';
 import { addAccountXp } from '../../meta/account';
 import { activeEvent, eventTimeLeft } from '../../meta/events';
 import { claimableCount } from '../../meta/quests';
@@ -13,7 +13,6 @@ import { openEvents, openQuests, openRanking } from './sheets';
 /** Home tab: hero scene, side shortcuts, chapter path and the big Play button. */
 export class BattlePage {
   private readonly showcase = new MenuShowcase();
-  private selected = -1;
   private challenge = false;
   private timer = 0;
 
@@ -26,23 +25,20 @@ export class BattlePage {
 
   render(el: HTMLElement): void {
     const d = this.ctx.data;
-    const missions = CHAPTER_1.missions;
-    if (this.selected < 0) {
-      this.selected = missions.findIndex((_, i) => missionStatus(CHAPTER_1, i, d) === 'available');
-      if (this.selected < 0) this.selected = missions.length - 1;
-    }
-    const i = this.selected;
-    const m = missions[i]!;
-    const status = missionStatus(CHAPTER_1, i, d);
+    const m = selectedStage(d);
+    const map = mapOf(m);
+    const missions = map.missions;
+    const i = m.stage ?? 0;
+    const status = stageStatus(m, d);
     const canChallenge = status !== 'locked' && challengeUnlocked(m, d);
     if (!canChallenge) this.challenge = false;
     const ev = activeEvent();
     const quests = claimableCount(d.quests);
     const nodes = missions
       .map((mm, k) => {
-        const st = missionStatus(CHAPTER_1, k, d);
-        const inner = st === 'locked' ? ico('lock') : st === 'cleared' ? ico('check') : `<b>${k + 1}</b>`;
-        return `<button type="button" class="route-node is-${st}${k === i ? ' is-selected' : ''}" data-index="${k}" aria-label="${mm.title}">${inner}</button>`;
+        const st = stageStatus(mm, d);
+        const inner = st === 'locked' ? ico('lock') : k === 6 ? ico('boss') : st === 'cleared' ? ico('check') : `<b>${k + 1}</b>`;
+        return `<button type="button" class="route-node is-${st}${k === i ? ' is-selected' : ''}${k === 6 ? ' is-boss' : ''}" data-index="${k}" aria-label="${mm.title}">${inner}</button>`;
       })
       .join('<i class="route-link"></i>');
     const rec = d.missions[m.id];
@@ -58,9 +54,10 @@ export class BattlePage {
         </div>
         <h1 class="battle-logo">GUNMUNCH</h1>
       </div>
-      <section class="stage-card is-${status}${this.challenge ? ' is-challenge' : ''}">
+      <section class="stage-card is-${status}${this.challenge ? ' is-challenge' : ''}" style="--mc:${map.theme.color};--mc2:${map.theme.color2}">
+        <button type="button" class="stage-map" data-gomap>${ico(map.theme.icon)}<span>${map.theme.name}</span>${ico('map')}</button>
         <div class="route">${nodes}</div>
-        <h2 class="stage-title"><small>1-${i + 1}</small>${m.title}</h2>
+        <h2 class="stage-title"><small>${missionCode(m)}</small>${m.title}</h2>
         <div class="stage-meta">
           ${status === 'cleared' && rec ? `<span>${ico('clock')}${Math.floor(rec.bestTime / 60)}:${String(Math.floor(rec.bestTime % 60)).padStart(2, '0')}</span>` : ''}
           ${rec && rec.bestKills ? `<span>${ico('skull')}${rec.bestKills}</span>` : ''}
@@ -81,10 +78,13 @@ export class BattlePage {
     el.querySelector('.battle-logo')?.addEventListener('click', () => this.ctx.secretTap());
     el.querySelectorAll<HTMLButtonElement>('.route-node').forEach((b) =>
       b.addEventListener('click', () => {
-        this.selected = Number(b.dataset.index);
+        const target = missions[Number(b.dataset.index)]!;
+        if (stageStatus(target, this.ctx.data) === 'locked') return;
+        this.ctx.update((s) => (s.selected = target.id));
         this.ctx.refresh();
       }),
     );
+    el.querySelector('[data-gomap]')?.addEventListener('click', () => this.ctx.go('map'));
     el.querySelector('[data-chal]')?.addEventListener('click', () => {
       this.challenge = !this.challenge;
       this.ctx.refresh();

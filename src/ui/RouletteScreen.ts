@@ -47,7 +47,7 @@ export class RouletteScreen {
       </div>
       <div class="wheel-result"></div>
       <div class="wheel-actions">
-        <button type="button" class="btn-respin" data-respin hidden>${ico('video')}<span>${ico('recycle')}</span></button>
+        <button type="button" class="btn-respin" data-respin hidden>${ico('video')}<b>Spin again</b></button>
         <button type="button" class="btn-go" data-go hidden>${ico('play')}</button>
       </div>`;
     const wheel = this.el.querySelector<HTMLDivElement>('.wheel')!;

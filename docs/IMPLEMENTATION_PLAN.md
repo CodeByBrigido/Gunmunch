@@ -130,6 +130,9 @@ Home hub with a 5-tab bottom nav (Dungeons, Gear, Battle, Talents, Shop); daily 
 **Owner decisions in this phase:** XP per level grows 30% compound; elites shoot; few texts, lots of motion.
 **Exit:** every hub tab works offline with the save persisting.
 
+### Phase 6.1 — Maps and polish
+10 themed maps × 7 stages on a Map tab, Hero tab (Gear + Talents), gear fusion and filters, crate rebalance with a Mythic rarity, profile with achievements and a (simulated) Google Play link.
+
 ### After that
 Balance pass on the meta economy → first weapon evolution → Roadmap Phases 7–9 → native wrap (e.g. Capacitor).
 

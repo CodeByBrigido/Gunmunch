@@ -10,6 +10,12 @@ import type { QuestBook } from '../meta/quests';
  */
 export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'gunmunch.save';
+/**
+ * Stand-in for the Google Play cloud save: while the account is linked every
+ * write is mirrored here, and linking again can restore it. The native app
+ * replaces this with Play Games saved games.
+ */
+export const CLOUD_KEY = 'gunmunch.cloud';
 
 export interface MissionRecord {
   clears: number;
@@ -40,7 +46,11 @@ export interface SaveData {
   };
   ranking: { week: string; best: number; lastReward: string };
   /** Lifetime counters. */
-  stats: { runs: number; ads: number };
+  stats: { runs: number; ads: number; kills: number; elites: number; bosses: number; victories: number; fusions: number; playSeconds: number };
+  /** Player name, account link (simulated until the native app) and claimed achievements. */
+  profile: { name: string; linked: boolean; claimed: Record<string, boolean> };
+  /** Stage picked on the map ('' = the furthest open stage). */
+  selected: string;
   /** Debug: every mission and dungeon unlocked. */
   unlockAll: boolean;
 }
@@ -71,7 +81,9 @@ export function emptySave(): SaveData {
     shop: { day: '', videos: {} },
     dungeons: { day: '', used: {}, videoKeys: {}, best: {} },
     ranking: { week: '', best: 0, lastReward: '' },
-    stats: { runs: 0, ads: 0 },
+    stats: { runs: 0, ads: 0, kills: 0, elites: 0, bosses: 0, victories: 0, fusions: 0, playSeconds: 0 },
+    profile: { name: 'Player', linked: false, claimed: {} },
+    selected: '',
     unlockAll: false,
   };
 }
@@ -121,6 +133,8 @@ export function migrate(raw: unknown): SaveData {
     dungeons: isObj(data.dungeons) ? { ...base.dungeons, ...data.dungeons } : base.dungeons,
     ranking: isObj(data.ranking) ? { ...base.ranking, ...data.ranking } : base.ranking,
     stats: isObj(data.stats) ? { ...base.stats, ...data.stats } : base.stats,
+    profile: isObj(data.profile) ? { ...base.profile, ...data.profile } : base.profile,
+    selected: typeof data.selected === 'string' ? data.selected : '',
     unlockAll: data.unlockAll === true,
   };
   if (data.pendingXp) out.account.xp += data.pendingXp;
@@ -160,10 +174,28 @@ export class SaveRepository {
   update(change: (data: SaveData) => void): void {
     change(this.cache);
     try {
-      this.storage.setItem(SAVE_KEY, JSON.stringify(this.cache));
+      const json = JSON.stringify(this.cache);
+      this.storage.setItem(SAVE_KEY, json);
+      if (this.cache.profile.linked) this.storage.setItem(CLOUD_KEY, json);
     } catch {
       // Storage full or blocked: progress stays for this session.
     }
+  }
+
+  /** The linked account's saved progress, if any. */
+  readCloud(): SaveData | null {
+    try {
+      const text = this.storage.getItem(CLOUD_KEY);
+      return text ? migrate(JSON.parse(text)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Replaces the whole save (cloud restore). */
+  replace(data: SaveData): void {
+    this.cache = migrate(JSON.parse(JSON.stringify(data)));
+    this.update(() => undefined);
   }
 
   private read(): SaveData {

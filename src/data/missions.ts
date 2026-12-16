@@ -45,6 +45,9 @@ export interface MissionDef {
   challenges: readonly ChallengeId[];
   /** Survival missions (dungeons): win by lasting this many seconds. */
   surviveTime?: number;
+  /** Campaign position, 0-based (map and stage), for labels like "3-5". */
+  map?: number;
+  stage?: number;
 }
 
 export interface ChapterDef {
@@ -53,12 +56,19 @@ export interface ChapterDef {
   missions: readonly MissionDef[];
 }
 
+/** "2-5": map and stage, 1-based. */
+export function missionCode(m: Pick<MissionDef, 'map' | 'stage'>): string {
+  return `${(m.map ?? 0) + 1}-${(m.stage ?? 0) + 1}`;
+}
+
 /**
  * Mission 1 — short and punchy (owner request): rush at 1:00, miniboss at
  * 2:00, mini rush at 3:00, boss at 4:00. Defeating the boss wins.
  */
 export const MISSION_1: MissionDef = {
   id: 'city-01',
+  map: 0,
+  stage: 0,
   name: 'Abandoned City — Mission 1',
   title: 'Outskirts',
   description: 'The first streets past the barricade. Learn the swarm.',
@@ -90,6 +100,8 @@ export const MISSION_1: MissionDef = {
 /** Mission 2 — runners everywhere, an elite pack, a tougher boss. */
 export const MISSION_2: MissionDef = {
   id: 'city-02',
+  map: 0,
+  stage: 1,
   name: 'Abandoned City — Mission 2',
   title: 'Gridlock',
   description: 'Jammed highways full of fast movers. Keep running.',
@@ -119,6 +131,8 @@ export const MISSION_2: MissionDef = {
 /** Mission 3 — the heaviest pressure: double elites, frequent elites, strongest boss. */
 export const MISSION_3: MissionDef = {
   id: 'city-03',
+  map: 0,
+  stage: 2,
   name: 'Abandoned City — Mission 3',
   title: 'Last Light',
   description: 'The nest at the heart of the city. Everything comes at once.',
@@ -145,15 +159,3 @@ export const MISSION_3: MissionDef = {
   ],
 };
 
-export const CHAPTER_1: ChapterDef = {
-  id: 'chapter-1',
-  name: 'Chapter 1 — Abandoned City',
-  missions: [MISSION_1, MISSION_2, MISSION_3],
-};
-
-export const CAMPAIGN: readonly ChapterDef[] = [CHAPTER_1];
-
-export function findMission(id: string): MissionDef | undefined {
-  for (const ch of CAMPAIGN) for (const m of ch.missions) if (m.id === id) return m;
-  return undefined;
-}

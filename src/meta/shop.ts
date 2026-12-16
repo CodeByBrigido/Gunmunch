@@ -37,7 +37,7 @@ export const SHOP: readonly ShopSection[] = [
       { id: 'c-5', give: { chest: { kind: 'basic', count: 5 } }, price: { gems: 270 }, size: 2, tag: '-10%' },
       { id: 'c-e1', give: { chest: { kind: 'elite', count: 1 } }, price: { gems: 220 }, size: 2 },
       { id: 'c-e5', give: { chest: { kind: 'elite', count: 5 } }, price: { gems: 990 }, size: 3, tag: '-10%' },
-      { id: 'c-l1', give: { chest: { kind: 'legend', count: 1 } }, price: { gems: 1200 }, size: 3, tag: 'HOT' },
+      { id: 'c-l1', give: { chest: { kind: 'legend', count: 1 } }, price: { gems: 1200 }, size: 3, tag: 'LEGEND' },
     ],
   },
   {

@@ -5,7 +5,7 @@ import { DAILY_QUESTS, questProgress, WEEKLY_QUESTS, type QuestDef } from '../..
 import { rankReward, weeklyBoard } from '../../meta/ranking';
 import { formatCountdown, msToNextDay, msToNextWeek } from '../../meta/time';
 import { CHESTS } from '../../meta/gear';
-import { fmt } from '../fx';
+import { fmt, esc } from '../fx';
 import { ico } from '../icons';
 import type { HubCtx } from './Hub';
 
@@ -127,7 +127,7 @@ export function openRanking(ctx: HubCtx): void {
       const medal = pos <= 3 ? ico(`medal${pos}`) : `<b>${pos}</b>`;
       return `<li class="rank-row${e.isPlayer ? ' is-me' : ''}" style="--i:${Math.min(i, 12)}">
         <span class="rank-pos">${medal}</span>
-        <span class="rank-name">${e.name}<small>Lv ${e.level}</small></span>
+        <span class="rank-name">${e.isPlayer ? esc(d.profile.name) : e.name}<small>Lv ${e.level}</small></span>
         <span class="rank-score">${fmt(e.score)}</span>
       </li>`;
     })

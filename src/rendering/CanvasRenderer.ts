@@ -8,44 +8,30 @@ import { GroundLayer } from './GroundLayer';
 import { PALETTE } from './palette';
 import { SpriteCache } from './SpriteCache';
 import { orbPosition } from '../combat/weapons/behaviors/orbit';
-import { ELITE_ATTACK, type EnemyId } from '../data/enemies';
+import { ELITE_ATTACK } from '../data/enemies';
+import { CITY_LOOK } from '../data/biomes';
 import { eliteWindup } from '../game/systems/eliteAI';
 import type { BossBrain } from '../game/entities/BossBrain';
-import type { SpriteDef } from './SpriteCache';
+import { themeSprites, type ThemeSprites } from './themeSprites';
 import {
-  CRUSHER_SPRITE,
   ELITE_AURA_SPRITE,
-  GORGEMAW_SPRITE,
   HOSTILE_SHOT_SPRITE,
   MEDKIT_SPRITE,
   CACHE_SPRITE,
   CACHE_GLOW_SPRITE,
   MAGNET_SPRITE,
   BOMB_SPRITE,
-  MITE_SPRITE,
-  SKITTER_SPRITE,
   DART_SPRITE,
   ORB_SPRITE,
   PELLET_SPRITE,
-  DECAL_SPRITES,
   ENEMY_DIRECTIONS,
-  HUSK_SPRITE,
   PLAYER_SPRITE,
   PROJECTILE_DIRECTIONS,
-  PROP_OVERLAYS,
-  PROP_SPRITES,
   XP_CRYSTAL_SPRITE,
 } from './sprites';
 
 const TAU = Math.PI * 2;
 
-const ENEMY_SPRITES: Record<EnemyId, SpriteDef> = {
-  husk: HUSK_SPRITE,
-  skitter: SKITTER_SPRITE,
-  crusher: CRUSHER_SPRITE,
-  mite: MITE_SPRITE,
-  gorgemaw: GORGEMAW_SPRITE,
-};
 const ELITE_SCALE = 1.3;
 const SHAKE_TIME = 0.22;
 
@@ -81,6 +67,8 @@ export class CanvasRenderer {
   private shakeLeft = 0;
   private shakeAmp = 0;
   private lastFrame = 0;
+  private theme: ThemeSprites = themeSprites(CITY_LOOK);
+  private lookKey = CITY_LOOK.key;
   readonly stats: RenderStats = { enemiesDrawn: 0, chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
 
   constructor(
@@ -111,6 +99,14 @@ export class CanvasRenderer {
       camX += (Math.random() * 2 - 1) * k;
       camY += (Math.random() * 2 - 1) * k;
     }
+    const look = state.config.biome.look;
+    if (look.key !== this.lookKey) {
+      this.lookKey = look.key;
+      this.theme = themeSprites(look);
+      this.ground.setLook(look);
+      this.sprites.clear();
+    }
+    const theme = this.theme;
     const s = viewport.renderScale;
     this.sprites.setScale(s);
 
@@ -135,7 +131,7 @@ export class CanvasRenderer {
     for (const c of chunks) {
       for (const d of c.decals) {
         if (d.x < cull.minX || d.x > cull.maxX || d.y < cull.minY || d.y > cull.maxY) continue;
-        this.sprites.draw(ctx, DECAL_SPRITES[d.id], d.variant, d.x, d.y);
+        this.sprites.draw(ctx, theme.decals[d.id], d.variant, d.x, d.y);
         decals++;
       }
     }
@@ -144,7 +140,8 @@ export class CanvasRenderer {
     for (const c of chunks) {
       for (const o of c.obstacles) {
         if (o.x < cull.minX || o.x > cull.maxX || o.y < cull.minY || o.y > cull.maxY) continue;
-        this.sprites.draw(ctx, PROP_SPRITES[o.prop], o.variant, o.x, o.y);
+        const def = theme.props[o.prop];
+        if (def) this.sprites.draw(ctx, def, o.variant, o.x, o.y);
         props++;
       }
     }
@@ -218,9 +215,9 @@ export class CanvasRenderer {
           ctx.stroke();
         }
         this.sprites.draw(ctx, ELITE_AURA_SPRITE, 0, x, y, (e.radius + 7) / 24);
-        this.sprites.draw(ctx, ENEMY_SPRITES[e.def.id], variant, x, y, ELITE_SCALE);
+        this.sprites.draw(ctx, theme.enemies[e.def.id], variant, x, y, ELITE_SCALE);
       } else {
-        this.sprites.draw(ctx, ENEMY_SPRITES[e.def.id], variant, x, y);
+        this.sprites.draw(ctx, theme.enemies[e.def.id], variant, x, y);
       }
       enemies++;
     }
@@ -236,7 +233,7 @@ export class CanvasRenderer {
         y += Math.cos(now * 0.11) * 1.6;
       }
       const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
-      this.sprites.draw(ctx, GORGEMAW_SPRITE, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
+      this.sprites.draw(ctx, theme.enemies.gorgemaw, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
       enemies++;
     }
 
@@ -285,7 +282,7 @@ export class CanvasRenderer {
     ctx.globalAlpha = 0.92;
     for (const c of chunks) {
       for (const o of c.obstacles) {
-        const overlay = PROP_OVERLAYS[o.prop];
+        const overlay = this.theme.overlays[o.prop];
         if (!overlay) continue;
         if (o.x < cull.minX || o.x > cull.maxX || o.y < cull.minY || o.y > cull.maxY) continue;
         this.sprites.draw(ctx, overlay, o.variant, o.x, o.y);

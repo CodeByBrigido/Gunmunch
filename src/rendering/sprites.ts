@@ -8,7 +8,7 @@ import type { SpriteDef } from './SpriteCache';
  * Every sprite is drawn facing +x / unrotated and centred on the origin.
  */
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   const k = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + k, y);
@@ -19,17 +19,17 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.closePath();
 }
 
-function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
 }
 
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
+export function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
 }
 
-function fillStroke(ctx: CanvasRenderingContext2D, fill: string, stroke: string, lw: number): void {
+export function fillStroke(ctx: CanvasRenderingContext2D, fill: string, stroke: string, lw: number): void {
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = lw;
@@ -299,7 +299,7 @@ function prop(w: number, h: number, draw: (ctx: CanvasRenderingContext2D, varian
   return { w, h, draw };
 }
 
-export const PROP_SPRITES: Record<PropId, SpriteDef> = {
+export const PROP_SPRITES: Partial<Record<PropId, SpriteDef>> = {
   carH: prop(104, 64, (c, v) => drawCar(c, v, false)),
   carV: prop(64, 104, (c, v) => drawCar(c, v, true)),
   barrierH: prop(88, 32, (c, v) => drawBarrier(c, v, false)),
@@ -378,19 +378,19 @@ export const DECAL_SPRITES: Record<DecalId, SpriteDef> = {
 };
 
 /** A small, subtle ground texture tile (world units = pixels), tiled as a pattern. */
-export function createGroundTile(): HTMLCanvasElement {
+export function createGroundTile(look: { ground: string; speckLight: string; speckDark: string } = { ground: PALETTE.ground, speckLight: 'rgba(200, 215, 195, 0.05)', speckDark: 'rgba(10, 18, 20, 0.08)' }): HTMLCanvasElement {
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
-  ctx.fillStyle = PALETTE.ground;
+  ctx.fillStyle = look.ground;
   ctx.fillRect(0, 0, size, size);
   const rng = new Random(77);
   for (let i = 0; i < 900; i++) {
     const light = rng.chance(0.5);
-    ctx.fillStyle = light ? 'rgba(200, 215, 195, 0.05)' : 'rgba(10, 18, 20, 0.08)';
+    ctx.fillStyle = light ? look.speckLight : look.speckDark;
     const s = rng.range(1, 3);
     ctx.fillRect(rng.int(0, size - 1), rng.int(0, size - 1), s, s);
   }

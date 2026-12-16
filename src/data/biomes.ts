@@ -12,7 +12,18 @@ export type PropId =
   | 'rubble'
   | 'pillar'
   | 'tree'
-  | 'ruin';
+  | 'ruin'
+  | 'rock'
+  | 'crystal'
+  | 'pine'
+  | 'cactus'
+  | 'mushroom'
+  | 'log'
+  | 'barrel'
+  | 'bones'
+  | 'pool'
+  | 'pod'
+  | 'spire';
 
 export type DecalId = 'crack' | 'grass' | 'pebbles' | 'stain';
 
@@ -34,7 +45,56 @@ export interface DecalDef {
   onRoad: boolean;
 }
 
+/** Colour transform applied to a sprite when it is rasterised (hue in degrees). */
+export interface Tint {
+  hue: number;
+  sat: number;
+  bright: number;
+}
+
+/** Three colours a themed prop is drawn with. */
+export interface Material {
+  main: string;
+  dark: string;
+  light: string;
+}
+
+export type AccessoryKind = 'spores' | 'horns' | 'frost' | 'bolts' | 'crystals' | 'embers';
+
+/** How a biome looks: pure data, read by the renderer. */
+export interface BiomeLook {
+  /** Cache key for the renderer's themed sprites. */
+  key: string;
+  ground: string;
+  speckLight: string;
+  speckDark: string;
+  road: string;
+  curb: string;
+  /** Centre-line dashes (null = none). */
+  lane: string | null;
+  /** Recolours the shared city props and the ground decals. */
+  propTint: Tint | null;
+  /** Colours of the themed props (rock, crystal, ...). */
+  materials: Partial<Record<PropId, Material>>;
+  /** Enemy skin: recolour plus an accessory drawn on their backs. */
+  enemy: { tint: Tint | null; accessory: { kind: AccessoryKind; color: string } | null };
+}
+
+export const CITY_LOOK: BiomeLook = {
+  key: 'city',
+  ground: '#3c4945',
+  speckLight: 'rgba(200, 215, 195, 0.05)',
+  speckDark: 'rgba(10, 18, 20, 0.08)',
+  road: '#2e3739',
+  curb: '#5a665f',
+  lane: 'rgba(214, 168, 80, 0.55)',
+  propTint: null,
+  materials: {},
+  enemy: { tint: null, accessory: null },
+};
+
 export interface BiomeDef {
+  look: BiomeLook;
   id: string;
   name: string;
   /** Obstacles placed off-road per chunk (inclusive range). */
@@ -63,6 +123,7 @@ export interface BiomeDef {
 export const ABANDONED_CITY: BiomeDef = {
   id: 'abandoned-city',
   name: 'Abandoned City',
+  look: CITY_LOOK,
   obstaclesPerChunk: [3, 6],
   decalsPerChunk: [14, 24],
   minGap: 56,

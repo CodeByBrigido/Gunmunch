@@ -22,7 +22,6 @@ export function renderTalents(ctx: HubCtx, el: HTMLElement): void {
     return `<div class="tal-row${locked ? ' is-locked' : ''}"><span class="tal-req">${locked ? ico('lock') : ''}Lv ${lvl}</span>${cells}</div>`;
   }).join('');
   el.innerHTML = `
-    <h2 class="page-title">${ico('tree')}Talents</h2>
     <div class="tal-heads"><span></span>${TALENT_BRANCHES.map((b) => `<span class="b-${b}">${ico(BRANCH_ICON[b])}</span>`).join('')}</div>
     <div class="tal-tree">${rows}</div>`;
   el.querySelectorAll<HTMLButtonElement>('[data-tal]').forEach((b) => b.addEventListener('click', () => openTalent(ctx, b.dataset.tal ?? '')));

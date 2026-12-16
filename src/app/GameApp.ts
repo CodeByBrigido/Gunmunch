@@ -4,7 +4,7 @@ import { GameLoop } from '../core/GameLoop';
 import { hashString } from '../core/hash';
 import { applyUpgrade, buildSnapshot } from '../combat/upgrades/applyUpgrade';
 import { buildCandidates } from '../combat/upgrades/upgradePool';
-import { CHAPTER_1, MISSION_1, type MissionDef } from '../data/missions';
+import { MISSION_1, missionCode, type MissionDef } from '../data/missions';
 import { missionRunConfig, Run } from '../game/Run';
 import { buildRunReport, type RunReport } from '../game/rewards';
 import { dungeonMission } from '../meta/dungeons';
@@ -122,7 +122,6 @@ export class GameApp {
     );
     this.results = new ResultsScreen(
       uiRoot,
-      () => this.restart(true),
       () => this.showHub(),
       () => this.doublePayout(),
     );
@@ -272,7 +271,7 @@ export class GameApp {
     if (out?.grant.levelsGained) badges.push('level');
     if (r.kind === 'mission' && r.challenge) badges.push('challenge');
     const tag =
-      r.kind === 'mission' ? `1-${CHAPTER_1.missions.indexOf(r.mission) + 1} ${r.mission.title}` : `${r.dungeon.name} · Lv ${r.stage}`;
+      r.kind === 'mission' ? `${missionCode(r.mission)} ${r.mission.title}` : `${r.dungeon.name} · Lv ${r.stage}`;
     return { rewards, info: { tag, badges }, report };
   }
 

@@ -1,4 +1,5 @@
-import { CHAPTER_1 } from '../../data/missions';
+import { findMission } from '../../data/maps';
+import { missionCode } from '../../data/missions';
 import { DUNGEON_RULES, DUNGEONS } from '../../meta/dungeons';
 import { addVideoKey, canWatchForKey, dungeonKeysLeft, dungeonStage, dungeonUnlocked } from '../../meta/profile';
 import { formatCountdown, msToNextDay } from '../../meta/time';
@@ -14,9 +15,9 @@ export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
     const stage = dungeonStage(d, dg);
     const total = DUNGEON_RULES.keysPerDay + (d.dungeons.videoKeys[dg.id] ?? 0);
     const pips = Array.from({ length: total }, (_, k) => `<i class="${k < keys ? 'is-on' : ''}">${ico('key')}</i>`).join('');
-    const unlockBy = CHAPTER_1.missions.find((m) => m.id === dg.unlockMission);
+    const unlockBy = findMission(dg.unlockMission);
     const action = !open
-      ? `<span class="dg-lock">${ico('lock')}1-${CHAPTER_1.missions.indexOf(unlockBy!) + 1}</span>`
+      ? `<span class="dg-lock">${ico('lock')}${unlockBy ? missionCode(unlockBy) : ''}</span>`
       : keys > 0
         ? `<button type="button" class="btn-enter" data-enter="${dg.id}">${ico('play')}</button>`
         : canWatchForKey(d, dg)

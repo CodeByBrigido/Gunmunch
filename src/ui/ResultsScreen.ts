@@ -28,7 +28,6 @@ export class ResultsScreen {
 
   constructor(
     root: HTMLElement,
-    private readonly onRetry: () => void,
     private readonly onContinue: () => void,
     private readonly onDouble: () => Promise<boolean>,
   ) {
@@ -68,10 +67,9 @@ export class ResultsScreen {
           ${tiles.map((t, i) => `<div class="res-tile" style="--i:${i}">${ico(t.icon)}<b data-reward="${t.v}" data-value="0">0</b></div>`).join('')}
           ${rewards.extra ? `<div class="res-tile is-extra" style="--i:${tiles.length}">${bundleChips(rewards.extra)}</div>` : ''}
         </div>
-        <button type="button" class="btn-double" data-double>${ico('video')}<b>×2</b></button>
+        <button type="button" class="btn-double" data-double>${ico('video')}<b>Bonus ×2</b></button>
         <div class="res-actions">
-          <button type="button" class="btn-icon" data-retry aria-label="Retry">${ico('recycle')}</button>
-          <button type="button" class="btn-collect" data-collect>${ico('check')}</button>
+          <button type="button" class="btn-collect" data-collect>${ico('check')}<b>Home</b></button>
         </div>
       </div>`;
     this.el.hidden = false;
@@ -88,7 +86,6 @@ export class ResultsScreen {
         this.el.querySelector('.is-extra')?.insertAdjacentHTML('beforeend', '<b class="x2">×2</b>');
       } else dbl.disabled = false;
     };
-    this.el.querySelector<HTMLButtonElement>('[data-retry]')!.onclick = () => this.onRetry();
     this.el.querySelector<HTMLButtonElement>('[data-collect]')!.onclick = () => this.onContinue();
   }
 
