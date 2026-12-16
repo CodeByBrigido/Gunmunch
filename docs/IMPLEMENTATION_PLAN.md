@@ -125,11 +125,13 @@ Chapter 1 with 3 missions (Outskirts, Gridlock, Last Light) unlocked in order, m
 **Owner decisions in this phase:** quit from pause ends immediately (no confirm, no rewards); debug hidden (5 taps on the timer or logo, or `?debug=1`); player HP 80; pickup radius stays 70 (growth only from the Magnet passive); mites give half XP; shots stop at obstacles; a 3 s red warning 30 s before each beat, then the countdown.
 **Exit:** campaign playable end to end with progress persisting across reloads.
 
-### Phase 6 — Permanent progression (next)
-Spending the wallet: account level, hub/armory, permanent upgrades, save v2 with migration from v1.
+### Phase 6 — Hub and permanent progression
+Home hub with a 5-tab bottom nav (Dungeons, Gear, Battle, Talents, Shop); daily and weekly quests, weekly ranking (offline), rotating weekly events; account level; gear (6 slots, 4 rarities, upgrade with gold + runes, chests); talent tree (3 branches × 4 tiers); shop with 4 sections × 6 offers (one rewarded video each); dungeons (2-minute survival runs, daily keys); start-of-run skill roulette with a video respin; minimal results with a video ×2; save v2 with migration from v1. Ads and real-money purchases are simulated until the native wrap.
+**Owner decisions in this phase:** XP per level grows 30% compound; elites shoot; few texts, lots of motion.
+**Exit:** every hub tab works offline with the save persisting.
 
 ### After that
-First weapon evolution → Roadmap Phases 7–9 → native wrap (e.g. Capacitor).
+Balance pass on the meta economy → first weapon evolution → Roadmap Phases 7–9 → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

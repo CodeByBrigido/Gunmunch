@@ -1,4 +1,5 @@
 import './styles/main.css';
+import './styles/hub.css';
 import { GameApp } from './app/GameApp';
 import { readUrlOptions } from './app/config';
 

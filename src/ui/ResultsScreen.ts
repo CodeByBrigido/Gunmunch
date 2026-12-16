@@ -1,13 +1,28 @@
-import type { Rewards, RunReport } from '../game/rewards';
+import type { RunReport } from '../game/rewards';
+import type { RunRewards } from '../meta/profile';
+import { countUp, fmt } from './fx';
 import { formatTime } from './format';
+import { ico } from './icons';
+import { bundleChips } from './hub/sheets';
 
-export interface ResultsExtras {
-  missionName: string;
-  /** e.g. "Gridlock unlocked!", "New best time!" */
-  notes: readonly string[];
+export interface ResultsInfo {
+  /** Short tag such as "1-2 Gridlock" or "Gold Vault Lv 3". */
+  tag: string;
+  badges: readonly ('first' | 'best' | 'level' | 'challenge')[];
 }
 
-/** End of run (victory or defeat): mission stats, rewards, Continue / Retry. */
+const BADGE: Record<ResultsInfo['badges'][number], string> = {
+  first: `${ico('star')}FIRST CLEAR`,
+  best: `${ico('clock')}NEW BEST`,
+  level: `${ico('up')}LEVEL UP`,
+  challenge: `${ico('flame')}×1.5`,
+};
+
+/**
+ * End of run: a big title, four stat icons, the rewards, and a ×2 video
+ * button (victory and defeat alike). Rewards are already saved when this
+ * opens; the video adds the same amount again.
+ */
 export class ResultsScreen {
   private readonly el: HTMLDivElement;
 
@@ -15,13 +30,13 @@ export class ResultsScreen {
     root: HTMLElement,
     private readonly onRetry: () => void,
     private readonly onContinue: () => void,
+    private readonly onDouble: () => Promise<boolean>,
   ) {
     this.el = document.createElement('div');
     this.el.className = 'screen results-screen';
     this.el.hidden = true;
     this.el.dataset.ui = '';
     this.el.setAttribute('role', 'dialog');
-    this.el.setAttribute('aria-labelledby', 'results-title');
     root.appendChild(this.el);
   }
 
@@ -29,40 +44,52 @@ export class ResultsScreen {
     return !this.el.hidden;
   }
 
-  show(report: RunReport, rewards: Rewards, extras: ResultsExtras): void {
-    const won = report.outcome === 'victory';
-    this.el.dataset.outcome = report.outcome;
-    const notes = extras.notes.map((n) => `<p class="results-note">${n}</p>`).join('');
+  show(report: RunReport, rewards: RunRewards, info: ResultsInfo): void {
+    const win = report.outcome === 'victory';
+    const tiles = [
+      { icon: 'coin', v: rewards.gold },
+      { icon: 'star', v: rewards.accountXp },
+      { icon: 'gem', v: rewards.gems },
+    ].filter((t) => t.v > 0);
+    this.el.className = `screen results-screen ${win ? 'is-win' : 'is-loss'}`;
     this.el.innerHTML = `
-      <div class="panel">
-        <p class="panel-kicker">${extras.missionName}${report.challenge ? ' · <b class="tag-challenge">Challenge</b>' : ''}</p>
-        <h2 id="results-title">${won ? 'Mission complete' : 'You were overrun'}</h2>
-        ${notes}
-        <dl class="results">
-          <div><dt>Time</dt><dd>${formatTime(report.time)}</dd></div>
-          <div><dt>Kills</dt><dd>${report.kills}</dd></div>
-          <div><dt>Elites defeated</dt><dd>${report.elitesKilled}</dd></div>
-          <div><dt>Boss</dt><dd>${report.bossDefeated ? 'Defeated' : '—'}</dd></div>
-          <div><dt>Level reached</dt><dd>${report.level}</dd></div>
-        </dl>
-        <h3 class="rewards-title">Rewards${won ? '' : ' <small>(60% on defeat)</small>'}${report.challenge ? ' <small>(×1.5 Challenge)</small>' : ''}</h3>
-        <div class="rewards">
-          <div class="reward is-gold"><span class="reward-icon" aria-hidden="true"></span><b>${rewards.gold}</b><span>Gold</span></div>
-          <div class="reward is-bxp"><span class="reward-icon" aria-hidden="true"></span><b>${rewards.battleXp}</b><span>Battle XP</span></div>
+      <div class="res-inner">
+        <div class="res-burst"></div>
+        <h2 class="res-title">${win ? 'VICTORY' : 'DEFEAT'}</h2>
+        <p class="res-tag">${info.tag}</p>
+        ${info.badges.length ? `<div class="res-badges">${info.badges.map((b, i) => `<span class="res-badge" style="--i:${i}">${BADGE[b]}</span>`).join('')}</div>` : ''}
+        <div class="res-stats">
+          <span style="--i:0">${ico('clock')}<b>${formatTime(report.time)}</b></span>
+          <span style="--i:1">${ico('skull')}<b>${fmt(report.kills)}</b></span>
+          <span style="--i:2">${ico('crown')}<b>${report.elitesKilled}</b></span>
+          <span style="--i:3">${ico('up')}<b>${report.level}</b></span>
         </div>
-        <p class="panel-note">Saved on this device. Spending arrives with the hub.</p>
-        <button type="button" class="btn-primary" data-continue>Continue</button>
-        <button type="button" class="btn-secondary" data-retry>${won ? 'Play again' : 'Try again'}</button>
+        <div class="res-rewards">
+          ${tiles.map((t, i) => `<div class="res-tile" style="--i:${i}">${ico(t.icon)}<b data-reward="${t.v}" data-value="0">0</b></div>`).join('')}
+          ${rewards.extra ? `<div class="res-tile is-extra" style="--i:${tiles.length}">${bundleChips(rewards.extra)}</div>` : ''}
+        </div>
+        <button type="button" class="btn-double" data-double>${ico('video')}<b>×2</b></button>
+        <div class="res-actions">
+          <button type="button" class="btn-icon" data-retry aria-label="Retry">${ico('recycle')}</button>
+          <button type="button" class="btn-collect" data-collect>${ico('check')}</button>
+        </div>
       </div>`;
-    this.el.querySelector('[data-retry]')?.addEventListener('click', () => {
-      this.hide();
-      this.onRetry();
-    });
-    this.el.querySelector('[data-continue]')?.addEventListener('click', () => {
-      this.hide();
-      this.onContinue();
-    });
     this.el.hidden = false;
+    const nums = Array.from(this.el.querySelectorAll<HTMLElement>('[data-reward]'));
+    window.setTimeout(() => nums.forEach((n) => countUp(n, Number(n.dataset.reward), 900, 0)), 450);
+
+    const dbl = this.el.querySelector<HTMLButtonElement>('[data-double]')!;
+    dbl.onclick = async () => {
+      dbl.disabled = true;
+      if (await this.onDouble()) {
+        dbl.classList.add('is-used');
+        nums.forEach((n) => countUp(n, Number(n.dataset.reward) * 2, 700));
+        this.el.querySelectorAll('.res-tile').forEach((t) => t.classList.add('is-doubled'));
+        this.el.querySelector('.is-extra')?.insertAdjacentHTML('beforeend', '<b class="x2">×2</b>');
+      } else dbl.disabled = false;
+    };
+    this.el.querySelector<HTMLButtonElement>('[data-retry]')!.onclick = () => this.onRetry();
+    this.el.querySelector<HTMLButtonElement>('[data-collect]')!.onclick = () => this.onContinue();
   }
 
   hide(): void {

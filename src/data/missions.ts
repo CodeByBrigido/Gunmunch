@@ -43,6 +43,8 @@ export interface MissionDef {
   events: readonly MissionEvent[];
   /** Modifiers used in Challenge mode (unlocked after the first clear). */
   challenges: readonly ChallengeId[];
+  /** Survival missions (dungeons): win by lasting this many seconds. */
+  surviveTime?: number;
 }
 
 export interface ChapterDef {

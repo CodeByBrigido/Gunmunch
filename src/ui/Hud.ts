@@ -81,7 +81,9 @@ export class Hud {
 
   update(s: RunState, upcoming: MissionEvent | null): void {
     this.updateMission(s, upcoming);
-    const t = Math.floor(s.time);
+    // Survival runs (dungeons) count down to the goal instead of up.
+    const goal = s.config.mission?.surviveTime;
+    const t = goal === undefined ? Math.floor(s.time) : Math.max(0, Math.ceil(goal - s.time));
     if (t !== this.last.time) this.timeEl.textContent = formatTime((this.last.time = t));
     if (s.stats.kills !== this.last.kills) this.killsEl.textContent = String((this.last.kills = s.stats.kills));
     const p = s.progress;

@@ -8,7 +8,8 @@ import { GroundLayer } from './GroundLayer';
 import { PALETTE } from './palette';
 import { SpriteCache } from './SpriteCache';
 import { orbPosition } from '../combat/weapons/behaviors/orbit';
-import type { EnemyId } from '../data/enemies';
+import { ELITE_ATTACK, type EnemyId } from '../data/enemies';
+import { eliteWindup } from '../game/systems/eliteAI';
 import type { BossBrain } from '../game/entities/BossBrain';
 import type { SpriteDef } from './SpriteCache';
 import {
@@ -206,6 +207,16 @@ export class CanvasRenderer {
       const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
       const variant = dir * 2 + (e.flash > 0 ? 1 : 0);
       if (e.elite) {
+        const wind = eliteWindup(e);
+        if (wind > 0) {
+          // Red "about to shoot" glow that tightens as the shot comes.
+          const k = 1 - wind / ELITE_ATTACK.windup;
+          ctx.beginPath();
+          ctx.arc(x, y, e.radius + 22 - k * 12, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 70, 50, ${0.35 + k * 0.55})`;
+          ctx.lineWidth = 3 + k * 2;
+          ctx.stroke();
+        }
         this.sprites.draw(ctx, ELITE_AURA_SPRITE, 0, x, y, (e.radius + 7) / 24);
         this.sprites.draw(ctx, ENEMY_SPRITES[e.def.id], variant, x, y, ELITE_SCALE);
       } else {

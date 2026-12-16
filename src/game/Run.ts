@@ -1,3 +1,4 @@
+import type { StatModifier } from '../combat/stats/StatBlock';
 import { MISSION_1, type MissionDef } from '../data/missions';
 import { STRESS_TIMELINE } from '../data/spawnTimeline';
 import { updateProjectiles } from '../combat/projectiles';
@@ -10,6 +11,7 @@ import { MissionDirector } from './spawn/MissionDirector';
 import { SpawnDirector } from './spawn/SpawnDirector';
 import { updateBoss, updateHostileShots } from './systems/bossAI';
 import { updateCaches } from './systems/caches';
+import { updateEliteAttacks } from './systems/eliteAI';
 import { updateCameraFollow } from './systems/cameraFollow';
 import { updateContactDamage } from './systems/contactDamage';
 import { updateEffects } from './systems/effects';
@@ -21,9 +23,10 @@ import type { MoveIntent } from './types';
 const isDead = (e: { alive: boolean }): boolean => !e.alive;
 
 /** Run setup for a mission (normal or Challenge mode) with the starting weapon (loadouts arrive with the hub). */
-export function missionRunConfig(seed: number, mission: MissionDef, challenge = false): RunConfig {
+export function missionRunConfig(seed: number, mission: MissionDef, challenge = false, modifiers: readonly StatModifier[] = []): RunConfig {
   return {
     seed,
+    modifiers,
     biome: mission.biome,
     timeline: mission.segments,
     mission,
@@ -141,6 +144,7 @@ export class Run {
     // Mission beats (rush banners, miniboss, boss) and the boss state machine
     this.mission.update();
     updateBoss(s, dt);
+    updateEliteAttacks(s, dt);
     // 6. Rebuild the grid at new positions for all combat queries this tick
     s.enemyGrid.build(s.enemies.active);
     // 7. Contact damage to the player
@@ -168,7 +172,12 @@ export class Run {
       s.events.emit('playerDefeated', { time: s.time });
       return;
     }
-    if (s.config.mission && s.stats.bossesKilled > 0) {
+    const goal = s.config.mission?.surviveTime;
+    if (goal !== undefined && s.time >= goal) {
+      s.outcome = 'victory';
+      return;
+    }
+    if (s.config.mission && goal === undefined && s.stats.bossesKilled > 0) {
       s.outcome = 'victory';
       return;
     }

@@ -12,6 +12,8 @@ export interface RunReport {
   level: number;
   /** Played in Challenge mode (rewards ×1.5). */
   challenge: boolean;
+  /** Supply caches opened. */
+  caches: number;
 }
 
 export interface Rewards {
@@ -42,6 +44,7 @@ export function buildRunReport(state: RunState): RunReport {
     bossDefeated: state.stats.bossesKilled > 0,
     level: state.progress.level,
     challenge: (state.config.challenges?.length ?? 0) > 0,
+    caches: state.openedCaches.size,
   };
 }
 

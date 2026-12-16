@@ -48,6 +48,24 @@ export const ELITE_RULES = {
   massMul: 3,
 } as const;
 
+/** Elite ranged attacks (owner request: elites shoot too). */
+export const ELITE_ATTACK = {
+  /** Seconds between shots (± 0.4 random). */
+  cooldown: 3,
+  /** Red glow before firing. */
+  windup: 0.6,
+  /** First shot comes this long after the elite appears on screen. */
+  firstDelay: 1.6,
+  damage: 8,
+  radius: 7,
+  life: 3.5,
+  speed: 170,
+  fastSpeed: 260,
+  ringSpeed: 120,
+  ringCount: 10,
+  fanSpread: 0.22,
+} as const;
+
 /** Largest enemy radius (elites and boss included): sizes broad-phase queries. */
 export const MAX_ENEMY_RADIUS = Math.max(
   ...Object.values(ENEMIES).map((e) => (e.archetype === 'boss' ? e.radius : e.radius * ELITE_RULES.radiusMul)),

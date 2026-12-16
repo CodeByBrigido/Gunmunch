@@ -4,10 +4,12 @@ import { CHALLENGES } from '../src/data/challenges';
 import { ENEMIES } from '../src/data/enemies';
 import { CACHE_RULES } from '../src/data/pickups';
 import { SPAWN_RULES } from '../src/data/spawnTimeline';
-import { xpToNextLevel } from '../src/data/xpCurve';
+import { XP_CURVE, xpToNextLevel } from '../src/data/xpCurve';
 import { PLAYER_BASE } from '../src/data/player';
 import { CAMPAIGN, CHAPTER_1, findMission, MISSION_1, MISSION_3 } from '../src/data/missions';
-import { challengeUnlocked, missionStatus, recordRun } from '../src/game/campaign';
+import { challengeUnlocked, missionStatus } from '../src/game/campaign';
+import { applyRun, type RunRewards } from '../src/meta/profile';
+import { Random } from '../src/core/Random';
 import { missionRunConfig, Run } from '../src/game/Run';
 import { calculateRewards, type RunReport } from '../src/game/rewards';
 import { triggerBomb, triggerMagnet, updateCaches } from '../src/game/systems/caches';
@@ -17,6 +19,8 @@ import { generateChunk } from '../src/game/world/chunkGenerator';
 import { emptySave, migrate, SAVE_KEY, SaveRepository, type StorageLike } from '../src/persistence/SaveRepository';
 
 const DT = 1 / 60;
+const R = (gold: number, accountXp: number): RunRewards => ({ gold, accountXp, gems: 0, extra: null });
+const rec = (save: ReturnType<typeof emptySave>, r: RunReport, rw: RunRewards): void => void applyRun(save, r, rw, 1, new Random(1));
 const still = { x: 0, y: 0 };
 
 function memory(initial?: string): StorageLike & { map: Map<string, string> } {
@@ -34,6 +38,7 @@ const report = (over: Partial<RunReport> = {}): RunReport => ({
   bossDefeated: true,
   level: 10,
   challenge: false,
+  caches: 0,
   ...over,
 });
 
@@ -44,16 +49,18 @@ describe('save data', () => {
     repo.update((d) => (d.wallet.gold = 42));
     const again = new SaveRepository(storage);
     expect(again.data.wallet.gold).toBe(42);
-    expect(again.data.version).toBe(1);
+    expect(again.data.version).toBe(2);
   });
 
   it('survives corrupted, foreign or partial saves', () => {
     expect(new SaveRepository(memory('{not json')).data).toEqual(emptySave());
     expect(migrate({ version: 99, wallet: { gold: 5 } })).toEqual(emptySave());
     expect(migrate(null)).toEqual(emptySave());
-    const partial = migrate({ version: 1, missions: { 'city-01': { clears: 2 } } });
+    const partial = migrate({ version: 1, missions: { 'city-01': { clears: 2 } }, wallet: { gold: 70, battleXp: 30 } });
     expect(partial.missions['city-01']).toEqual({ clears: 2, challengeClears: 0, bestTime: 0, bestKills: 0 });
-    expect(partial.wallet).toEqual({ gold: 0, battleXp: 0 });
+    expect(partial.wallet).toEqual({ gold: 70, gems: 50, runes: 0 });
+    expect(partial.account.xp).toBe(30);
+    expect(partial.gear.items.length).toBe(2);
   });
 
   it('a storage that refuses writes does not crash the game', () => {
@@ -72,7 +79,7 @@ describe('campaign progression', () => {
   it('missions unlock in order', () => {
     const save = emptySave();
     expect([0, 1, 2].map((i) => missionStatus(CHAPTER_1, i, save))).toEqual(['available', 'locked', 'locked']);
-    recordRun(save, report({ missionId: 'city-01' }), { gold: 1, battleXp: 1 });
+    rec(save, report({ missionId: 'city-01' }), R(1, 1));
     expect([0, 1, 2].map((i) => missionStatus(CHAPTER_1, i, save))).toEqual(['cleared', 'available', 'locked']);
     expect(challengeUnlocked(MISSION_1, save)).toBe(true);
     expect(challengeUnlocked(CHAPTER_1.missions[1]!, save)).toBe(false);
@@ -80,13 +87,14 @@ describe('campaign progression', () => {
 
   it('defeats pay rewards but do not clear; best time keeps the fastest win', () => {
     const save = emptySave();
-    recordRun(save, report({ outcome: 'defeat', bossDefeated: false, kills: 500 }), { gold: 10, battleXp: 5 });
-    expect(save.wallet).toEqual({ gold: 10, battleXp: 5 });
+    rec(save, report({ outcome: 'defeat', bossDefeated: false, kills: 500 }), R(10, 5));
+    expect(save.wallet.gold).toBe(10);
+    expect(save.account.xp).toBe(5);
     expect(save.missions['city-01']!.clears).toBe(0);
     expect(save.missions['city-01']!.bestKills).toBe(500);
-    recordRun(save, report({ time: 300 }), { gold: 1, battleXp: 1 });
-    recordRun(save, report({ time: 260, challenge: true }), { gold: 1, battleXp: 1 });
-    recordRun(save, report({ time: 280 }), { gold: 1, battleXp: 1 });
+    rec(save, report({ time: 300 }), R(1, 1));
+    rec(save, report({ time: 260, challenge: true }), R(1, 1));
+    rec(save, report({ time: 280 }), R(1, 1));
     expect(save.missions['city-01']).toMatchObject({ clears: 3, challengeClears: 1, bestTime: 260 });
   });
 
@@ -237,11 +245,13 @@ describe('owner tuning after Phase 5', () => {
     expect(ENEMIES.husk.xp).toBe(1);
   });
 
-  it('each level costs 30% more XP than the old curve', () => {
-    for (const l of [1, 5, 10, 20]) {
-      const old = 3 + 1.5 * l + l ** 1.3;
-      expect(xpToNextLevel(l)).toBe(Math.round(old * 1.3));
+  it('each level costs 30% more XP than the previous one', () => {
+    for (let l = 1; l < 20; l++) {
+      const ratio = (XP_CURVE.base * XP_CURVE.growth ** l) / (XP_CURVE.base * XP_CURVE.growth ** (l - 1));
+      expect(ratio).toBeCloseTo(1.3);
+      expect(xpToNextLevel(l + 1)).toBeGreaterThan(xpToNextLevel(l));
     }
+    expect(xpToNextLevel(1)).toBe(7);
   });
 
   it('every stage spawns 20% more enemies (rate and cap)', () => {

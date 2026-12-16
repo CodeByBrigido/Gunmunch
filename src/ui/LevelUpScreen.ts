@@ -43,7 +43,7 @@ export class LevelUpScreen {
     this.el.innerHTML = `
       <div class="level-up-inner">
         <h2 id="lu-title">Level up!</h2>
-        <p class="level-up-sub">Level ${level} · choose one</p>
+        <p class="level-up-sub">Lv ${level}</p>
         <div class="cards"></div>
       </div>`;
     const list = this.el.querySelector('.cards') as HTMLDivElement;

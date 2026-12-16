@@ -1,10 +1,14 @@
+import type { GearItem, GearSlot } from '../meta/gear';
+import type { DungeonId } from '../meta/dungeons';
+import type { QuestBook } from '../meta/quests';
+
 /**
- * Versioned save data in localStorage. Phase 5 stores campaign progress and
- * the reward wallet; Phase 6 extends it (account level, survivors, gear).
- * Every load runs migrations up to the current version, and a corrupted or
- * unreadable save falls back to a fresh one instead of crashing.
+ * Versioned save data in localStorage. v1 (Phase 5) held campaign records
+ * and a wallet; v2 (Phase 6) adds the account, gems, runes, gear, talents,
+ * quests, shop and dungeon counters. Every load runs migrations up to the
+ * current version, and a corrupted save falls back to a fresh one.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'gunmunch.save';
 
 export interface MissionRecord {
@@ -18,8 +22,26 @@ export interface MissionRecord {
 export interface SaveData {
   version: typeof SAVE_VERSION;
   missions: Record<string, MissionRecord>;
-  wallet: { gold: number; battleXp: number };
-  /** Debug: every mission unlocked. */
+  wallet: { gold: number; gems: number; runes: number };
+  account: { level: number; xp: number };
+  gear: { items: GearItem[]; equipped: Partial<Record<GearSlot, number>>; nextUid: number };
+  talents: Record<string, number>;
+  quests: QuestBook;
+  /** Videos watched today per shop section, reset daily. */
+  shop: { day: string; videos: Record<string, number> };
+  dungeons: {
+    day: string;
+    /** Keys used today. */
+    used: Record<string, number>;
+    /** Bonus keys from videos today. */
+    videoKeys: Record<string, number>;
+    /** Highest stage cleared. */
+    best: Partial<Record<DungeonId, number>>;
+  };
+  ranking: { week: string; best: number; lastReward: string };
+  /** Lifetime counters. */
+  stats: { runs: number; ads: number };
+  /** Debug: every mission and dungeon unlocked. */
   unlockAll: boolean;
 }
 
@@ -29,29 +51,80 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
+/** Starting gear: a common weapon and armor, equipped. */
 export function emptySave(): SaveData {
-  return { version: SAVE_VERSION, missions: {}, wallet: { gold: 0, battleXp: 0 }, unlockAll: false };
+  return {
+    version: SAVE_VERSION,
+    missions: {},
+    wallet: { gold: 0, gems: 50, runes: 0 },
+    account: { level: 1, xp: 0 },
+    gear: {
+      items: [
+        { uid: 1, slot: 'weapon', rarity: 'common', level: 1 },
+        { uid: 2, slot: 'armor', rarity: 'common', level: 1 },
+      ],
+      equipped: { weapon: 1, armor: 2 },
+      nextUid: 3,
+    },
+    talents: {},
+    quests: { day: '', week: '', daily: {}, weekly: {} },
+    shop: { day: '', videos: {} },
+    dungeons: { day: '', used: {}, videoKeys: {}, best: {} },
+    ranking: { week: '', best: 0, lastReward: '' },
+    stats: { runs: 0, ads: 0 },
+    unlockAll: false,
+  };
 }
 
 export function emptyRecord(): MissionRecord {
   return { clears: 0, challengeClears: 0, bestTime: 0, bestKills: 0 };
 }
 
+interface SaveV1 {
+  version: 1;
+  missions?: Record<string, Partial<MissionRecord>>;
+  wallet?: { gold?: number; battleXp?: number };
+  unlockAll?: boolean;
+}
+
+/** v1 → v2: keeps records and gold; Battle XP becomes account XP. */
+function migrate1to2(v1: SaveV1): Partial<SaveData> & { pendingXp: number } {
+  return {
+    missions: v1.missions as Record<string, MissionRecord>,
+    wallet: { gold: v1.wallet?.gold ?? 0, gems: 50, runes: 0 },
+    unlockAll: v1.unlockAll === true,
+    pendingXp: v1.wallet?.battleXp ?? 0,
+  };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
 /** Brings any older save shape up to the current version. Unknown shapes start fresh. */
 export function migrate(raw: unknown): SaveData {
-  if (!raw || typeof raw !== 'object') return emptySave();
-  const data = raw as Partial<SaveData> & { version?: number };
-  // (Future: if (data.version === 1) data = migrate1to2(data); ...)
-  if (data.version !== SAVE_VERSION) return emptySave();
+  if (!isObj(raw)) return emptySave();
+  const version = raw.version;
+  let data = raw as Partial<SaveData> & { pendingXp?: number };
+  if (version === 1) data = { ...migrate1to2(raw as unknown as SaveV1), version: SAVE_VERSION };
+  else if (version !== SAVE_VERSION) return emptySave();
   const base = emptySave();
   const missions: Record<string, MissionRecord> = {};
   for (const [id, rec] of Object.entries(data.missions ?? {})) missions[id] = { ...emptyRecord(), ...rec };
-  return {
+  const out: SaveData = {
     ...base,
     missions,
     wallet: { ...base.wallet, ...data.wallet },
+    account: isObj(data.account) ? { ...base.account, ...data.account } : base.account,
+    gear: isObj(data.gear) && Array.isArray(data.gear.items) ? { ...base.gear, ...data.gear } : base.gear,
+    talents: isObj(data.talents) ? { ...(data.talents as Record<string, number>) } : {},
+    quests: isObj(data.quests) ? { ...base.quests, ...data.quests } : base.quests,
+    shop: isObj(data.shop) ? { ...base.shop, ...data.shop } : base.shop,
+    dungeons: isObj(data.dungeons) ? { ...base.dungeons, ...data.dungeons } : base.dungeons,
+    ranking: isObj(data.ranking) ? { ...base.ranking, ...data.ranking } : base.ranking,
+    stats: isObj(data.stats) ? { ...base.stats, ...data.stats } : base.stats,
     unlockAll: data.unlockAll === true,
   };
+  if (data.pendingXp) out.account.xp += data.pendingXp;
+  return out;
 }
 
 function memoryStorage(): StorageLike {

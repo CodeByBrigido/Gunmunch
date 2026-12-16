@@ -2,29 +2,43 @@ import { ENGINE_CONFIG, type UrlOptions } from './config';
 import { OrientationLock } from './OrientationLock';
 import { GameLoop } from '../core/GameLoop';
 import { hashString } from '../core/hash';
+import { applyUpgrade, buildSnapshot } from '../combat/upgrades/applyUpgrade';
+import { buildCandidates } from '../combat/upgrades/upgradePool';
 import { CHAPTER_1, MISSION_1, type MissionDef } from '../data/missions';
-import { missionStatus, recordRun } from '../game/campaign';
 import { missionRunConfig, Run } from '../game/Run';
-import { buildRunReport, calculateRewards } from '../game/rewards';
+import { buildRunReport, type RunReport } from '../game/rewards';
+import { dungeonMission } from '../meta/dungeons';
+import { applyRun, countAd, dungeonKeysLeft, grant, playerModifiers, refreshProfile, runRewards, type RunContext, type RunRewards } from '../meta/profile';
 import { SaveRepository } from '../persistence/SaveRepository';
-import { CampaignScreen } from '../ui/CampaignScreen';
 import type { MoveIntent } from '../game/types';
 import { worldToChunk } from '../game/world/ChunkManager';
 import { TouchJoystick } from '../input/TouchJoystick';
 import { CanvasRenderer } from '../rendering/CanvasRenderer';
 import { Viewport } from '../rendering/Viewport';
+import { SimulatedAds } from '../ui/AdPlayer';
 import { Banner } from '../ui/Banner';
 import { DamageFlash } from '../ui/DamageFlash';
 import { DebugOverlay } from '../ui/DebugOverlay';
+import { Hub, type StartRequest } from '../ui/hub/Hub';
 import { Hud } from '../ui/Hud';
+import { ico } from '../ui/icons';
 import { LevelUpScreen } from '../ui/LevelUpScreen';
 import { MoveHint } from '../ui/MoveHint';
 import { PauseScreen } from '../ui/PauseScreen';
-import { ResultsScreen } from '../ui/ResultsScreen';
+import { ResultsScreen, type ResultsInfo } from '../ui/ResultsScreen';
+import { RouletteScreen } from '../ui/RouletteScreen';
+
+/** What the last finished run paid, kept so the ×2 video can add it again. */
+interface Payout {
+  report: RunReport;
+  rewards: RunRewards;
+  doubled: boolean;
+}
 
 /**
- * Application shell: wires the viewport, input, simulation (Run), renderer and
- * UI, and owns the loop. Gameplay logic lives in src/game and src/combat.
+ * Application shell: wires the viewport, input, simulation (Run), renderer,
+ * the hub and in-run UI, and owns the loop. Gameplay logic lives in
+ * src/game and src/combat; meta progression in src/meta.
  */
 export class GameApp {
   private readonly viewport: Viewport;
@@ -36,12 +50,14 @@ export class GameApp {
   private readonly results: ResultsScreen;
   private readonly pauseScreen: PauseScreen;
   private readonly levelUp: LevelUpScreen;
+  private readonly roulette: RouletteScreen;
   private readonly damageFlash: DamageFlash;
   private readonly banner: Banner;
-  private readonly campaign: CampaignScreen;
+  private readonly hub: Hub;
+  private readonly ads: SimulatedAds;
   private readonly save = new SaveRepository();
-  private mission: MissionDef = MISSION_1;
-  private challenge = false;
+  private request: StartRequest = { kind: 'mission', mission: MISSION_1, challenge: false };
+  private payout: Payout | null = null;
   private hint: MoveHint | null = null;
   private readonly uiRoot: HTMLElement;
   private readonly lock: OrientationLock;
@@ -75,6 +91,7 @@ export class GameApp {
 
     this.renderer = new CanvasRenderer(ctx, this.viewport);
     this.uiRoot = uiRoot;
+    this.ads = new SimulatedAds(uiRoot, () => this.save.update((d) => countAd(d)));
 
     this.damageFlash = new DamageFlash(uiRoot);
     this.banner = new Banner(uiRoot);
@@ -84,11 +101,12 @@ export class GameApp {
       () => this.debug.toggleUnlocked(),
     );
     this.levelUp = new LevelUpScreen(uiRoot);
+    this.roulette = new RouletteScreen(uiRoot, this.ads);
     this.pauseScreen = new PauseScreen(
       uiRoot,
       () => this.resume(),
-      () => this.restart(),
-      () => this.showCampaign(),
+      () => this.restart(true),
+      () => this.showHub(),
     );
     this.run = this.createRun();
     this.run.paused = true;
@@ -104,22 +122,18 @@ export class GameApp {
     );
     this.results = new ResultsScreen(
       uiRoot,
-      () => this.restart(),
-      () => this.showCampaign(),
+      () => this.restart(true),
+      () => this.showHub(),
+      () => this.doublePayout(),
     );
-    this.campaign = new CampaignScreen(uiRoot, CHAPTER_1, {
-      onStart: (m, challenge) => this.startMission(m, challenge),
-      onSecretTap: () => {
-        this.debug.toggleUnlocked();
-        this.campaign.show(this.save.data);
-      },
-      onUnlockAll: () => {
-        this.save.update((d) => (d.unlockAll = true));
-        this.campaign.show(this.save.data);
-      },
+    this.hub = new Hub(uiRoot, this.save, this.ads, {
+      onStart: (req) => this.startRun(req),
+      onSecretTap: () => this.debug.toggleUnlocked(),
       isDebug: () => this.debug.isUnlocked,
     });
-    this.campaign.show(this.save.data);
+    const notice = this.refreshProfile();
+    this.hub.show('battle');
+    if (notice.rank) this.hub.toast(`${ico('trophy')} #${notice.rank.position} → ${ico('gem')}${notice.rank.gems}`, 'good');
 
     this.loop = new GameLoop(
       { update: (dt) => this.update(dt), render: (a, f) => this.render(a, f) },
@@ -134,43 +148,61 @@ export class GameApp {
       if (document.hidden) {
         this.pause();
         this.loop.stop();
-      } else if (!this.campaign.isOpen) {
+      } else if (!this.hub.isOpen) {
         this.loop.start();
+      } else {
+        this.refreshProfile();
+        this.hub.refresh();
       }
     });
   }
 
   start(): void {
-    // Draw one frame of the world behind the menu; the loop runs only in missions.
+    // Draw one frame of the world behind the menu; the loop runs only in runs.
     this.render(1, 0);
   }
 
-  /** Back to the mission list (from results or Quit). The world stops behind it. */
-  private showCampaign(): void {
+  private refreshProfile(): ReturnType<typeof refreshProfile> {
+    let notice: ReturnType<typeof refreshProfile> = {};
+    this.save.update((d) => (notice = refreshProfile(d, new Date())));
+    return notice;
+  }
+
+  /** Back to the hub (from results or Quit). The world stops behind it. */
+  private showHub(): void {
     this.levelUp.hide();
     this.pauseScreen.hide();
     this.results.hide();
+    this.roulette.hide();
     this.banner.clear();
     this.joystick.release();
     this.run.paused = true;
     this.loop.stop();
-    this.campaign.show(this.save.data);
+    this.refreshProfile();
+    this.hub.show();
   }
 
-  private startMission(mission: MissionDef, challenge: boolean): void {
-    this.mission = mission;
-    this.challenge = challenge;
-    this.campaign.hide();
-    this.restart();
-    // The move hint appears on the first mission only, until the first touch.
-    this.hint ??= new MoveHint(this.uiRoot);
-    if (!document.hidden) this.loop.start();
+  private startRun(req: StartRequest): void {
+    this.request = req;
+    this.hub.hide();
+    this.restart(false);
+  }
+
+  private get mission(): MissionDef {
+    const r = this.request;
+    return r.kind === 'mission' ? r.mission : dungeonMission(r.dungeon, r.stage);
+  }
+
+  private get runContext(): RunContext {
+    const r = this.request;
+    return r.kind === 'dungeon' ? { dungeon: { def: r.dungeon, stage: r.stage } } : {};
   }
 
   private createRun(): Run {
     // Each retry gets a fresh world and spawn sequence derived from the seed.
     const seed = hashString(`${this.options.seed}#${this.runCount++}`);
-    const run = new Run(missionRunConfig(seed, this.mission, this.challenge));
+    const challenge = this.request.kind === 'mission' && this.request.challenge;
+    const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data)));
     const ev = run.state.events;
     ev.on('playerDamaged', ({ amount }) => {
       const severity = amount / run.state.player.maxHp;
@@ -178,41 +210,84 @@ export class GameApp {
       this.renderer.shake(4 + Math.min(1, severity * 5) * 5);
     });
     ev.on('missionEvent', (e) => this.banner.show(e.banner, e.kind === 'boss' ? 'boss' : 'warning'));
-    ev.on('bossPhase', () => this.banner.show('Gorgemaw is enraged!', 'boss'));
-    ev.on('bossDefeated', () => this.banner.show('Boss defeated!', 'good'));
+    ev.on('bossPhase', () => this.banner.show('Enraged!', 'boss'));
+    ev.on('bossDefeated', () => this.banner.show('Boss down!', 'good'));
     ev.on('bombUsed', () => this.renderer.shake(12));
     this.viewRevision = -1;
     return run;
   }
 
-  private restart(): void {
+  /**
+   * New run, paused behind the starting-skill wheel. A dungeon run uses a
+   * key each time it starts (a retry from results or pause too).
+   */
+  private restart(fromRun: boolean): void {
     this.levelUp.hide();
     this.pauseScreen.hide();
     this.results.hide();
     this.banner.clear();
+    const r = this.request;
+    if (r.kind === 'dungeon') {
+      if (fromRun && dungeonKeysLeft(this.save.data, r.dungeon) <= 0) {
+        this.showHub();
+        this.hub.toast(`${ico('key')} 0`, 'bad');
+        return;
+      }
+      this.save.update((d) => (d.dungeons.used[r.dungeon.id] = (d.dungeons.used[r.dungeon.id] ?? 0) + 1));
+    }
     this.run = this.createRun();
+    this.run.paused = true;
     this.resultsShown = false;
+    this.payout = null;
     this.hud.reset();
     this.debug.resetStress();
     this.joystick.release();
+    this.syncViewSize();
+    if (!document.hidden) this.loop.start();
+    // Starting skill: any new weapon or new passive.
+    const options = buildCandidates(buildSnapshot(this.run.state)).filter((o) => o.kind === 'weaponNew' || o.kind === 'passiveNew');
+    const run = this.run;
+    this.roulette.show(options, run.state.rng.upgrades, (pick) => {
+      if (this.run !== run) return;
+      applyUpgrade(run.state, pick);
+      run.paused = false;
+      // The move hint appears on the first run only, until the first touch.
+      this.hint ??= new MoveHint(this.uiRoot);
+    });
   }
 
-  /** Saves the finished run; returns notes for the results screen (unlocks, records). */
-  private saveRun(report: ReturnType<typeof buildRunReport>, rewards: ReturnType<typeof calculateRewards>): string[] {
-    const notes: string[] = [];
-    const chapter = CHAPTER_1;
-    const before = chapter.missions.map((_, i) => missionStatus(chapter, i, this.save.data));
-    const prevBest = this.save.data.missions[report.missionId]?.bestTime ?? 0;
-    const firstClear = (this.save.data.missions[report.missionId]?.clears ?? 0) === 0;
-    this.save.update((d) => recordRun(d, report, rewards));
-    if (report.outcome === 'victory') {
-      if (firstClear) notes.push('First clear! Challenge mode unlocked.');
-      else if (prevBest > 0 && report.time < prevBest) notes.push('New best time!');
-      chapter.missions.forEach((m, i) => {
-        if (before[i] === 'locked' && missionStatus(chapter, i, this.save.data) !== 'locked') notes.push(`${m.title} unlocked!`);
-      });
-    }
-    return notes;
+  /** Saves the finished run right away (closing the app keeps the rewards). */
+  private finishRun(): { rewards: RunRewards; info: ResultsInfo; report: RunReport } {
+    const report = buildRunReport(this.run.state);
+    const ctx = this.runContext;
+    const rewards = runRewards(this.save.data, report, new Date(), ctx);
+    let res: ReturnType<typeof applyRun> | null = null;
+    this.save.update((d) => (res = applyRun(d, report, rewards, 1, this.hub.rng, ctx)));
+    this.payout = { report, rewards, doubled: false };
+    const r = this.request;
+    const badges: ResultsInfo['badges'][number][] = [];
+    const out = res as ReturnType<typeof applyRun> | null;
+    if (out?.firstClear) badges.push('first');
+    else if (out?.newBest) badges.push('best');
+    if (out?.grant.levelsGained) badges.push('level');
+    if (r.kind === 'mission' && r.challenge) badges.push('challenge');
+    const tag =
+      r.kind === 'mission' ? `1-${CHAPTER_1.missions.indexOf(r.mission) + 1} ${r.mission.title}` : `${r.dungeon.name} · Lv ${r.stage}`;
+    return { rewards, info: { tag, badges }, report };
+  }
+
+  /** ×2 video on the results screen: pays the same rewards once more. */
+  private async doublePayout(): Promise<boolean> {
+    const p = this.payout;
+    if (!p || p.doubled) return false;
+    if (!(await this.ads.play())) return false;
+    p.doubled = true;
+    const e = p.rewards.extra;
+    this.save.update((d) => {
+      grant(d, { gold: p.rewards.gold, gems: p.rewards.gems, accountXp: p.rewards.accountXp }, this.hub.rng);
+      if (e) grant(d, e, this.hub.rng);
+    });
+    return true;
   }
 
   /** Opens the pause screen (only during live play; cards and results are already modal). */
@@ -240,13 +315,11 @@ export class GameApp {
     if (s.outcome !== 'running' && !this.resultsShown) {
       this.resultsShown = true;
       this.joystick.release();
-      const report = buildRunReport(s);
-      const rewards = calculateRewards(report);
-      const notes = this.saveRun(report, rewards);
+      const done = this.finishRun();
       // Let the final hit / boss death read for a moment before the panel.
       const run = this.run;
       window.setTimeout(() => {
-        if (this.run === run) this.results.show(report, rewards, { missionName: s.config.mission?.name ?? 'Sandbox', notes });
+        if (this.run === run) this.results.show(done.report, done.rewards, done.info);
       }, s.outcome === 'victory' ? 1400 : 600);
     }
     if (s.offer && this.run.isStress) {

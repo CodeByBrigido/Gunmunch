@@ -11,7 +11,36 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 3 — XP and builds | ✅ Done |
 | 4 — Mission pacing (MVP) | ✅ Done — **MVP complete** |
 | 5 — Campaign content | ✅ Done |
-| 6 — Permanent progression | ⏳ Next |
+| 6 — Hub and permanent progression | ✅ Done (in review) |
+
+---
+
+## Phase 6 — Hub and permanent progression ✅
+
+**Gameplay tuning (owner):**
+- XP per level now grows **30% compound** (`XP_CURVE = {base 7, growth 1.3}`: 7, 9, 12, 15, 20, 26, 34…).
+- **Elites shoot** (`src/game/systems/eliteAI.ts`): every 3 s, only while on screen, with a 0.6 s red wind-up ring. Brute → 10-shot ring, runner → one fast aimed shot, others → 3-shot fan.
+
+**Hub (`src/ui/hub/`, `src/styles/hub.css`):**
+- Top bar: avatar with account XP ring and level, gold / gems / runes with count-up.
+- Bottom nav: **Dungeons · Gear · Battle · Talents · Shop** with a sliding pill, red dots for things to do, and directional page transitions.
+- **Battle**: animated hero, stage card (1-1, 1-2, 1-3), PLAY, challenge toggle, side buttons for **Quests** (daily/weekly), **Event** (weekly rotation: Gold Rush, XP Surge, Elite Hunt) and **Ranking** (weekly, 30 entries, top-rank gem rewards).
+- **Dungeons**: Gold Vault, Rune Mine, Armory — 2-minute survival runs, 2 keys a day + 1 by video, level goes up on each clear.
+- **Gear**: 6 slots, common/rare/epic/legendary, upgrade with gold + runes, salvage, chests.
+- **Talents**: 3 branches × 4 tiers (tiers open at account level 1/3/6/10).
+- **Shop**: Crates, Gold, Runes, Gems — **6 offers each, the first one by video** (daily limit). € packs show "Soon".
+- Reward popup with rays, staggered tiles and flying icons.
+
+**Run flow:**
+- **Roulette** before each run picks the starting skill; one **video respin**.
+- **Results**: VICTORY / DEFEAT, 4 stat icons, reward tiles, **video ×2** (victory and defeat), retry, collect. Almost no text.
+- Level-up subtitle shortened to "Lv N".
+
+**Meta layer (`src/meta/`):** pure functions over the save (time, account, gear, talents, quests, shop, dungeons, events, ranking, profile). Save **v2** with migration from v1.
+
+**Limitations:** ads are simulated (`SimulatedAds`, 1.8 s); € purchases not available; the ranking is offline with generated rivals until there is a backend.
+
+**Verification:** `npm run check` — 144 tests; both builds; Playwright smoke on Pixel 7 for every tab, sheets, shop purchase, ad, gear, talents, roulette, dungeon victory and results ×2, with no console errors.
 
 ---
 

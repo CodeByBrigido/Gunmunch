@@ -1,5 +1,5 @@
 import type { EnemyDef } from '../../data/enemies';
-import { ELITE_RULES, ENEMIES } from '../../data/enemies';
+import { ELITE_ATTACK, ELITE_RULES, ENEMIES } from '../../data/enemies';
 import type { Poolable } from '../../core/EntityPool';
 
 export class Enemy implements Poolable {
@@ -25,6 +25,8 @@ export class Enemy implements Poolable {
   /** Elite variant: tougher, bigger, gold aura. */
   elite = false;
   contactDamage = 0;
+  /** Elites only: seconds until the next shot. */
+  attackTimer = 0;
   xp = 0;
   mass = 1;
   /** Run time when orbit weapons may hit this enemy again. */
@@ -47,6 +49,7 @@ export class Enemy implements Poolable {
     this.mass = def.mass * (m?.massMul ?? 1);
     this.maxHp = this.hp = Math.round(def.maxHp * hpScale * (m?.hpMul ?? 1));
     this.flash = 0;
+    this.attackTimer = ELITE_ATTACK.firstDelay;
     this.orbHitReadyAt = 0;
     this.alive = true;
   }
