@@ -5,6 +5,7 @@ import { currentAvatar } from '../../meta/avatars';
 import { fmt } from '../fx';
 import { formatTime } from '../format';
 import { avatarFace } from './profileSheet';
+import { focusMap } from './mapPage';
 import { addAccountXp } from '../../meta/account';
 import { activeEvent, eventTimeLeft } from '../../meta/events';
 import { claimableCount } from '../../meta/quests';
@@ -96,7 +97,7 @@ export class BattlePage {
             : ''
         }
       </section>
-      ${this.ctx.isDebug() ? `<div class="debug-row"><button type="button" data-dbg="unlock">Unlock all</button><button type="button" data-dbg="rich">+Riches</button><button type="button" data-dbg="reset">Reset save</button></div>` : ''}`;
+      ${this.ctx.isDebug() ? `<div class="debug-row"><button type="button" data-dbg="unlock">${d.unlockAll ? 'Lock again' : 'Unlock all'}</button><button type="button" data-dbg="rich">+Riches</button><button type="button" data-dbg="reset">Reset save</button></div>` : ''}`;
 
     el.querySelector('.hero-scene')?.appendChild(this.showcase.canvas);
     this.showcase.start();
@@ -109,7 +110,10 @@ export class BattlePage {
         this.ctx.refresh();
       }),
     );
-    el.querySelector('[data-gomap]')?.addEventListener('click', () => this.ctx.go('map'));
+    el.querySelector('[data-gomap]')?.addEventListener('click', () => {
+      focusMap(map.index);
+      this.ctx.go('map');
+    });
     el.querySelector('[data-chal]')?.addEventListener('click', () => {
       this.challenge = !this.challenge;
       this.ctx.refresh();
@@ -122,7 +126,7 @@ export class BattlePage {
       b.addEventListener('click', () => {
         const what = b.dataset.dbg;
         this.ctx.update((s) => {
-          if (what === 'unlock') s.unlockAll = true;
+          if (what === 'unlock') s.unlockAll = !s.unlockAll;
           if (what === 'rich') {
             s.wallet.gold += 50_000;
             s.wallet.gems += 5_000;

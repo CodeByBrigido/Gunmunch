@@ -2,7 +2,7 @@
 
 **Genre:** Top-down action survival / survivor-like / roguelite RPG  
 **Stack:** TypeScript + HTML5 Canvas + Vite  
-**Status:** In development — Phase 7 complete — weapon evolutions, balanced map scaling, 10 themed maps × 7 stages, hub with dungeons, hero (gear + talents), journey map, shop, quests, events, ranking and profile with unlockable icons. See [Progress](docs/PROGRESS.md).
+**Status:** In development — Phase 7.1 complete — weapon evolutions, balanced map scaling, 10 themed maps × 7 stages, hub with dungeons, hero (gear + talents), journey map, shop, quests, events, ranking and profile with unlockable icons. See [Progress](docs/PROGRESS.md).
 
 Gunmunch is a top-down survival action game inspired by the broad gameplay structure of Survivor.io. The player moves freely through a continuous, expansive-feeling world while hostile creatures spawn around the player and relentlessly approach. Weapons attack automatically; the player focuses on movement, positioning, collecting XP and choosing upgrades.
 

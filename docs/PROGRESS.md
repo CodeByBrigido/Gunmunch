@@ -13,7 +13,20 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 5 — Campaign content | ✅ Done |
 | 6 — Hub and permanent progression | ✅ Done |
 | 6.1 — Maps, Hero tab, fusion, profile | ✅ Done — approved |
-| 7 — Evolutions, balance, hub clarity | ✅ Done — awaiting approval |
+| 7 — Evolutions, balance, hub clarity | ✅ Done |
+| 7.1 — Map pager, standard type scale | ✅ Done — awaiting approval |
+
+---
+
+## Phase 7.1 — Map pager, standard type scale ✅
+
+**Owner feedback on Phase 7, delivered:**
+- **Map, one map per page:** swipe left/right (or ‹ › arrows, or the dots) between the 10 maps. Each map has its own road shape: zig-zag, S, inward spiral, serpentine, stairs, wave, loop, hook, double zig-zag, outward spiral.
+- **Locking:** stages open one at a time (beat a stage to open the next), and a map stays fully locked until the previous map's boss falls. A locked map shows only a dimmed road, a lock, the boss to beat and its stage code ("Bogmaw · 2-7"); its name shows as "???". The header follows the page (Map n/10, name, stars). The Battle card's map button opens the Map on the current map. Debug "Unlock all" is now a toggle ("Lock again"), because an unlocked debug save opens every map.
+- **Victory / Defeat:** smaller title (36 px), stats, reward tiles and buttons. The video button glows instead of growing.
+- **One scale** (`--fs-title 36 · --fs-head 22 · --fs-body 15 · --fs-label 13 · --fs-btn 17`, buttons 52 px tall with 22 px icons) defined in `hub.css`. Used by the results screen and the map pager first.
+
+**Verification:** `npm run check`; both builds; Playwright on Pixel 7: map pages (open, locked, 4 layouts), stage preview, victory screen. No console errors.
 
 ---
 

@@ -136,6 +136,9 @@ Home hub with a 5-tab bottom nav (Dungeons, Gear, Battle, Talents, Shop); daily 
 ### Phase 7 — Evolutions, balance and hub clarity
 Three weapon evolutions (max weapon + its passive), a balance pass on map difficulty (simulated against a modelled gear/talent power per map), and an owner-feedback pass on the hub: Gear/Talents docked above the nav, a journey-style Map, a clearer Battle card, explained Dungeons, a cleaner item sheet and unlockable profile icons.
 
+### Phase 7.1 — Map pager and type scale
+One map per swipeable page with its own road shape, future maps fully locked, smaller results screen, a shared font/button scale.
+
 ### After that
 Roadmap Phases 8–9 (more weapons and evolutions, survivors/pets, audio) → native wrap (e.g. Capacitor).
 
