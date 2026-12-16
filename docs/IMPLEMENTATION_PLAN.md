@@ -6,6 +6,7 @@ It complements the design docs (GDD, Gameplay Systems, Technical Architecture, R
 **Decisions confirmed by the project owner**
 - Platform: browser build first (TypeScript + Canvas 2D + Vite) to validate the feel; mobile app wrap later.
 - Game language: **English** (UI strings centralised once UI exists).
+- **Mobile-only, portrait-only.** No keyboard controls and no landscape layout. Input is a floating touch joystick with free 360° analog movement (this replaces the GDD's keyboard "eight-direction" wording). Phones in landscape get a "rotate your phone" screen and the game pauses; desktop browsers show a centred phone-shaped column, for development only (mouse drag drives the same joystick through Pointer Events).
 - Phone testing: the repository is private, so there is no GitHub Pages. Every phase ships a **single self-contained HTML file** (`npm run build:single` → `dist-single/index.html`) that opens on a phone with no server.
 
 ---
@@ -17,7 +18,7 @@ It complements the design docs (GDD, Gameplay Systems, Technical Architecture, R
 app/          wires everything: screen state machine, loop, Run creation
   ├── ui/         DOM overlays (HUD, level-up, pause, results). Reads state, sends commands.
   ├── rendering/  Canvas renderer. Reads RunState read-only, never mutates it.
-  ├── input/      Keyboard + touch joystick → one normalised MoveIntent.
+  ├── input/      Touch joystick → one normalised MoveIntent (device-independent).
   └── game/       Pure simulation: no DOM, no canvas. Unit-testable.
         └── data/   Typed definitions (enemies, weapons, passives, missions, biomes)
               └── core/  Loop, RNG, hash, pools, spatial grid, math, event bus
@@ -45,7 +46,7 @@ src/
   main.ts
   app/          GameApp, config, ScreenState
   core/         GameLoop, Random, hash, math, EventBus, EntityStore, SpatialGrid
-  input/        InputManager, KeyboardSource, TouchJoystick
+  input/        TouchJoystick, joystickMath
   game/         RunState, Run (tick order), Camera
     entities/   Player, Enemy, Projectile, Pickup
     systems/    movement, camera, enemyAI, collision, pickup, experience, levelUp, mission
@@ -66,7 +67,7 @@ Post-MVP additions: `progression/`, `persistence/` (versioned SaveRepository), `
 
 **Obstacles:** small convex circles/AABBs, a clear radius at spawn, push-out + slide collision, queries limited to neighbouring chunks.
 
-**Camera:** frame-independent exponential follow (`damp`). Look-ahead available but off by default. Zoom keeps the visible world **area** constant across screens (`targetVisibleArea`), with a minimum short side (`minShortSideWorld`). DPR capped at 2.
+**Camera:** frame-independent exponential follow (`damp`). Look-ahead available but off by default. Portrait zoom: every phone sees the same world **width** (`worldWidth`, 480 units), so horizontal threat distance is identical on all devices; taller phones see more vertically up to `maxWorldHeight`. DPR capped at 2.
 
 **Spawn director (data-driven):** mission timeline segments `{from, to, spawnRate, maxAlive, weights}` + timed events (ring, swarm burst, elite, boss). Budget accumulates per tick. Placement samples a band just outside the *actual* visible rectangle (+ margin + enemy radius), biases ~60% toward the player's movement direction, rejects obstacles and points too near the player, retries up to 8 times. **Leash recycling** moves enemies left far behind back into the spawn band ahead. Hard caps: ~400 enemies, ~600 projectiles. XP crystals merge above their cap.
 
@@ -82,12 +83,12 @@ Post-MVP additions: `progression/`, `persistence/` (versioned SaveRepository), `
 | Slow-device spiral of death | Frame clamp + step cap (unit-tested). |
 | Running away removes pressure | Movement-biased spawns + leash recycling. |
 | Enemies stuck or blobbing | Sparse convex obstacles, slide, separation. |
-| Unfair spawns on odd aspect ratios | Spawn from the real view rectangle; normalised zoom; tests across ratios. |
+| Unfair spawns on different phones | Fixed world width; spawn from the real view rectangle; tests across phone sizes. |
 | Chunk-boundary hitches | Budgeted, prefetched generation. |
 | Tab or app backgrounding | Forced pause, accumulator reset. |
 | Scope creep | Hard MVP boundary; modifier/loadout/RunReport seam. |
 | Balance churn | All numbers in `data/`; URL params. |
-| Native wrap later | Safe-area insets and portrait-first CSS from Phase 0. |
+| Native wrap later | Safe-area insets and portrait-only layout from the start; orientation locked in the native manifest. |
 
 ## 4. Phases
 
@@ -98,7 +99,7 @@ Vite + strict TS, ESLint, Vitest, scripts, single-file build, responsive canvas 
 **Exit:** runs locally, builds, canvas resizes correctly on desktop and portrait mobile.
 
 ### Phase 1 — World and movement
-- 1a: input (keyboard + touch joystick), Camera, Player, RunState/Run, movement and camera systems, CanvasRenderer, SpriteCache, GroundLayer.
+- 1a: touch joystick, Camera, Player, RunState/Run, movement and camera systems, CanvasRenderer, SpriteCache, GroundLayer, portrait-only guard.
 - 1b: ChunkManager, chunkGenerator, biome prop data; deterministic decals/props with culling.
 - 1c: obstacle collision (push-out + slide), DebugOverlay.
 **Exit:** move for minutes in any direction with no visible boundary; smooth camera; props block movement; overlay shows coordinates/chunks.
@@ -132,7 +133,7 @@ First weapon evolution → Roadmap Phases 5–9 → native wrap (e.g. Capacitor)
 
 ### MVP acceptance criteria
 1. Move in any direction for 10+ minutes without seeing a world edge; smooth camera at 60/120 Hz.
-2. Keyboard and touch joystick work; diagonal speed equals cardinal speed (unit test).
+2. Touch joystick works (floating, 360° analog); speed is equal in every direction (unit test). Portrait-only: landscape on a phone shows the rotate screen and pauses.
 3. Zero spawns inside the visible rectangle or obstacles (unit test + zero runtime-violation counter); enemies still reach a player running in a straight line.
 4. All 4 archetypes, 1 elite and 1 boss appear in a normal run, visually distinct.
 5. All 3 weapons fire automatically with their own targeting patterns.

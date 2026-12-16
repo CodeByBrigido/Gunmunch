@@ -1,18 +1,19 @@
 export interface ViewScaleOptions {
-  targetVisibleArea: number;
-  minShortSideWorld: number;
+  /** World units visible across the screen width (portrait game). */
+  worldWidth: number;
+  /** Cap on world units visible vertically, for very tall screens. */
+  maxWorldHeight: number;
 }
 
 /**
  * CSS pixels per world unit for a screen of the given CSS size.
- * Pure function so the zoom rule can be unit-tested for any aspect ratio.
+ * Pure function so the zoom rule can be unit-tested for any screen.
  */
 export function computeViewScale(cssWidth: number, cssHeight: number, opts: ViewScaleOptions): number {
   const w = Math.max(1, cssWidth);
   const h = Math.max(1, cssHeight);
-  let scale = Math.sqrt((w * h) / opts.targetVisibleArea);
-  const shortSide = Math.min(w, h);
-  if (shortSide / scale < opts.minShortSideWorld) scale = shortSide / opts.minShortSideWorld;
+  let scale = w / opts.worldWidth;
+  if (h / scale > opts.maxWorldHeight) scale = h / opts.maxWorldHeight;
   return scale;
 }
 

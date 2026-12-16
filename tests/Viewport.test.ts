@@ -2,29 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { computeViewScale } from '../src/rendering/Viewport';
 import { damp } from '../src/core/math';
 
-const OPTS = { targetVisibleArea: 1_000_000, minShortSideWorld: 600 };
+const OPTS = { worldWidth: 480, maxWorldHeight: 1100 };
 
-describe('computeViewScale', () => {
-  const screens: Array<[string, number, number]> = [
-    ['phone portrait', 390, 844],
-    ['phone landscape', 844, 390],
-    ['tablet', 820, 1180],
-    ['desktop 1080p', 1920, 1080],
-    ['ultrawide', 3440, 1440],
+describe('computeViewScale (portrait)', () => {
+  const phones: Array<[string, number, number]> = [
+    ['iPhone SE', 375, 667],
+    ['iPhone 14 (browser chrome)', 390, 664],
+    ['Pixel 7', 412, 839],
+    ['tall Android', 360, 800],
+    ['small tablet portrait', 744, 1133],
   ];
 
-  it.each(screens)('%s keeps visible area near target and short side >= minimum', (_n, w, h) => {
+  it.each(phones)('%s shows exactly the configured world width', (_n, w, h) => {
     const scale = computeViewScale(w, h, OPTS);
-    const worldW = w / scale;
-    const worldH = h / scale;
-    expect(Math.min(worldW, worldH)).toBeGreaterThanOrEqual(OPTS.minShortSideWorld - 1e-6);
-    // The area only grows above target when the short-side rule kicks in.
-    expect(worldW * worldH).toBeGreaterThanOrEqual(OPTS.targetVisibleArea * 0.999);
+    expect(w / scale).toBeCloseTo(OPTS.worldWidth, 6);
+    expect(h / scale).toBeLessThanOrEqual(OPTS.maxWorldHeight + 1e-6);
   });
 
-  it('gives a square screen exactly the target area', () => {
-    const scale = computeViewScale(1000, 1000, OPTS);
-    expect((1000 / scale) ** 2).toBeCloseTo(OPTS.targetVisibleArea, 3);
+  it('caps the visible height on extremely tall screens', () => {
+    const scale = computeViewScale(300, 1200, OPTS);
+    expect(1200 / scale).toBeCloseTo(OPTS.maxWorldHeight, 6);
+    expect(300 / scale).toBeLessThan(OPTS.worldWidth);
   });
 
   it('survives zero-sized screens', () => {

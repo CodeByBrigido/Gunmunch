@@ -31,6 +31,8 @@ body {
 #game-root {
   position: fixed;
   inset: 0;
+  overflow: hidden;
+  background: var(--c-navy);
   /* The game owns every touch on its surface: no scrolling, zooming or pull-to-refresh. */
   touch-action: none;
 }
@@ -52,8 +54,92 @@ body {
   pointer-events: none;
 }
 
-#ui-root > * {
+#ui-root button {
   pointer-events: auto;
+}
+
+/*
+ * Portrait-only game. On desktop browsers (fine pointer) in a wide window,
+ * show it as a centred phone-shaped column so it can be tested at real proportions.
+ */
+@media (orientation: landscape) and (pointer: fine) {
+  body {
+    background: #0d171d;
+  }
+
+  #game-root {
+    left: 50%;
+    right: auto;
+    width: min(100vw, calc(100dvh * 9 / 19.5));
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px rgb(244 234 210 / 0.08), 0 20px 60px rgb(0 0 0 / 0.5);
+  }
+}
+
+.rotate-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--c-navy);
+  color: var(--c-cream);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.rotate-screen[hidden] {
+  display: none;
+}
+
+.rotate-screen p {
+  margin: 0;
+}
+
+.move-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 18%);
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(23 37 46 / 0.78);
+  color: var(--c-cream);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.move-hint.is-hidden {
+  opacity: 0;
+}
+
+.debug-button {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid rgb(244 234 210 / 0.25);
+  border-radius: 8px;
+  background: rgb(10 18 24 / 0.55);
+  color: rgb(244 234 210 / 0.6);
+  font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  touch-action: manipulation;
+}
+
+.debug-button.is-on {
+  color: var(--c-amber);
+  border-color: rgb(217 156 67 / 0.6);
 }
 
 .debug-readout {
@@ -68,4 +154,8 @@ body {
   font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;
   pointer-events: none;
+}
+
+.debug-readout[hidden] {
+  display: none;
 }

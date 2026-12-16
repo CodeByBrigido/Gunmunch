@@ -1,0 +1,398 @@
+import type { DecalId, PropId } from '../data/biomes';
+import { Random } from '../core/Random';
+import { PALETTE } from './palette';
+import type { SpriteDef } from './SpriteCache';
+
+/**
+ * Original placeholder art for Gunmunch, drawn with Canvas vector commands.
+ * Every sprite is drawn facing +x / unrotated and centred on the origin.
+ */
+
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  const k = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + k, y);
+  ctx.arcTo(x + w, y, x + w, y + h, k);
+  ctx.arcTo(x + w, y + h, x, y + h, k);
+  ctx.arcTo(x, y + h, x, y, k);
+  ctx.arcTo(x, y, x + w, y, k);
+  ctx.closePath();
+}
+
+function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+}
+
+function fillStroke(ctx: CanvasRenderingContext2D, fill: string, stroke: string, lw: number): void {
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+}
+
+// ---------------------------------------------------------------- player
+
+/** The Vanguard field operative: amber jacket, teal visor, backpack, sidearm. */
+export const PLAYER_SPRITE: SpriteDef = {
+  w: 64,
+  h: 64,
+  draw(ctx) {
+    ctx.fillStyle = PALETTE.shadow;
+    ellipse(ctx, 2, 5, 18, 15);
+    ctx.fill();
+
+    // Backpack
+    rr(ctx, -22, -11, 13, 22, 4);
+    fillStroke(ctx, '#4d6b5b', PALETTE.outline, 2);
+    // Sidearm, held forward on the right
+    rr(ctx, 6, 7, 21, 6, 2);
+    fillStroke(ctx, '#2b3438', PALETTE.outline, 1.5);
+    ctx.fillStyle = PALETTE.amber;
+    ctx.fillRect(23, 8.5, 3, 3);
+    // Body / jacket
+    circle(ctx, 0, 0, 14);
+    fillStroke(ctx, PALETTE.amber, '#6e4719', 2.5);
+    // Shoulder straps
+    ctx.strokeStyle = '#7d5523';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -12);
+    ctx.lineTo(-2, 12);
+    ctx.stroke();
+    // Hands
+    circle(ctx, 8, 10, 3.6);
+    fillStroke(ctx, PALETTE.cream, '#6e4719', 1.2);
+    circle(ctx, 9, -9, 3.6);
+    fillStroke(ctx, PALETTE.cream, '#6e4719', 1.2);
+    // Helmet
+    circle(ctx, 1, 0, 9);
+    fillStroke(ctx, '#2c4652', PALETTE.outline, 2);
+    // Visor (faces forward)
+    ctx.beginPath();
+    ctx.arc(1, 0, 7.5, -0.9, 0.9);
+    ctx.strokeStyle = PALETTE.xp;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+  },
+};
+
+// ---------------------------------------------------------------- props
+
+const CAR_COLORS = ['#5e8f88', '#a65a4b', '#b8994f', '#6f7c84'] as const;
+
+function drawCar(ctx: CanvasRenderingContext2D, variant: number, vertical: boolean): void {
+  if (vertical) ctx.rotate(Math.PI / 2);
+  const color = CAR_COLORS[variant % CAR_COLORS.length] ?? CAR_COLORS[0];
+  // Shadow (drawn in rotated space, shifted so it stays down-right after rotation)
+  ctx.fillStyle = PALETTE.shadow;
+  rr(ctx, vertical ? -38 : -39, vertical ? -24 : -18, 84, 42, 10);
+  ctx.fill();
+  // Wheels
+  ctx.fillStyle = '#1b2326';
+  for (const [wx, wy] of [[-31, -24], [17, -24], [-31, 20], [17, 20]] as const) ctx.fillRect(wx, wy, 14, 4);
+  // Body
+  rr(ctx, -42, -21, 84, 42, 10);
+  fillStroke(ctx, color, PALETTE.outline, 2.5);
+  // Roof
+  rr(ctx, -20, -15, 28, 30, 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fill();
+  // Windshield and rear window
+  rr(ctx, 9, -16, 12, 32, 3);
+  ctx.fillStyle = '#22323a';
+  ctx.fill();
+  rr(ctx, -31, -15, 9, 30, 3);
+  ctx.fill();
+  // Headlights
+  ctx.fillStyle = PALETTE.cream;
+  ctx.fillRect(38, -16, 3, 6);
+  ctx.fillRect(38, 10, 3, 6);
+  // Damage: cracked windshield and rust patches vary by variant
+  ctx.strokeStyle = 'rgba(244,234,210,0.6)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(14, -6 + variant * 2);
+  ctx.lineTo(19, -12);
+  ctx.moveTo(14, -6 + variant * 2);
+  ctx.lineTo(18, 4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(70,40,25,0.45)';
+  ellipse(ctx, -8 - variant * 6, 12, 7, 4);
+  ctx.fill();
+}
+
+function drawBarrier(ctx: CanvasRenderingContext2D, variant: number, vertical: boolean): void {
+  if (vertical) ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = PALETTE.shadow;
+  rr(ctx, vertical ? -36 : -35, vertical ? -13 : -6, 76, 20, 5);
+  ctx.fill();
+  rr(ctx, -38, -10, 76, 20, 5);
+  fillStroke(ctx, '#a7afa8', '#56605b', 2);
+  ctx.save();
+  rr(ctx, -38, -10, 76, 20, 5);
+  ctx.clip();
+  ctx.fillStyle = variant === 0 ? PALETTE.danger : PALETTE.amber;
+  for (let i = -40; i < 40; i += 18) {
+    ctx.beginPath();
+    ctx.moveTo(i, 10);
+    ctx.lineTo(i + 8, 10);
+    ctx.lineTo(i + 16, -10);
+    ctx.lineTo(i + 8, -10);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCrate(ctx: CanvasRenderingContext2D, variant: number): void {
+  ctx.fillStyle = PALETTE.shadow;
+  ctx.fillRect(-14, -12, 34, 34);
+  rr(ctx, -17, -17, 34, 34, 3);
+  fillStroke(ctx, variant === 0 ? '#8d6b45' : '#7a6a4c', '#4c3824', 2);
+  ctx.strokeStyle = '#5b4229';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-12, -12, 24, 24);
+  ctx.beginPath();
+  ctx.moveTo(-12, -12);
+  ctx.lineTo(12, 12);
+  if (variant === 1) {
+    ctx.moveTo(12, -12);
+    ctx.lineTo(-12, 12);
+  }
+  ctx.stroke();
+}
+
+function drawRubble(ctx: CanvasRenderingContext2D, variant: number): void {
+  const rng = new Random(1000 + variant);
+  ctx.fillStyle = PALETTE.shadow;
+  ellipse(ctx, 3, 5, 26, 22);
+  ctx.fill();
+  const tones = ['#7d8782', '#69736f', '#8e978f', '#5f6965'];
+  for (let i = 0; i < 6; i++) {
+    const cx = rng.range(-12, 12);
+    const cy = rng.range(-12, 12);
+    const size = rng.range(7, 13);
+    const sides = rng.int(4, 6);
+    const rot = rng.range(0, Math.PI);
+    ctx.beginPath();
+    for (let s = 0; s < sides; s++) {
+      const a = rot + (s / sides) * Math.PI * 2;
+      const rad = size * rng.range(0.7, 1.1);
+      const px = cx + Math.cos(a) * rad;
+      const py = cy + Math.sin(a) * rad;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    fillStroke(ctx, tones[i % tones.length] ?? '#7d8782', '#3e4744', 1.5);
+  }
+}
+
+function drawPillar(ctx: CanvasRenderingContext2D, variant: number): void {
+  ctx.fillStyle = PALETTE.shadow;
+  ellipse(ctx, 4, 6, 17, 16);
+  ctx.fill();
+  circle(ctx, 0, 0, 16);
+  fillStroke(ctx, '#b4bcb2', '#5d6762', 2.5);
+  circle(ctx, 0, 0, 10);
+  ctx.strokeStyle = 'rgba(70,80,76,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Broken top
+  ctx.fillStyle = '#8c958c';
+  ctx.beginPath();
+  ctx.moveTo(-4, -6);
+  ctx.lineTo(6, -9 + variant * 3);
+  ctx.lineTo(8, 2);
+  ctx.lineTo(-2, 5);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawTrunk(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = PALETTE.shadow;
+  ellipse(ctx, 3, 4, 14, 12);
+  ctx.fill();
+  circle(ctx, 0, 0, 11);
+  fillStroke(ctx, '#5b4636', '#33261c', 2);
+  circle(ctx, 0, 0, 5);
+  ctx.strokeStyle = '#47362a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+/** Dead-tree canopy, drawn ABOVE the player so the world has depth. */
+function drawCanopy(ctx: CanvasRenderingContext2D, variant: number): void {
+  const rng = new Random(2000 + variant);
+  ctx.lineCap = 'round';
+  const branches = 7;
+  for (let i = 0; i < branches; i++) {
+    const a = (i / branches) * Math.PI * 2 + rng.range(-0.3, 0.3);
+    const len = rng.range(30, 46);
+    const ex = Math.cos(a) * len;
+    const ey = Math.sin(a) * len;
+    ctx.strokeStyle = '#4a3a2c';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(ex * 0.5 + rng.range(-8, 8), ey * 0.5 + rng.range(-8, 8), ex, ey);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ex * 0.6, ey * 0.6);
+    ctx.lineTo(ex * 0.6 + Math.cos(a + 0.8) * 14, ey * 0.6 + Math.sin(a + 0.8) * 14);
+    ctx.stroke();
+  }
+  // Sparse surviving leaves
+  for (let i = 0; i < 9; i++) {
+    const a = rng.range(0, Math.PI * 2);
+    const d = rng.range(14, 40);
+    circle(ctx, Math.cos(a) * d, Math.sin(a) * d, rng.range(6, 11));
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(127,156,110,0.75)' : 'rgba(96,122,88,0.7)';
+    ctx.fill();
+  }
+}
+
+/** Roof of a collapsed building: a solid block you walk around. */
+function drawRuin(ctx: CanvasRenderingContext2D, variant: number): void {
+  ctx.fillStyle = PALETTE.shadow;
+  ctx.fillRect(-60, -42, 132, 96);
+  rr(ctx, -66, -48, 132, 96, 4);
+  fillStroke(ctx, variant === 0 ? '#5d6a66' : '#6a5f57', '#2f3836', 3);
+  // Parapet
+  ctx.strokeStyle = 'rgba(200,210,200,0.35)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-60, -42, 120, 84);
+  // Vents / AC units
+  ctx.fillStyle = '#8c968f';
+  ctx.fillRect(-48, -30, 18, 14);
+  ctx.fillRect(-48, -10, 18, 14);
+  ctx.strokeStyle = '#4a5450';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-48, -30, 18, 14);
+  ctx.strokeRect(-48, -10, 18, 14);
+  // Collapsed hole
+  ctx.fillStyle = '#1d2628';
+  ctx.beginPath();
+  ctx.moveTo(10, -20);
+  ctx.lineTo(38, -26);
+  ctx.lineTo(46, 4);
+  ctx.lineTo(24, 18);
+  ctx.lineTo(6, 4);
+  ctx.closePath();
+  ctx.fill();
+  // Debris on the roof
+  ctx.fillStyle = '#7d8782';
+  for (const [dx, dy, s] of [[2, 22, 7], [-12, 28, 5], [50, 26, 6], [-30, 24, 4]] as const) {
+    ctx.fillRect(dx, dy, s, s);
+  }
+}
+
+function prop(w: number, h: number, draw: (ctx: CanvasRenderingContext2D, variant: number) => void): SpriteDef {
+  return { w, h, draw };
+}
+
+export const PROP_SPRITES: Record<PropId, SpriteDef> = {
+  carH: prop(104, 64, (c, v) => drawCar(c, v, false)),
+  carV: prop(64, 104, (c, v) => drawCar(c, v, true)),
+  barrierH: prop(88, 32, (c, v) => drawBarrier(c, v, false)),
+  barrierV: prop(32, 88, (c, v) => drawBarrier(c, v, true)),
+  crate: prop(46, 46, drawCrate),
+  rubble: prop(64, 64, drawRubble),
+  pillar: prop(44, 44, drawPillar),
+  tree: prop(36, 36, drawTrunk),
+  ruin: prop(148, 112, drawRuin),
+};
+
+/** Props with a part drawn above entities. */
+export const PROP_OVERLAYS: Partial<Record<PropId, SpriteDef>> = {
+  tree: prop(110, 110, drawCanopy),
+};
+
+// ---------------------------------------------------------------- decals
+
+function drawCrack(ctx: CanvasRenderingContext2D, variant: number): void {
+  const rng = new Random(3000 + variant);
+  ctx.strokeStyle = 'rgba(18, 26, 28, 0.5)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  let x = -26;
+  let y = rng.range(-6, 6);
+  ctx.moveTo(x, y);
+  for (let i = 0; i < 6; i++) {
+    x += rng.range(6, 10);
+    y += rng.range(-7, 7);
+    ctx.lineTo(x, y);
+    if (rng.chance(0.4)) {
+      ctx.lineTo(x + rng.range(-6, 6), y + rng.range(-12, 12));
+      ctx.moveTo(x, y);
+    }
+  }
+  ctx.stroke();
+}
+
+function drawGrass(ctx: CanvasRenderingContext2D, variant: number): void {
+  const rng = new Random(4000 + variant);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const bx = rng.range(-10, 10);
+    ctx.strokeStyle = i % 2 ? 'rgba(127,156,110,0.8)' : 'rgba(169,195,156,0.65)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(bx, 8);
+    ctx.lineTo(bx + rng.range(-5, 5), rng.range(-9, 0));
+    ctx.stroke();
+  }
+}
+
+function drawPebbles(ctx: CanvasRenderingContext2D, variant: number): void {
+  const rng = new Random(5000 + variant);
+  for (let i = 0; i < 5; i++) {
+    circle(ctx, rng.range(-8, 8), rng.range(-8, 8), rng.range(1.5, 3.2));
+    ctx.fillStyle = i % 2 ? '#56635e' : '#6d7a74';
+    ctx.fill();
+  }
+}
+
+function drawStain(ctx: CanvasRenderingContext2D, variant: number): void {
+  ctx.fillStyle = 'rgba(14, 20, 22, 0.2)';
+  ellipse(ctx, 0, 0, 22 + variant * 4, 14);
+  ctx.fill();
+  ellipse(ctx, 10, 6, 10, 6);
+  ctx.fill();
+}
+
+export const DECAL_SPRITES: Record<DecalId, SpriteDef> = {
+  crack: { w: 64, h: 40, draw: drawCrack },
+  grass: { w: 28, h: 24, draw: drawGrass },
+  pebbles: { w: 24, h: 24, draw: drawPebbles },
+  stain: { w: 64, h: 40, draw: drawStain },
+};
+
+/** A small, subtle ground texture tile (world units = pixels), tiled as a pattern. */
+export function createGroundTile(): HTMLCanvasElement {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.fillStyle = PALETTE.ground;
+  ctx.fillRect(0, 0, size, size);
+  const rng = new Random(77);
+  for (let i = 0; i < 900; i++) {
+    const light = rng.chance(0.5);
+    ctx.fillStyle = light ? 'rgba(200, 215, 195, 0.05)' : 'rgba(10, 18, 20, 0.08)';
+    const s = rng.range(1, 3);
+    ctx.fillRect(rng.int(0, size - 1), rng.int(0, size - 1), s, s);
+  }
+  return canvas;
+}

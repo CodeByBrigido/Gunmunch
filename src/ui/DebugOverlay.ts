@@ -1,0 +1,50 @@
+/** Debug modes, cycled with the small DBG button (no keyboard on mobile). */
+export const DebugMode = { Off: 0, Readout: 1, ReadoutAndWorld: 2 } as const;
+export type DebugMode = (typeof DebugMode)[keyof typeof DebugMode];
+
+/**
+ * Developer overlay: a text readout of performance and world metrics, plus a
+ * flag the renderer uses to draw colliders and chunk borders.
+ */
+export class DebugOverlay {
+  mode: DebugMode;
+  private readonly readout: HTMLPreElement;
+  private readonly button: HTMLButtonElement;
+
+  constructor(root: HTMLElement, startOn: boolean) {
+    this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
+
+    this.readout = document.createElement('pre');
+    this.readout.className = 'debug-readout';
+    root.appendChild(this.readout);
+
+    this.button = document.createElement('button');
+    this.button.type = 'button';
+    this.button.className = 'debug-button';
+    this.button.textContent = 'DBG';
+    this.button.setAttribute('aria-label', 'Cycle debug overlay');
+    this.button.addEventListener('click', () => {
+      this.mode = ((this.mode + 1) % 3) as DebugMode;
+      this.applyVisibility();
+    });
+    root.appendChild(this.button);
+    this.applyVisibility();
+  }
+
+  get showWorld(): boolean {
+    return this.mode === DebugMode.ReadoutAndWorld;
+  }
+
+  get showReadout(): boolean {
+    return this.mode !== DebugMode.Off;
+  }
+
+  setText(text: string): void {
+    if (this.showReadout) this.readout.textContent = text;
+  }
+
+  private applyVisibility(): void {
+    this.readout.hidden = !this.showReadout;
+    this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
+  }
+}

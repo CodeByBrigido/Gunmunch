@@ -1,6 +1,6 @@
 /**
  * Engine-level configuration. Gameplay balance values do NOT live here:
- * they go in src/data/ once those systems exist.
+ * they go in src/data/.
  */
 export const ENGINE_CONFIG = {
   /** Simulation rate. Gameplay is tuned against this fixed step. */
@@ -13,13 +13,12 @@ export const ENGINE_CONFIG = {
   maxDevicePixelRatio: 2,
   view: {
     /**
-     * Target visible world area in world units squared. The zoom keeps this
-     * area roughly constant on every screen, so phones and desktops see a
-     * similar amount of the world (fair spawning distances).
+     * The game is portrait-only. Every phone sees the same world WIDTH, so
+     * horizontal threat distance is identical on all devices. Taller phones
+     * see a little more vertically, up to maxWorldHeight.
      */
-    targetVisibleArea: 1_000_000,
-    /** The short side of the screen always shows at least this many world units. */
-    minShortSideWorld: 600,
+    worldWidth: 480,
+    maxWorldHeight: 1100,
   },
 } as const;
 
