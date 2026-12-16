@@ -69,6 +69,10 @@ export class DebugOverlay {
     return this.mode !== DebugMode.Off;
   }
 
+  get isUnlocked(): boolean {
+    return this.unlocked;
+  }
+
   /** Secret toggle: shows or hides all debug tools. */
   toggleUnlocked(): void {
     this.unlocked = !this.unlocked;

@@ -1,6 +1,7 @@
 import { PICKUP_RULES, xpTier } from '../../data/pickups';
 import type { Pickup } from '../entities/Pickup';
 import type { RunState } from '../RunState';
+import { triggerBomb, triggerMagnet } from './caches';
 
 /**
  * Drops an XP crystal. Past the crystal cap, the value merges into the
@@ -60,6 +61,14 @@ export function updatePickups(state: RunState, dt: number): void {
       c.alive = false;
       if (c.kind === 'medkit') {
         player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * c.value));
+        continue;
+      }
+      if (c.kind === 'magnet') {
+        triggerMagnet(state);
+        continue;
+      }
+      if (c.kind === 'bomb') {
+        triggerBomb(state);
         continue;
       }
       state.stats.xp += c.value;

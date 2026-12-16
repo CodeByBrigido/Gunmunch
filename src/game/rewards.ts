@@ -1,3 +1,4 @@
+import { CHALLENGE_REWARD_MUL } from '../data/challenges';
 import type { RunState } from './RunState';
 
 /** What a finished run hands to the meta layer (saved once the hub exists). */
@@ -9,6 +10,8 @@ export interface RunReport {
   elitesKilled: number;
   bossDefeated: boolean;
   level: number;
+  /** Played in Challenge mode (rewards ×1.5). */
+  challenge: boolean;
 }
 
 export interface Rewards {
@@ -38,6 +41,7 @@ export function buildRunReport(state: RunState): RunReport {
     elitesKilled: state.stats.elitesKilled,
     bossDefeated: state.stats.bossesKilled > 0,
     level: state.progress.level,
+    challenge: (state.config.challenges?.length ?? 0) > 0,
   };
 }
 
@@ -50,7 +54,11 @@ export function calculateRewards(r: RunReport): Rewards {
     (r.bossDefeated ? R.goldBoss : 0) +
     Math.floor(r.time / 30) * R.goldPer30s;
   if (r.outcome === 'defeat') gold = Math.floor(gold * R.defeatGoldShare);
-  const battleXp =
+  let battleXp =
     Math.floor(r.time * R.battleXpPerSecond) + r.level * R.battleXpPerLevel + (r.outcome === 'victory' ? R.battleXpVictory : 0);
+  if (r.challenge) {
+    gold = Math.floor(gold * CHALLENGE_REWARD_MUL);
+    battleXp = Math.floor(battleXp * CHALLENGE_REWARD_MUL);
+  }
   return { gold, battleXp };
 }

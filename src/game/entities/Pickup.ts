@@ -1,7 +1,7 @@
 import type { Poolable } from '../../core/EntityPool';
 
-/** XP crystals and medkits (gold and chests join in later phases). */
-export type PickupKind = 'xp' | 'medkit';
+/** XP crystals, medkits, and the supply cache drops (magnet, bomb). */
+export type PickupKind = 'xp' | 'medkit' | 'magnet' | 'bomb';
 
 export class Pickup implements Poolable {
   poolSlot = -1;

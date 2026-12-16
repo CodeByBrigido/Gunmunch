@@ -17,6 +17,10 @@ import {
   GORGEMAW_SPRITE,
   HOSTILE_SHOT_SPRITE,
   MEDKIT_SPRITE,
+  CACHE_SPRITE,
+  CACHE_GLOW_SPRITE,
+  MAGNET_SPRITE,
+  BOMB_SPRITE,
   MITE_SPRITE,
   SKITTER_SPRITE,
   DART_SPRITE,
@@ -144,18 +148,40 @@ export class CanvasRenderer {
       }
     }
 
-    // XP crystals
+    // Supply caches (unopened), with a pulsing glow
+    const pulse = 0.55 + Math.sin(now * 0.005) * 0.25;
+    for (const c of chunks) {
+      for (const cache of c.caches) {
+        if (state.openedCaches.has(cache.id)) continue;
+        if (cache.x < cull.minX || cache.x > cull.maxX || cache.y < cull.minY || cache.y > cull.maxY) continue;
+        ctx.globalAlpha = pulse;
+        this.sprites.draw(ctx, CACHE_GLOW_SPRITE, 0, cache.x, cache.y);
+        ctx.globalAlpha = 1;
+        this.sprites.draw(ctx, CACHE_SPRITE, 0, cache.x, cache.y);
+      }
+    }
+
+    // Pickups
     for (const c of state.pickups.active) {
       const x = lerp(c.prevX, c.x, alpha);
       const y = lerp(c.prevY, c.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
-      if (c.kind === 'medkit') this.sprites.draw(ctx, MEDKIT_SPRITE, 0, x, y);
-      else this.sprites.draw(ctx, XP_CRYSTAL_SPRITE, c.tier, x, y);
+      if (c.kind === 'xp') this.sprites.draw(ctx, XP_CRYSTAL_SPRITE, c.tier, x, y);
+      else this.sprites.draw(ctx, c.kind === 'medkit' ? MEDKIT_SPRITE : c.kind === 'magnet' ? MAGNET_SPRITE : BOMB_SPRITE, 0, x, y);
     }
 
     // Death puffs (under the living)
     for (const fx of state.effects.active) {
       const t = fx.age / fx.duration;
+      if (fx.kind === 'shockwave') {
+        ctx.globalAlpha = (1 - t) * 0.9;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.size * (0.15 + t * 0.85), 0, TAU);
+        ctx.lineWidth = 14 * (1 - t) + 2;
+        ctx.strokeStyle = '#ffe2a8';
+        ctx.stroke();
+        continue;
+      }
       ctx.globalAlpha = 1 - t;
       ctx.beginPath();
       ctx.arc(fx.x, fx.y, fx.size * (0.6 + t * 1.1), 0, TAU);

@@ -10,7 +10,43 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 2 — Enemies and combat | ✅ Done |
 | 3 — XP and builds | ✅ Done |
 | 4 — Mission pacing (MVP) | ✅ Done — **MVP complete** |
-| 5 — Campaign content + 6 — Permanent progression | ⏳ Next (scope to agree) |
+| 5 — Campaign content | ✅ Done |
+| 6 — Permanent progression | ⏳ Next |
+
+---
+
+## Phase 5 — Campaign content ✅
+
+**Owner feedback after Phase 4 (commit `b3432b9`):**
+- "Touch and drag anywhere to move" disappears on the first touch (and only appears once a mission starts).
+- Pause → **Quit mission** ends at once, no confirmation (no rewards).
+- Pickup radius back to **70**; bigger radius only through the Magnet passive.
+- Debug readout hidden. Unlock: 5 quick taps on the timer (or the GUNMUNCH logo), or `?debug=1`.
+- Swarm mites give **50% XP** (0.5 per crystal).
+- Player and boss shots are **stopped by obstacles**.
+- Player HP **100 → 80**.
+- Countdown only in the last **30 s** before each beat, preceded by a **3 s red warning** ("A swarm is coming in 30 seconds!"). Logic in the pure `missionCue()`.
+
+### Implemented
+- **Campaign** (`src/data/missions.ts`, `src/game/campaign.ts`, `src/ui/CampaignScreen.ts`): Chapter 1 — *Outskirts*, *Gridlock*, *Last Light*. Each unlocks after clearing the previous one. All keep the 1:00 / 2:00 / 3:00 / 4:00 rhythm but escalate: runner rush, elite skitter pack (×3), double elite crushers, boss HP ×1.35 / ×1.7. The game now boots into the mission list; a briefing shows the beats, your record and Start.
+- **Challenge mode** (`src/data/challenges.ts`): each mission has 2 modifiers (faster foes +20%, tougher foes +40% HP, elite surge, fragile −30% HP). Unlocked by a normal clear, rewards ×1.5, tracked separately.
+- **Supply caches** (`src/game/systems/caches.ts`): ~30% of chunks hold a cache (deterministic per seed, never inside obstacles). Touch to open once; drops a **medkit** (only if HP < 80%), **magnet** (pulls every XP crystal) or **bomb** (damage + knockback to everything on screen, shockwave, screen shake).
+- **Save v1** (`src/persistence/SaveRepository.ts`): versioned localStorage (`gunmunch.save`) with migration/corruption fallback and memory fallback when storage is unavailable. Stores per-mission clears, challenge clears, best time, best kills, and the wallet (gold, battle XP).
+- **Results**: mission name, Challenge tag, notes ("First clear! Challenge mode unlocked.", "New best time!", "Gridlock unlocked!"), Continue (back to the campaign) and Try again.
+- **Debug:** "Unlock all missions" on the campaign screen when debug is on.
+
+### Files
+New: `src/data/challenges.ts`, `src/game/campaign.ts`, `src/game/systems/caches.ts`, `src/persistence/SaveRepository.ts`, `src/ui/CampaignScreen.ts`, `src/ui/missionCue.ts`, `tests/campaign.test.ts`.
+Changed: `src/app/GameApp.ts`, `src/app/config.ts`, `src/data/{biomes,enemies,missions,pickups,player}.ts`, `src/game/{Run,RunState,rewards}.ts`, `src/game/entities/{Effect,Pickup}.ts`, `src/game/spawn/{MissionDirector,SpawnDirector}.ts`, `src/game/systems/{effects,pickups,bossAI}.ts`, `src/combat/projectiles.ts`, `src/game/world/{ChunkManager,chunkGenerator}.ts`, `src/rendering/{CanvasRenderer,sprites}.ts`, `src/ui/{DebugOverlay,Hud,MoveHint,PauseScreen,ResultsScreen}.ts`, `src/styles/main.css`, `tests/mission.test.ts`.
+
+### Verification
+- `npm run check`: typecheck, lint, **126 tests** pass. New: save round-trip, corrupted/old save, failed writes; unlock order; defeat vs victory records and best time; challenge rewards ×1.5; mission data well-formed; multi-elite beat; challenge modifiers applied to enemies and player; caches deterministic and clear of obstacles, open once, no medkit at full HP, magnet and bomb; mission warning/countdown timing; mite half XP; shots blocked by obstacles.
+- `npm run build` and `npm run build:single` (≈116 KB) pass.
+- Playwright (Pixel 7): campaign list, debug hidden by default and unlocked by 5 taps, hint gone after the first touch, +30s → red warning at 0:30 then countdown chip, Pause → Quit back to campaign, unlock all, Mission 3 challenge start, save written to localStorage. No console errors.
+
+### Known limitations
+- Gold and Battle XP accumulate but can't be spent yet (Phase 6: hub, armory, account level).
+- One biome; Chapter 2 and new enemy/boss types come later.
 
 ---
 

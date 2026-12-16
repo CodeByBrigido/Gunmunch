@@ -5,6 +5,11 @@ export function spawnPuff(state: RunState, x: number, y: number, size: number): 
   if (fx) fx.reset(x, y, size, 0.35);
 }
 
+/** Expanding ring (bomb pickup). Follows nothing; purely visual. */
+export function spawnShockwave(state: RunState, x: number, y: number, size: number): void {
+  state.effects.acquire()?.reset(x, y, size, 0.45, 'shockwave');
+}
+
 export function updateEffects(state: RunState, dt: number): void {
   for (const fx of state.effects.active) {
     fx.age += dt;

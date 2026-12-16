@@ -56,6 +56,8 @@ export interface BiomeDef {
   };
   props: readonly PropDef[];
   decals: readonly DecalDef[];
+  /** Chance that a chunk holds a supply cache (point of interest). */
+  cacheChance: number;
 }
 
 export const ABANDONED_CITY: BiomeDef = {
@@ -65,6 +67,7 @@ export const ABANDONED_CITY: BiomeDef = {
   decalsPerChunk: [14, 24],
   minGap: 56,
   startClearRadius: 240,
+  cacheChance: 0.3,
   roads: { everyX: 4, everyY: 3, width: 120, wreckChance: 0.55 },
   props: [
     { id: 'carH', collider: { shape: 'box', w: 84, h: 42 }, weight: 3, variants: 4 },

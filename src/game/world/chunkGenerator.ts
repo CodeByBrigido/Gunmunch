@@ -12,6 +12,16 @@ export interface Decal {
   y: number;
 }
 
+/** A supply cache: opened by walking into it, drops a medkit, magnet or bomb. */
+export interface SupplyCache {
+  /** Unique per world position (stable across chunk regeneration). */
+  id: number;
+  x: number;
+  y: number;
+}
+
+export const CACHE_RADIUS = 16;
+
 export interface Chunk {
   cx: number;
   cy: number;
@@ -22,6 +32,7 @@ export interface Chunk {
   roadV: Rect | null;
   obstacles: Obstacle[];
   decals: Decal[];
+  caches: SupplyCache[];
 }
 
 /** Euclidean modulo, correct for negative chunk coordinates. */
@@ -154,6 +165,19 @@ export function generateChunk(seed: number, cx: number, cy: number, biome: Biome
     decals.push({ id: def.id, variant, x, y });
   }
 
+  // 4. Supply cache (point of interest), clear of obstacles.
+  const caches: SupplyCache[] = [];
+  if (rng.chance(biome.cacheChance)) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const x = ox + rng.range(40, CHUNK_SIZE - 40);
+      const y = oy + rng.range(40, CHUNK_SIZE - 40);
+      const probe: Obstacle = { shape: 'circle', x, y, r: CACHE_RADIUS, hw: 0, hh: 0, prop: 'crate', variant: 0 };
+      if (!fits(probe, true)) continue;
+      caches.push({ id: ((cx + 32768) * 65536 + (cy + 32768)) * 4, x, y });
+      break;
+    }
+  }
+
   return {
     cx,
     cy,
@@ -162,5 +186,6 @@ export function generateChunk(seed: number, cx: number, cy: number, biome: Biome
     roadV,
     obstacles,
     decals,
+    caches,
   };
 }

@@ -60,7 +60,8 @@ export class SpawnDirector {
       this.budget -= 1;
       const def = this.pickEnemy(seg);
       if (!def) break;
-      const elite = (seg.eliteChance ?? 0) > 0 && s.rng.spawn.next() < (seg.eliteChance ?? 0);
+      const eliteChance = (seg.eliteChance ?? 0) + s.enemyMods.eliteChanceAdd;
+      const elite = eliteChance > 0 && s.rng.spawn.next() < eliteChance;
       const size = elite ? 1 : Math.min(def.pack ?? 1, cap - s.enemies.count);
       if (size > 1) {
         // A pack costs one budget point per member.
@@ -88,7 +89,8 @@ export class SpawnDirector {
     }
     const enemy = s.enemies.acquire();
     if (!enemy) return null;
-    enemy.reset(def, s.nextUid(), this.point.x, this.point.y, hpScale, elite);
+    enemy.reset(def, s.nextUid(), this.point.x, this.point.y, hpScale * s.enemyMods.hpMul, elite);
+    enemy.speed *= s.enemyMods.speedMul;
     s.stats.spawned++;
     return enemy;
   }
@@ -115,7 +117,8 @@ export class SpawnDirector {
       if (this.blocked(x, y, def.radius)) continue;
       const enemy = s.enemies.acquire();
       if (!enemy) break;
-      enemy.reset(def, s.nextUid(), x, y, hpScale);
+      enemy.reset(def, s.nextUid(), x, y, hpScale * s.enemyMods.hpMul);
+      enemy.speed *= s.enemyMods.speedMul;
       s.stats.spawned++;
       made++;
     }

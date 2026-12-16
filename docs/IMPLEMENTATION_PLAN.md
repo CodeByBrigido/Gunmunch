@@ -120,8 +120,16 @@ StatBlock modifiers, XP curve, passives, upgrade pool and selection, level-up sc
 Mission timeline data, mission timer, enemies 2–4, elite modifier, boss with telegraphs, pause and results screens, RunReport + reward calculation.
 **Exit:** MVP acceptance criteria below.
 
-### After the MVP
-First weapon evolution → Roadmap Phases 5–9 → native wrap (e.g. Capacitor).
+### Phase 5 — Campaign content
+Chapter 1 with 3 missions (Outskirts, Gridlock, Last Light) unlocked in order, mission briefing, Challenge mode per mission (modifiers, ×1.5 rewards, unlocked by a normal clear), supply caches in the world (medkit / magnet / bomb), versioned save v1 (clears, best time, best kills, wallet).
+**Owner decisions in this phase:** quit from pause ends immediately (no confirm, no rewards); debug hidden (5 taps on the timer or logo, or `?debug=1`); player HP 80; pickup radius stays 70 (growth only from the Magnet passive); mites give half XP; shots stop at obstacles; a 3 s red warning 30 s before each beat, then the countdown.
+**Exit:** campaign playable end to end with progress persisting across reloads.
+
+### Phase 6 — Permanent progression (next)
+Spending the wallet: account level, hub/armory, permanent upgrades, save v2 with migration from v1.
+
+### After that
+First weapon evolution → Roadmap Phases 7–9 → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

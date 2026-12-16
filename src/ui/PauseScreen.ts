@@ -10,6 +10,7 @@ export class PauseScreen {
     root: HTMLElement,
     private readonly onResume: () => void,
     private readonly onRestart: () => void,
+    private readonly onQuit: () => void,
   ) {
     this.el = document.createElement('div');
     this.el.className = 'screen pause-screen';
@@ -32,10 +33,13 @@ export class PauseScreen {
         <div class="build-slot"></div>
         <button type="button" class="btn-primary" data-resume>Resume</button>
         <button type="button" class="btn-secondary" data-restart>Restart mission</button>
+        <button type="button" class="btn-secondary btn-danger" data-quit>Quit mission</button>
       </div>`;
     this.el.querySelector('.build-slot')?.replaceWith(buildList(s));
     this.el.querySelector('[data-resume]')?.addEventListener('click', () => this.onResume());
     this.el.querySelector('[data-restart]')?.addEventListener('click', () => this.onRestart());
+    // Ends right away, no confirmation (owner request). No rewards for a quit run.
+    this.el.querySelector('[data-quit]')?.addEventListener('click', () => this.onQuit());
     this.el.hidden = false;
   }
 

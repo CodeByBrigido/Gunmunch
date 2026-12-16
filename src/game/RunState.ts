@@ -1,4 +1,5 @@
 import type { BiomeDef } from '../data/biomes';
+import { CHALLENGES, type ChallengeId } from '../data/challenges';
 import { MAX_ENEMY_RADIUS } from '../data/enemies';
 import type { MissionDef, MissionEvent } from '../data/missions';
 import type { PassiveId } from '../data/passives';
@@ -36,6 +37,15 @@ export interface RunConfig {
   modifiers?: readonly StatModifier[];
   /** Mission beats (rushes, miniboss, boss). Without it the run is an endless sandbox. */
   mission?: MissionDef;
+  /** Challenge mode modifiers (empty or absent = normal mode). */
+  challenges?: readonly ChallengeId[];
+}
+
+/** Enemy-side multipliers from challenge modifiers. */
+export interface EnemyModifiers {
+  hpMul: number;
+  speedMul: number;
+  eliteChanceAdd: number;
 }
 
 /** Run level progression (separate from any future account level). */
@@ -57,6 +67,8 @@ export interface RunEvents {
   missionEvent: MissionEvent;
   bossPhase: { phase: 2 };
   bossDefeated: { time: number };
+  cacheOpened: { drop: 'medkit' | 'magnet' | 'bomb' };
+  bombUsed: { x: number; y: number };
 }
 
 export interface RunStats {
@@ -116,6 +128,9 @@ export class RunState {
   /** Independent random streams, so one system's rolls never shift another's. */
   readonly rng: { spawn: Random; combat: Random; upgrades: Random };
   readonly maxEnemyRadius = MAX_ENEMY_RADIUS;
+  readonly enemyMods: EnemyModifiers = { hpMul: 1, speedMul: 1, eliteChanceAdd: 0 };
+  /** Supply caches already opened this run (by cache id). */
+  readonly openedCaches = new Set<number>();
   outcome: RunOutcome = 'running';
   /** Simulated seconds since the run started (stops while paused). */
   time = 0;
@@ -128,6 +143,13 @@ export class RunState {
     this.rng = { spawn: root.fork(), combat: root.fork(), upgrades: root.fork() };
     this.weapons = config.startingWeapons.map((id) => new WeaponInstance(WEAPONS[id]));
     for (const mod of config.modifiers ?? []) this.playerStats.add(mod);
+    for (const id of config.challenges ?? []) {
+      const c = CHALLENGES[id];
+      this.enemyMods.hpMul *= c.enemyHpMul ?? 1;
+      this.enemyMods.speedMul *= c.enemySpeedMul ?? 1;
+      this.enemyMods.eliteChanceAdd += c.eliteChanceAdd ?? 0;
+      for (const m of c.player ?? []) this.playerStats.add({ ...m, source: `challenge:${id}` });
+    }
   }
 
   nextUid(): number {

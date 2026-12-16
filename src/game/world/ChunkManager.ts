@@ -1,7 +1,7 @@
 import type { BiomeDef } from '../../data/biomes';
 import type { Rect } from '../types';
 import { CHUNK_SIZE } from './constants';
-import { generateChunk, type Chunk } from './chunkGenerator';
+import { generateChunk, type Chunk, type SupplyCache } from './chunkGenerator';
 import { circleOverlaps, type Obstacle } from './obstacles';
 
 const KEY_OFFSET = 0x8000;
@@ -107,6 +107,17 @@ export class ChunkManager {
       for (let cx = minCX; cx <= maxCX; cx++) {
         const obs = this.ensure(cx, cy).obstacles;
         for (let i = 0; i < obs.length; i++) out.push(obs[i] as Obstacle);
+      }
+    }
+    return out;
+  }
+
+  /** Supply caches within `r` of (x, y), written into `out` (cleared). */
+  cachesNear(x: number, y: number, r: number, out: SupplyCache[]): SupplyCache[] {
+    out.length = 0;
+    for (let cy = worldToChunk(y - r); cy <= worldToChunk(y + r); cy++) {
+      for (let cx = worldToChunk(x - r); cx <= worldToChunk(x + r); cx++) {
+        for (const c of this.ensure(cx, cy).caches) if ((c.x - x) ** 2 + (c.y - y) ** 2 <= r * r) out.push(c);
       }
     }
     return out;

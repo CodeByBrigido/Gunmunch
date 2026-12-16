@@ -38,8 +38,7 @@ export class Hud {
         <div class="hud-boss-name"><span data-bn></span></div>
         <div class="hud-boss-bar" role="progressbar" aria-label="Boss health"><div class="hud-boss-fill"></div></div>
       </div>
-      <div class="hud-build"></div>
-      <div class="hud-warning" role="alert" hidden></div>`;
+      <div class="hud-build"></div>`;
     root.appendChild(this.el);
     // 5 quick taps on the timer pill toggle the hidden debug tools.
     const row = this.el.querySelector('.hud-row') as HTMLElement;
@@ -67,7 +66,12 @@ export class Hud {
     this.bossEl = this.el.querySelector('.hud-boss') as HTMLDivElement;
     this.bossFill = this.el.querySelector('.hud-boss-fill') as HTMLDivElement;
     this.bossName = this.el.querySelector('[data-bn]') as HTMLElement;
-    this.warningEl = this.el.querySelector('.hud-warning') as HTMLDivElement;
+    // Positioned against the whole screen (the HUD container has no height).
+    this.warningEl = document.createElement('div');
+    this.warningEl.className = 'hud-warning';
+    this.warningEl.setAttribute('role', 'alert');
+    this.warningEl.hidden = true;
+    root.appendChild(this.warningEl);
     this.xpFill = this.el.querySelector('.hud-xp-fill') as HTMLDivElement;
     this.levelEl = this.el.querySelector('[data-l]') as HTMLElement;
     this.timeEl = this.el.querySelector('[data-t]') as HTMLElement;

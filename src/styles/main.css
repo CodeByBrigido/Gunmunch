@@ -916,3 +916,260 @@ body {
     box-shadow: 0 0 26px rgb(255 80 60 / 0.75);
   }
 }
+
+/* ---------------------------------------------------------------- campaign (phase 5) */
+
+.campaign {
+  align-items: flex-start;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(217 156 67 / 0.16), transparent 60%),
+    linear-gradient(180deg, #14212a, #0d171d);
+}
+
+.campaign-inner {
+  width: min(100%, 420px);
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.campaign-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.campaign-logo {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--c-amber);
+  text-shadow: 0 3px 0 #4a2a08;
+}
+
+.wallet {
+  display: flex;
+  gap: 10px;
+}
+
+.wallet-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(244 234 210 / 0.08);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-item i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe29a, var(--c-amber) 60%, #8a5412);
+}
+
+.wallet-item.is-bxp i {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.85);
+  background: linear-gradient(135deg, #9be0bf, var(--c-xp) 60%, #24523f);
+}
+
+.chapter-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--c-cream);
+}
+
+.missions {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 2px solid rgb(244 234 210 / 0.14);
+  border-radius: 16px;
+  background: #1e313b;
+  color: var(--c-cream);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.mission-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.mission-card.is-available {
+  border-color: rgb(217 156 67 / 0.8);
+  box-shadow: 0 0 18px rgb(217 156 67 / 0.2);
+}
+
+.mission-card.is-locked {
+  opacity: 0.5;
+}
+
+.mission-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(10 18 24 / 0.6);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--c-amber);
+}
+
+.is-cleared .mission-num {
+  color: var(--c-xp);
+}
+
+.mission-body {
+  display: grid;
+  gap: 2px;
+}
+
+.mission-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.mission-desc {
+  font-size: 13px;
+  color: rgb(244 234 210 / 0.75);
+}
+
+.mission-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-amber);
+}
+
+.is-cleared .mission-status {
+  color: var(--c-xp);
+}
+
+.briefing-title {
+  margin: 0;
+  font-size: 32px;
+  color: var(--c-amber);
+}
+
+.briefing-desc {
+  margin: 4px 0 14px;
+  color: rgb(244 234 210 / 0.8);
+}
+
+.beats {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.beat {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(244 234 210 / 0.06);
+}
+
+.beat b {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-amber);
+}
+
+.beat.is-boss b,
+.beat.is-boss span {
+  color: #ff8a78;
+  font-weight: 800;
+}
+
+.briefing-record {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--c-xp);
+}
+
+.challenge-box {
+  margin: 14px 0 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid rgb(217 95 84 / 0.6);
+  background: rgb(90 20 16 / 0.35);
+}
+
+.challenge-box.is-locked {
+  opacity: 0.6;
+}
+
+.challenge-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.challenge-head b {
+  color: #ff8a78;
+}
+
+.challenge-head span {
+  font-weight: 700;
+  color: var(--c-amber);
+}
+
+.challenge-mods {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 13px;
+  color: rgb(244 234 210 / 0.85);
+}
+
+.challenge-lock {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(244 234 210 / 0.6);
+}
+
+.btn-challenge {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #b8392f;
+  color: var(--c-cream);
+  font: inherit;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.btn-danger {
+  color: #ff9a8a;
+  border-color: rgb(217 95 84 / 0.5);
+}
+
+.results-note {
+  margin: -8px 0 12px;
+  font-weight: 800;
+  color: var(--c-amber);
+}
+
+.tag-challenge {
+  color: #ff8a78;
+}

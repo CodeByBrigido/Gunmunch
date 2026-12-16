@@ -321,7 +321,7 @@ describe('pause, player damage and rewards', () => {
   });
 
   it('rewards: deterministic, victory pays more, defeat keeps a share', () => {
-    const base: RunReport = { missionId: 'city-01', outcome: 'victory', time: 260, kills: 400, elitesKilled: 2, bossDefeated: true, level: 12 };
+    const base: RunReport = { missionId: 'city-01', outcome: 'victory', time: 260, kills: 400, elitesKilled: 2, bossDefeated: true, level: 12, challenge: false };
     const win = calculateRewards(base);
     expect(calculateRewards(base)).toEqual(win);
     expect(win.gold).toBe(400 + 30 + 150 + 8 * 5);

@@ -39,7 +39,11 @@ export class MissionDirector {
     if (ev.kind === 'rush') return true;
     const def = ENEMIES[ev.enemy ?? 'crusher'];
     if (ev.kind === 'elite') {
-      return this.spawner.spawn(def, true, this.spawner.hpScale * (ev.hpScale ?? 1), 1) !== null;
+      // The first elite must land; extra ones are best effort.
+      const hp = this.spawner.hpScale * (ev.hpScale ?? 1);
+      if (!this.spawner.spawn(def, true, hp, 1)) return false;
+      for (let i = 1; i < (ev.count ?? 1); i++) this.spawner.spawn(def, true, hp, 0);
+      return true;
     }
     // Boss
     const bossDef = this.mission!.boss;

@@ -759,3 +759,98 @@ export const MEDKIT_SPRITE: SpriteDef = {
     ctx.fillRect(-6.5, -2, 13, 4);
   },
 };
+
+/** Supply cache: reinforced amber crate with a teal light. Variant 1 = light off (unused). */
+export const CACHE_SPRITE: SpriteDef = {
+  w: 48,
+  h: 48,
+  draw(ctx) {
+    ctx.fillStyle = PALETTE.shadow;
+    ellipse(ctx, 2, 12, 18, 7);
+    ctx.fill();
+    rr(ctx, -16, -13, 32, 26, 5);
+    fillStroke(ctx, '#3f5560', '#152229', 2.2);
+    rr(ctx, -16, -13, 32, 9, 4);
+    fillStroke(ctx, PALETTE.amber, '#5a3a10', 1.8);
+    // Straps and latch
+    ctx.fillStyle = '#26363e';
+    ctx.fillRect(-9, -4, 4, 17);
+    ctx.fillRect(5, -4, 4, 17);
+    rr(ctx, -4, -6, 8, 7, 2);
+    fillStroke(ctx, PALETTE.cream, '#5a3a10', 1.2);
+    // Teal beacon light
+    circle(ctx, 0, 4, 3.2);
+    ctx.fillStyle = '#8fe0bd';
+    ctx.fill();
+  },
+};
+
+/** Soft pulsing glow under a supply cache, so it reads as "go here". */
+export const CACHE_GLOW_SPRITE: SpriteDef = {
+  w: 90,
+  h: 90,
+  draw(ctx) {
+    const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 44);
+    g.addColorStop(0, 'rgba(143,224,189,0.55)');
+    g.addColorStop(1, 'rgba(143,224,189,0)');
+    ctx.fillStyle = g;
+    circle(ctx, 0, 0, 44);
+    ctx.fill();
+  },
+};
+
+/** Magnet pickup: red horseshoe with cream tips. */
+export const MAGNET_SPRITE: SpriteDef = {
+  w: 32,
+  h: 32,
+  draw(ctx) {
+    ctx.fillStyle = 'rgba(8,14,16,0.3)';
+    ellipse(ctx, 1, 11, 10, 4);
+    ctx.fill();
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#3a1210';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(0, -1, 8, Math.PI, 0, true);
+    ctx.lineTo(8, -9);
+    ctx.moveTo(-8, -1);
+    ctx.lineTo(-8, -9);
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.danger;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, -1, 8, Math.PI, 0, true);
+    ctx.lineTo(8, -7);
+    ctx.moveTo(-8, -1);
+    ctx.lineTo(-8, -7);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fillRect(-11, -12, 6, 5);
+    ctx.fillRect(5, -12, 6, 5);
+  },
+};
+
+/** Bomb pickup: round charge with a lit fuse. */
+export const BOMB_SPRITE: SpriteDef = {
+  w: 32,
+  h: 32,
+  draw(ctx) {
+    ctx.fillStyle = 'rgba(8,14,16,0.3)';
+    ellipse(ctx, 1, 11, 10, 4);
+    ctx.fill();
+    circle(ctx, 0, 2, 9);
+    fillStroke(ctx, '#2c3a40', '#0e1619', 2);
+    circle(ctx, -3, -1, 2.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+    ctx.strokeStyle = '#8a6a3a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(4, -6);
+    ctx.quadraticCurveTo(8, -12, 11, -11);
+    ctx.stroke();
+    circle(ctx, 11, -11, 3);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fill();
+  },
+};

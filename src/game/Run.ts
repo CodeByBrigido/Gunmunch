@@ -1,4 +1,4 @@
-import { MISSION_1 } from '../data/missions';
+import { MISSION_1, type MissionDef } from '../data/missions';
 import { STRESS_TIMELINE } from '../data/spawnTimeline';
 import { updateProjectiles } from '../combat/projectiles';
 import { applyUpgrade, buildSnapshot, syncPlayerStats } from '../combat/upgrades/applyUpgrade';
@@ -9,6 +9,7 @@ import { RunState, type RunConfig } from './RunState';
 import { MissionDirector } from './spawn/MissionDirector';
 import { SpawnDirector } from './spawn/SpawnDirector';
 import { updateBoss, updateHostileShots } from './systems/bossAI';
+import { updateCaches } from './systems/caches';
 import { updateCameraFollow } from './systems/cameraFollow';
 import { updateContactDamage } from './systems/contactDamage';
 import { updateEffects } from './systems/effects';
@@ -19,10 +20,21 @@ import type { MoveIntent } from './types';
 
 const isDead = (e: { alive: boolean }): boolean => !e.alive;
 
-/** Default run: Mission 1 with the starting weapon (loadouts arrive with the hub). */
+/** Run setup for a mission (normal or Challenge mode) with the starting weapon (loadouts arrive with the hub). */
+export function missionRunConfig(seed: number, mission: MissionDef, challenge = false): RunConfig {
+  return {
+    seed,
+    biome: mission.biome,
+    timeline: mission.segments,
+    mission,
+    challenges: challenge ? mission.challenges : [],
+    startingWeapons: ['seekerDart'],
+  };
+}
+
+/** Default run: Mission 1. */
 export function defaultRunConfig(seed: number): RunConfig {
-  const mission = MISSION_1;
-  return { seed, biome: mission.biome, timeline: mission.segments, mission, startingWeapons: ['seekerDart'] };
+  return missionRunConfig(seed, MISSION_1);
 }
 
 /**
@@ -138,6 +150,7 @@ export class Run {
     updateProjectiles(s, dt);
     updateHostileShots(s, dt);
     // 10. XP pickups, 11. visual effects
+    updateCaches(s);
     updatePickups(s, dt);
     updateEffects(s, dt);
     // 12. Cleanup: release everything that died this tick (grid indices are no longer used)

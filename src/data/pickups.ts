@@ -18,6 +18,17 @@ export const PICKUP_RULES = {
   medkitHeal: 0.3,
 } as const;
 
+/** Supply caches: what they drop, and the drop effects. */
+export const CACHE_RULES = {
+  /** Drop weights. Medkits are skipped while the player is above `medkitBelowHp`. */
+  drops: { medkit: 35, magnet: 35, bomb: 30 },
+  medkitBelowHp: 0.8,
+  /** Bomb: damage to every enemy on screen = base + perLevel × player level. */
+  bombDamage: 50,
+  bombDamagePerLevel: 8,
+  bombKnockback: 420,
+} as const;
+
 export function xpTier(value: number): number {
   let tier = 0;
   for (let i = 0; i < XP_TIERS.length; i++) if (value >= XP_TIERS[i]!.minValue) tier = i;
