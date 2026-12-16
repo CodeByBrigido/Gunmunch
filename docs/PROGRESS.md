@@ -12,7 +12,7 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 4 — Mission pacing (MVP) | ✅ Done — **MVP complete** |
 | 5 — Campaign content | ✅ Done |
 | 6 — Hub and permanent progression | ✅ Done |
-| 6.1 — Maps, Hero tab, fusion, profile | ✅ Done (in review) |
+| 6.1 — Maps, Hero tab, fusion, profile | ✅ Done — approved |
 
 ---
 
