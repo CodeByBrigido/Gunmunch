@@ -10,6 +10,7 @@ import { calculateRewards, type RunReport } from '../src/game/rewards';
 import { startBossAttack } from '../src/game/systems/bossAI';
 import { damagePlayer } from '../src/game/systems/contactDamage';
 import { dropMedkit } from '../src/game/systems/pickups';
+import { missionCue } from '../src/ui/missionCue';
 import { PICKUP_RULES } from '../src/data/pickups';
 
 const DT = 1 / 60;
@@ -26,7 +27,7 @@ function bossRun(): Run {
   const mission: MissionDef = {
     ...MISSION_1,
     segments: [],
-    events: [{ at: 0, kind: 'boss', label: 'Boss', banner: 'Boss', enemy: 'gorgemaw' }],
+    events: [{ at: 0, kind: 'boss', label: 'Boss', banner: 'Boss', warning: '', enemy: 'gorgemaw' }],
   };
   const run = new Run({ seed: 4, biome: ABANDONED_CITY, timeline: [], startingWeapons: [], mission });
   run.setViewSize(480, 960);
@@ -233,6 +234,57 @@ describe('boss', () => {
     }
     for (const a of ['chase', 'recover']) expect(actions.has(a)).toBe(true);
     expect([...actions].filter((a) => a.endsWith('Windup')).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('mission heads-up', () => {
+  const ev = MISSION_1.events[0]!; // swarm rush at 60
+  it('shows nothing until 30 s before, a red warning for 3 s, then a countdown', () => {
+    expect(missionCue(ev, 0)).toEqual({ kind: 'none' });
+    expect(missionCue(ev, 29.9)).toEqual({ kind: 'none' });
+    expect(missionCue(ev, 30)).toEqual({ kind: 'warning', text: ev.warning });
+    expect(missionCue(ev, 32.5).kind).toBe('warning');
+    expect(missionCue(ev, 33.1)).toEqual({ kind: 'countdown', text: 'Swarm rush in 00:27' });
+    expect(missionCue(ev, 59.5)).toEqual({ kind: 'countdown', text: 'Swarm rush in 00:01' });
+    expect(missionCue(null, 10)).toEqual({ kind: 'none' });
+  });
+  it('every beat has a warning text', () => {
+    for (const e of MISSION_1.events) expect(e.warning).toMatch(/30 seconds/);
+  });
+});
+
+describe('XP values', () => {
+  it('swarm mites give half the XP of a basic enemy', () => {
+    expect(ENEMIES.mite.xp).toBe(ENEMIES.husk.xp * 0.5);
+  });
+});
+
+describe('obstacles block shots', () => {
+  it('a shot flying into an obstacle disappears instead of passing through', () => {
+    const run = sandbox();
+    const s = run.state;
+    // Find an obstacle near the start and fire a shot straight at it.
+    let target = null;
+    for (let r = 150; r < 2000 && !target; r += 100) {
+      const list = s.world.queryObstacles(0, 0, r, []);
+      target = list.find((o) => Math.hypot(o.x, o.y) > 60) ?? null;
+    }
+    expect(target).not.toBeNull();
+    const o = target!;
+    const d = Math.hypot(o.x, o.y);
+    const ux = o.x / d;
+    const uy = o.y / d;
+    // Start just short of the obstacle, on the line from the origin.
+    const reach = o.shape === 'circle' ? o.r : Math.max(o.hw, o.hh);
+    const sx = o.x - ux * (reach + 40);
+    const sy = o.y - uy * (reach + 40);
+    const shot = s.projectiles.acquire()!;
+    shot.reset();
+    Object.assign(shot, { x: sx, y: sy, prevX: sx, prevY: sy, vx: ux * 400, vy: uy * 400, speed: 400, radius: 5, damage: 1, lifetime: 2, pierceLeft: 1, alive: true });
+    for (let i = 0; i < 60 && shot.alive; i++) run.tick(DT, still);
+    expect(shot.alive).toBe(false);
+    // It died at the obstacle, not by flying past it.
+    expect(Math.hypot(shot.x - o.x, shot.y - o.y)).toBeLessThan(reach + 20);
   });
 });
 

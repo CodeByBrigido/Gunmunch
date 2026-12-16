@@ -876,3 +876,43 @@ body {
 .pause-screen .panel {
   margin: auto;
 }
+
+.debug-button[hidden] {
+  display: none;
+}
+
+.hud-row {
+  pointer-events: auto;
+}
+
+/* 30-second heads-up before a mission beat */
+.hud-warning {
+  position: absolute;
+  top: 24%;
+  left: 12px;
+  right: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid rgb(255 110 95 / 0.8);
+  background: rgb(90 14 10 / 0.82);
+  color: #ffd6cf;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  animation: warning-blink 0.6s ease-in-out infinite alternate;
+}
+
+.hud-warning[hidden] {
+  display: none;
+}
+
+@keyframes warning-blink {
+  from {
+    box-shadow: 0 0 0 rgb(255 80 60 / 0);
+  }
+  to {
+    box-shadow: 0 0 26px rgb(255 80 60 / 0.75);
+  }
+}

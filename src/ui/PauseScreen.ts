@@ -35,17 +35,7 @@ export class PauseScreen {
       </div>`;
     this.el.querySelector('.build-slot')?.replaceWith(buildList(s));
     this.el.querySelector('[data-resume]')?.addEventListener('click', () => this.onResume());
-    let confirm = false;
-    const restart = this.el.querySelector('[data-restart]') as HTMLButtonElement;
-    restart.addEventListener('click', () => {
-      // Two taps so a stray touch can't throw the run away.
-      if (!confirm) {
-        confirm = true;
-        restart.textContent = 'Tap again to restart';
-        return;
-      }
-      this.onRestart();
-    });
+    this.el.querySelector('[data-restart]')?.addEventListener('click', () => this.onRestart());
     this.el.hidden = false;
   }
 

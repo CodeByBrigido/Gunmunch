@@ -67,7 +67,11 @@ export class GameApp {
 
     this.damageFlash = new DamageFlash(uiRoot);
     this.banner = new Banner(uiRoot);
-    this.hud = new Hud(uiRoot, () => this.pause());
+    this.hud = new Hud(
+      uiRoot,
+      () => this.pause(),
+      () => this.debug.toggleUnlocked(),
+    );
     this.levelUp = new LevelUpScreen(uiRoot);
     this.pauseScreen = new PauseScreen(
       uiRoot,

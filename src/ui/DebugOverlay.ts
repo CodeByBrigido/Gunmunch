@@ -8,6 +8,8 @@ export type DebugMode = (typeof DebugMode)[keyof typeof DebugMode];
  */
 export class DebugOverlay {
   mode: DebugMode;
+  /** Debug tools are invisible to players unless unlocked (?debug=1 or 5 taps on the timer). */
+  private unlocked: boolean;
   private readonly readout: HTMLPreElement;
   private readonly button: HTMLButtonElement;
   private readonly stressButton: HTMLButtonElement;
@@ -21,6 +23,7 @@ export class DebugOverlay {
     /** Skips the mission clock forward (to test rushes and the boss quickly). */
     onSkip: () => void,
   ) {
+    this.unlocked = startOn;
     this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
 
     this.readout = document.createElement('pre');
@@ -66,6 +69,13 @@ export class DebugOverlay {
     return this.mode !== DebugMode.Off;
   }
 
+  /** Secret toggle: shows or hides all debug tools. */
+  toggleUnlocked(): void {
+    this.unlocked = !this.unlocked;
+    this.mode = this.unlocked ? DebugMode.Readout : DebugMode.Off;
+    this.applyVisibility();
+  }
+
   /** Called when a new run starts: the stress test is per run. */
   resetStress(): void {
     this.stressButton.classList.remove('is-on');
@@ -80,5 +90,6 @@ export class DebugOverlay {
     this.stressButton.hidden = !this.showReadout;
     this.skipButton.hidden = !this.showReadout;
     this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
+    this.button.hidden = !this.unlocked;
   }
 }

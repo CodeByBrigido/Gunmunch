@@ -2,7 +2,7 @@ import type { BiomeDef } from '../../data/biomes';
 import type { Rect } from '../types';
 import { CHUNK_SIZE } from './constants';
 import { generateChunk, type Chunk } from './chunkGenerator';
-import type { Obstacle } from './obstacles';
+import { circleOverlaps, type Obstacle } from './obstacles';
 
 const KEY_OFFSET = 0x8000;
 const KEY_STRIDE = 0x10000;
@@ -22,6 +22,7 @@ export function worldToChunk(v: number): number {
  * chunk regenerates identically if the player returns.
  */
 export class ChunkManager {
+  private readonly scratch: Obstacle[] = [];
   private readonly chunks = new Map<number, Chunk>();
   /** Total chunks generated since start (debug metric). */
   generatedCount = 0;
@@ -109,6 +110,13 @@ export class ChunkManager {
       }
     }
     return out;
+  }
+
+  /** True if a circle overlaps any obstacle (shots use this to stop at walls). */
+  blocksCircle(x: number, y: number, r: number): boolean {
+    const list = this.queryObstacles(x, y, r, this.scratch);
+    for (let i = 0; i < list.length; i++) if (circleOverlaps(x, y, r, list[i] as Obstacle)) return true;
+    return false;
   }
 
   /** Collects loaded chunks overlapping `view` into `out` (cleared first). */

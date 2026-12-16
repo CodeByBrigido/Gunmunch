@@ -31,7 +31,7 @@ export function readUrlOptions(search: string): UrlOptions {
   const params = new URLSearchParams(search);
   return {
     seed: params.get('seed') ?? 'gunmunch',
-    // The debug readout stays on by default during early development.
-    debug: params.get('debug') !== '0',
+    // Debug tools are hidden unless ?debug=1 (or the secret tap on the timer).
+    debug: params.get('debug') === '1',
   };
 }

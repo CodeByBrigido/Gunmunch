@@ -15,9 +15,17 @@ export interface MissionEvent {
   label: string;
   /** Big announcement shown when it starts. */
   banner: string;
+  /** Red heads-up shown `MISSION_WARNING.leadTime` seconds before it starts. */
+  warning: string;
   enemy?: EnemyId;
   hpScale?: number;
 }
+
+/**
+ * Heads-up timing: nothing is shown until 30 s before a beat; then a red
+ * warning for 3 s, then a countdown chip until it starts.
+ */
+export const MISSION_WARNING = { leadTime: 30, warningDuration: 3 } as const;
 
 export interface MissionDef {
   id: string;
@@ -52,9 +60,9 @@ export const MISSION_1: MissionDef = {
     { from: 240, to: Infinity, rate: 1.2, maxAlive: 35, weights: { husk: 2, skitter: 1, mite: 1 }, hpScale: 1.8 },
   ],
   events: [
-    { at: 60, kind: 'rush', label: 'Swarm rush', banner: 'Swarm rush!' },
-    { at: 120, kind: 'elite', label: 'Elite', banner: 'Elite Crusher approaching', enemy: 'crusher', hpScale: 1.6 },
-    { at: 180, kind: 'rush', label: 'Rush', banner: 'Runners incoming!' },
-    { at: 240, kind: 'boss', label: 'Boss', banner: 'BOSS — Gorgemaw', enemy: 'gorgemaw' },
+    { at: 60, kind: 'rush', label: 'Swarm rush', banner: 'Swarm rush!', warning: 'A swarm is coming in 30 seconds!' },
+    { at: 120, kind: 'elite', label: 'Elite', banner: 'Elite Crusher approaching', warning: 'An Elite Crusher appears in 30 seconds!', enemy: 'crusher', hpScale: 1.6 },
+    { at: 180, kind: 'rush', label: 'Rush', banner: 'Runners incoming!', warning: 'Runners are coming in 30 seconds!' },
+    { at: 240, kind: 'boss', label: 'Boss', banner: 'BOSS — Gorgemaw', warning: 'The boss arrives in 30 seconds!', enemy: 'gorgemaw' },
   ],
 };

@@ -21,6 +21,11 @@ export function updateProjectiles(state: RunState, dt: number): void {
     steer(shot, dt);
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
+    // Shots never pass through obstacles (cars, walls, trunks...).
+    if (state.world.blocksCircle(shot.x, shot.y, shot.radius * 0.6)) {
+      shot.alive = false;
+      continue;
+    }
 
     const n = state.enemyGrid.query(shot.x, shot.y, shot.radius + state.maxEnemyRadius, candidates);
     for (let k = 0; k < n; k++) {

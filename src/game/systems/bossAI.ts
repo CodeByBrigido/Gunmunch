@@ -216,6 +216,10 @@ export function updateHostileShots(state: RunState, dt: number): void {
     }
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
+    if (state.world.blocksCircle(shot.x, shot.y, shot.radius * 0.6)) {
+      shot.alive = false;
+      continue;
+    }
     const reach = shot.radius + p.radius * 0.8;
     if ((shot.x - p.x) ** 2 + (shot.y - p.y) ** 2 < reach * reach) {
       damagePlayer(state, shot.damage);

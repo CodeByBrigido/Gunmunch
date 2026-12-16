@@ -6,11 +6,11 @@ export const PLAYER_BASE = {
   moveSpeed: 150,
   /** How fast velocity reaches the target (1/s). High = snappy, still smooth. */
   acceleration: 18,
-  maxHp: 100,
+  maxHp: 80,
   /** Seconds of invulnerability after taking a hit. */
   invulnerableTime: 0.5,
   /** XP crystals inside this radius fly to the player. */
-  pickupRadius: 85,
+  pickupRadius: 70,
   /** HP regenerated per second. */
   regen: 0,
 } as const;
