@@ -25,6 +25,11 @@ export const STRESS_TIMELINE: readonly SpawnSegment[] = [
 export const SPAWN_RULES = {
   /** Absolute cap on live enemies, whatever the timeline says. */
   hardCap: 450,
+  /**
+   * Global density multiplier on every segment's spawn rate and alive cap
+   * (owner request: +20% enemies at every stage).
+   */
+  densityMul: 1.2,
   /** Spawn band starts this far outside the visible rectangle... */
   margin: 40,
   /** ...and extends this much further out. */

@@ -72,7 +72,7 @@ describe('SpawnDirector in a run', () => {
       const a = i / 300;
       run.tick(DT, { x: Math.cos(a), y: Math.sin(a) });
       const s = run.state;
-      expect(s.enemies.count).toBeLessThanOrEqual(60);
+      expect(s.enemies.count).toBeLessThanOrEqual(Math.round(60 * SPAWN_RULES.densityMul));
       for (const e of s.enemies.active) {
         if (seen.has(e.uid)) continue;
         seen.add(e.uid);

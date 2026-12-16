@@ -4,6 +4,7 @@ import type { ChapterDef, MissionDef } from '../data/missions';
 import { challengeUnlocked, missionStatus } from '../game/campaign';
 import type { SaveData } from '../persistence/SaveRepository';
 import { formatTime } from './format';
+import { MenuShowcase } from './MenuShowcase';
 
 export interface CampaignCallbacks {
   onStart: (mission: MissionDef, challenge: boolean) => void;
@@ -22,6 +23,7 @@ const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt
 export class CampaignScreen {
   private readonly el: HTMLDivElement;
   private taps: number[] = [];
+  private readonly showcase = new MenuShowcase();
 
   constructor(
     root: HTMLElement,
@@ -40,62 +42,95 @@ export class CampaignScreen {
   }
 
   show(save: Readonly<SaveData>): void {
-    this.renderList(save);
+    this.selected = -1;
     this.el.hidden = false;
+    this.renderList(save);
   }
 
   hide(): void {
     this.el.hidden = true;
+    this.showcase.stop();
+  }
+
+  /** Mission shown in the focus card; defaults to the next one to clear. */
+  private selected = -1;
+
+  private defaultSelection(save: Readonly<SaveData>): number {
+    const n = this.chapter.missions.length;
+    let lastOpen = 0;
+    for (let i = 0; i < n; i++) {
+      const st = missionStatus(this.chapter, i, save);
+      if (st === 'available') return i;
+      if (st === 'cleared') lastOpen = i;
+    }
+    return lastOpen;
   }
 
   private renderList(save: Readonly<SaveData>): void {
-    const cards = this.chapter.missions
-      .map((m, i) => {
-        const status = missionStatus(this.chapter, i, save);
-        const rec = save.missions[m.id];
-        const line =
-          status === 'locked'
-            ? `Clear ${esc(this.chapter.missions[i - 1]?.title ?? '')} to unlock`
-            : status === 'cleared'
-              ? `Cleared${rec && rec.bestTime > 0 ? ` · best ${formatTime(rec.bestTime)}` : ''}${rec && rec.challengeClears > 0 ? ' · Challenge ✓' : ''}`
-              : 'New';
-        return `
-          <li>
-            <button type="button" class="mission-card is-${status}" data-index="${i}" ${status === 'locked' ? 'disabled' : ''}>
-              <span class="mission-num" aria-hidden="true">${status === 'locked' ? '🔒' : status === 'cleared' ? '✓' : i + 1}</span>
-              <span class="mission-body">
-                <span class="mission-title">${i + 1}. ${esc(m.title)}</span>
-                <span class="mission-desc">${esc(m.description)}</span>
-                <span class="mission-status">${line}</span>
-              </span>
-            </button>
-          </li>`;
+    const missions = this.chapter.missions;
+    if (this.selected < 0 || this.selected >= missions.length) this.selected = this.defaultSelection(save);
+    const i = this.selected;
+    const m = missions[i];
+    if (!m) return;
+    const status = missionStatus(this.chapter, i, save);
+    const rec = save.missions[m.id];
+    const line =
+      status === 'locked'
+        ? `🔒 Clear ${esc(missions[i - 1]?.title ?? '')} to unlock`
+        : status === 'cleared'
+          ? `✓ Cleared${rec && rec.bestTime > 0 ? ` · best ${formatTime(rec.bestTime)}` : ''}${rec && rec.challengeClears > 0 ? ' · Challenge ✓' : ''}`
+          : 'New mission';
+    const nodes = missions
+      .map((mm, k) => {
+        const st = missionStatus(this.chapter, k, save);
+        const mark = st === 'locked' ? '🔒' : st === 'cleared' ? '✓' : String(k + 1);
+        return `<li><button type="button" class="route-node is-${st}${k === i ? ' is-selected' : ''}" data-index="${k}" aria-label="Mission ${k + 1}: ${esc(mm.title)}">${mark}</button><span class="route-label">${esc(mm.title)}</span></li>`;
       })
       .join('');
+    const cleared = missions.filter((_, k) => missionStatus(this.chapter, k, save) === 'cleared').length;
     this.el.innerHTML = `
-      <div class="campaign-inner">
-        <header class="campaign-head">
-          <h1 class="campaign-logo">GUNMUNCH</h1>
+      <div class="campaign-inner home">
+        <div class="home-top">
+          <span class="chapter-chip">${cleared}/${missions.length} cleared</span>
           <div class="wallet" aria-label="Saved rewards">
             <span class="wallet-item is-gold"><i aria-hidden="true"></i>${save.wallet.gold}</span>
             <span class="wallet-item is-bxp"><i aria-hidden="true"></i>${save.wallet.battleXp}</span>
           </div>
-        </header>
-        <h2 class="chapter-title">${esc(this.chapter.name)}</h2>
-        <ol class="missions">${cards}</ol>
+        </div>
+        <div class="hero">
+          <div class="hero-scene"></div>
+          <div class="hero-title">
+            <h1 class="campaign-logo">GUNMUNCH</h1>
+            <p class="tagline">Hold the city. Munch the swarm.</p>
+          </div>
+        </div>
+        <section class="mission-focus is-${status}">
+          <p class="panel-kicker">${esc(this.chapter.name)}</p>
+          <ol class="route">${nodes}</ol>
+          <h2 class="focus-title"><span>Mission ${i + 1}</span>${esc(m.title)}</h2>
+          <p class="focus-desc">${esc(m.description)}</p>
+          <p class="focus-status">${line}</p>
+          <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'cleared' ? 'Play again' : 'Play'}</button>
+          <button type="button" class="btn-secondary" data-brief ${status === 'locked' ? 'disabled' : ''}>Briefing &amp; Challenge</button>
+        </section>
         ${this.cb.isDebug() ? '<button type="button" class="btn-secondary" data-unlock>Debug: unlock all missions</button>' : ''}
       </div>`;
+    this.el.querySelector('.hero-scene')?.appendChild(this.showcase.canvas);
+    this.showcase.start();
     this.el.querySelector('.campaign-logo')?.addEventListener('click', () => this.secretTap());
     this.el.querySelector('[data-unlock]')?.addEventListener('click', () => this.cb.onUnlockAll());
-    this.el.querySelectorAll<HTMLButtonElement>('.mission-card').forEach((b) => {
+    this.el.querySelector('[data-play]')?.addEventListener('click', () => this.cb.onStart(m, false));
+    this.el.querySelector('[data-brief]')?.addEventListener('click', () => this.renderBriefing(m, i, save));
+    this.el.querySelectorAll<HTMLButtonElement>('.route-node').forEach((b) => {
       b.addEventListener('click', () => {
-        const m = this.chapter.missions[Number(b.dataset.index)];
-        if (m) this.renderBriefing(m, Number(b.dataset.index), save);
+        this.selected = Number(b.dataset.index);
+        this.renderList(save);
       });
     });
   }
 
   private renderBriefing(m: MissionDef, index: number, save: Readonly<SaveData>): void {
+    this.showcase.stop();
     const rec = save.missions[m.id];
     const beats = m.events
       .map((e) => {

@@ -50,12 +50,12 @@ export class SpawnDirector {
     const s = this.state;
     const seg = this.segmentAt(s.time);
     if (!seg) return;
-    const cap = Math.min(seg.maxAlive, SPAWN_RULES.hardCap);
+    const cap = Math.min(Math.round(seg.maxAlive * SPAWN_RULES.densityMul), SPAWN_RULES.hardCap);
     if (s.enemies.count >= cap) {
       this.budget = Math.min(this.budget, 1);
       return;
     }
-    this.budget += seg.rate * dt;
+    this.budget += seg.rate * SPAWN_RULES.densityMul * dt;
     while (this.budget >= 1 && s.enemies.count < cap) {
       this.budget -= 1;
       const def = this.pickEnemy(seg);

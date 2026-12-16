@@ -17,6 +17,14 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Phase 5 — Campaign content ✅
 
+**Owner tuning + start screen (after Phase 5 review):**
+- Boss Gorgemaw HP **2,200 → 4,400** (missions still scale it ×1 / ×1.35 / ×1.7).
+- Skitters (runners) give **50% XP** (0.5), like mites.
+- XP needed per level **×1.3** (`XP_CURVE_MUL`).
+- **+20% enemies at every stage:** `SPAWN_RULES.densityMul = 1.2` multiplies each segment's spawn rate and alive cap (hard cap 450 still applies).
+- **New start screen:** animated scene (hero shooting a ring of foes, drawn with the game's own sprites, `src/ui/MenuShowcase.ts`) under a big title, a mission path (1 → 2 → 3, tap to select), a big **PLAY** button that starts the selected mission, and "Briefing & Challenge". The animation only runs while the screen is open.
+- 129 tests pass.
+
 **Owner feedback after Phase 4 (commit `b3432b9`):**
 - "Touch and drag anywhere to move" disappears on the first touch (and only appears once a mission starts).
 - Pause → **Quit mission** ends at once, no confirmation (no rewards).

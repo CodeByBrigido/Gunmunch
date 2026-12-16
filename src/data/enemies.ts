@@ -29,13 +29,13 @@ export interface EnemyDef {
 export const ENEMIES: Record<EnemyId, EnemyDef> = {
   husk: { id: 'husk', name: 'Husk', archetype: 'basic', maxHp: 10, speed: 62, radius: 15, contactDamage: 8, xp: 1, mass: 1 },
   /** Runner: fast and fragile, arrives first. */
-  skitter: { id: 'skitter', name: 'Skitter', archetype: 'runner', maxHp: 6, speed: 118, radius: 12, contactDamage: 6, xp: 1, mass: 0.7 },
+  skitter: { id: 'skitter', name: 'Skitter', archetype: 'runner', maxHp: 6, speed: 118, radius: 12, contactDamage: 6, xp: 0.5, mass: 0.7 },
   /** Brute: slow, tanky, hits hard, barely moved by knockback. */
   crusher: { id: 'crusher', name: 'Crusher', archetype: 'brute', maxHp: 70, speed: 42, radius: 25, contactDamage: 16, xp: 5, mass: 4 },
   /** Swarm: weak units that arrive in packs; worth half the XP of others. */
   mite: { id: 'mite', name: 'Mite', archetype: 'swarm', maxHp: 3, speed: 88, radius: 9, contactDamage: 3, xp: 0.5, mass: 0.5, pack: 6 },
   /** Mission 1 boss. Behaviour in src/game/systems/bossAI.ts, tuning in src/data/bosses.ts. */
-  gorgemaw: { id: 'gorgemaw', name: 'Gorgemaw', archetype: 'boss', maxHp: 2200, speed: 58, radius: 46, contactDamage: 20, xp: 0, mass: 60 },
+  gorgemaw: { id: 'gorgemaw', name: 'Gorgemaw', archetype: 'boss', maxHp: 4400, speed: 58, radius: 46, contactDamage: 20, xp: 0, mass: 60 },
 };
 
 /** Elite: an enhanced version of any non-boss enemy, with a gold aura. */

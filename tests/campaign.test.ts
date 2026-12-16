@@ -3,6 +3,8 @@ import { ABANDONED_CITY } from '../src/data/biomes';
 import { CHALLENGES } from '../src/data/challenges';
 import { ENEMIES } from '../src/data/enemies';
 import { CACHE_RULES } from '../src/data/pickups';
+import { SPAWN_RULES } from '../src/data/spawnTimeline';
+import { xpToNextLevel } from '../src/data/xpCurve';
 import { PLAYER_BASE } from '../src/data/player';
 import { CAMPAIGN, CHAPTER_1, findMission, MISSION_1, MISSION_3 } from '../src/data/missions';
 import { challengeUnlocked, missionStatus, recordRun } from '../src/game/campaign';
@@ -224,5 +226,31 @@ describe('supply caches', () => {
     const dmg = CACHE_RULES.bombDamage + CACHE_RULES.bombDamagePerLevel * s.progress.level;
     expect(near.maxHp - near.hp).toBe(dmg);
     expect(far.hp).toBe(far.maxHp);
+  });
+});
+
+describe('owner tuning after Phase 5', () => {
+  it('boss has double HP, runners give half XP', () => {
+    expect(ENEMIES.gorgemaw.maxHp).toBe(4400);
+    expect(ENEMIES.skitter.xp).toBe(0.5);
+    expect(ENEMIES.mite.xp).toBe(0.5);
+    expect(ENEMIES.husk.xp).toBe(1);
+  });
+
+  it('each level costs 30% more XP than the old curve', () => {
+    for (const l of [1, 5, 10, 20]) {
+      const old = 3 + 1.5 * l + l ** 1.3;
+      expect(xpToNextLevel(l)).toBe(Math.round(old * 1.3));
+    }
+  });
+
+  it('every stage spawns 20% more enemies (rate and cap)', () => {
+    expect(SPAWN_RULES.densityMul).toBe(1.2);
+    const timeline = [{ from: 0, to: Infinity, rate: 10, maxAlive: 50, weights: { husk: 1 } }];
+    const run = new Run({ seed: 9, biome: ABANDONED_CITY, timeline, startingWeapons: [] });
+    run.setViewSize(480, 960);
+    run.state.player.godMode = true;
+    for (let i = 0; i < 60 * 10; i++) run.tick(1 / 60, { x: 0, y: 0 });
+    expect(run.state.enemies.count).toBe(60);
   });
 });

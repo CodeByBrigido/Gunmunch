@@ -933,26 +933,33 @@ body {
   padding-bottom: 24px;
 }
 
-.campaign-head {
+.campaign-inner.home {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.home-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  position: relative;
+  z-index: 2;
 }
 
-.campaign-logo {
-  margin: 0;
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--c-amber);
-  text-shadow: 0 3px 0 #4a2a08;
+.chapter-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(114 196 160 / 0.14);
+  color: var(--c-xp);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .wallet {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wallet-item {
@@ -961,7 +968,8 @@ body {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgb(244 234 210 / 0.08);
+  background: rgb(10 18 24 / 0.7);
+  border: 1px solid rgb(244 234 210 / 0.12);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -979,88 +987,226 @@ body {
   background: linear-gradient(135deg, #9be0bf, var(--c-xp) 60%, #24523f);
 }
 
-.chapter-title {
-  margin: 0 0 12px;
-  font-size: 18px;
-  color: var(--c-cream);
+/* Animated scene with the title over it; bleeds to the screen edges. */
+.hero {
+  position: relative;
+  margin: -46px -24px 0;
+  height: clamp(250px, 44vh, 380px);
 }
 
-.missions {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.mission-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.hero-scene,
+.showcase {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  padding: 14px;
-  border: 2px solid rgb(244 234 210 / 0.14);
-  border-radius: 16px;
-  background: #1e313b;
-  color: var(--c-cream);
-  font: inherit;
-  text-align: left;
-  touch-action: manipulation;
+  height: 100%;
 }
 
-.mission-card:active:not(:disabled) {
-  transform: scale(0.98);
+.showcase {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 55%, transparent 100%);
 }
 
-.mission-card.is-available {
-  border-color: rgb(217 156 67 / 0.8);
-  box-shadow: 0 0 18px rgb(217 156 67 / 0.2);
+.hero-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  text-align: center;
+  pointer-events: none;
 }
 
-.mission-card.is-locked {
-  opacity: 0.5;
+.campaign-logo {
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(40px, 13vw, 58px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--c-amber);
+  text-shadow:
+    0 4px 0 #4a2a08,
+    0 10px 24px rgb(0 0 0 / 0.6);
+  transform: rotate(-3deg);
+  pointer-events: auto;
 }
 
-.mission-num {
-  flex: none;
+.tagline {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(244 234 210 / 0.7);
+}
+
+.mission-focus {
+  position: relative;
+  margin: 14px 0 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 2px solid rgb(217 156 67 / 0.5);
+  background: linear-gradient(180deg, #1f343f, #172830);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  text-align: center;
+}
+
+.mission-focus.is-cleared {
+  border-color: rgb(114 196 160 / 0.5);
+}
+
+.mission-focus.is-locked {
+  border-color: rgb(244 234 210 / 0.14);
+}
+
+/* Mission path: nodes joined by a road line. */
+.route {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 6px 4px 14px;
+  padding: 0;
+}
+
+.route::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: 22px;
+  right: 22px;
+  border-top: 3px dashed rgb(244 234 210 / 0.2);
+}
+
+.route li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 80px;
+}
+
+.route-node {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgb(10 18 24 / 0.6);
-  font-size: 18px;
-  font-weight: 900;
+  border: 3px solid rgb(244 234 210 / 0.2);
+  background: #14232b;
   color: var(--c-amber);
+  font: 900 18px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  touch-action: manipulation;
+  transition: transform 0.15s;
 }
 
-.is-cleared .mission-num {
+.route-node.is-cleared {
+  border-color: var(--c-xp);
   color: var(--c-xp);
 }
 
-.mission-body {
-  display: grid;
-  gap: 2px;
+.route-node.is-available {
+  border-color: var(--c-amber);
 }
 
-.mission-title {
-  font-size: 17px;
+.route-node.is-locked {
+  font-size: 15px;
+  opacity: 0.7;
+}
+
+.route-node.is-selected {
+  transform: scale(1.18);
+  background: var(--c-amber);
+  border-color: #ffe29a;
+  color: #241707;
+  box-shadow: 0 0 18px rgb(217 156 67 / 0.55);
+}
+
+.route-node.is-selected.is-locked {
+  background: #33444c;
+  border-color: rgb(244 234 210 / 0.4);
+  box-shadow: none;
+}
+
+.route-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgb(244 234 210 / 0.6);
+  white-space: nowrap;
+}
+
+.focus-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--c-cream);
+}
+
+.focus-title span {
+  display: block;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-amber);
 }
 
-.mission-desc {
-  font-size: 13px;
+.focus-desc {
+  margin: 4px 0 6px;
+  font-size: 14px;
   color: rgb(244 234 210 / 0.75);
 }
 
-.mission-status {
-  font-size: 12px;
-  font-weight: 700;
+.focus-status {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 800;
   color: var(--c-amber);
 }
 
-.is-cleared .mission-status {
+.is-cleared .focus-status {
   color: var(--c-xp);
+}
+
+.is-locked .focus-status {
+  color: rgb(244 234 210 / 0.55);
+}
+
+.btn-play {
+  width: 100%;
+  min-height: 62px;
+  margin-bottom: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f0bb62, var(--c-amber) 55%, #b97a26);
+  box-shadow:
+    0 5px 0 #6b420f,
+    0 10px 22px rgb(217 156 67 / 0.3);
+  color: #241707;
+  font: 900 24px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  animation: play-breathe 2.2s ease-in-out infinite;
+}
+
+.btn-play:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6b420f;
+}
+
+.btn-play:disabled,
+.mission-focus .btn-secondary:disabled {
+  opacity: 0.35;
+  animation: none;
+}
+
+@keyframes play-breathe {
+  50% {
+    box-shadow:
+      0 5px 0 #6b420f,
+      0 10px 30px rgb(217 156 67 / 0.55);
+  }
 }
 
 .briefing-title {
