@@ -29,11 +29,13 @@ export function dropXp(state: RunState, x: number, y: number, value: number): vo
   if (p) p.reset(x, y, value, xpTier(value));
 }
 
-/** Crystals inside the pickup radius fly to the player and are collected on contact. */
+/**
+ * Crystals inside the pickup radius are attracted: a small hop away, then they
+ * accelerate toward the player and are only counted when they touch the player.
+ */
 export function updatePickups(state: RunState, dt: number): void {
   const player = state.player;
   const r2 = player.pickupRadius * player.pickupRadius;
-  const step = PICKUP_RULES.magnetSpeed * dt;
   for (const c of state.pickups.active) {
     if (!c.alive) continue;
     c.prevX = c.x;
@@ -41,16 +43,23 @@ export function updatePickups(state: RunState, dt: number): void {
     const dx = player.x - c.x;
     const dy = player.y - c.y;
     const d2 = dx * dx + dy * dy;
-    if (!c.magnetized && d2 < r2) c.magnetized = true;
-    if (!c.magnetized) continue;
+    if (!c.magnetized) {
+      if (d2 >= r2) continue;
+      c.magnetized = true;
+      c.speed = PICKUP_RULES.magnetStartSpeed;
+    }
+    c.speed = Math.min(PICKUP_RULES.magnetMaxSpeed, c.speed + PICKUP_RULES.magnetAcceleration * dt);
     const d = Math.sqrt(d2);
-    if (d <= player.radius + step) {
+    const step = c.speed * dt;
+    if (d <= player.radius || (step > 0 && d - step <= player.radius)) {
       c.alive = false;
       state.stats.xp += c.value;
       state.events.emit('xpCollected', { value: c.value });
       continue;
     }
-    c.x += (dx / d) * step;
-    c.y += (dy / d) * step;
+    if (d > 1e-6) {
+      c.x += (dx / d) * step;
+      c.y += (dy / d) * step;
+    }
   }
 }

@@ -1,8 +1,11 @@
 import type { Poolable } from '../../core/EntityPool';
 import type { Enemy } from './Enemy';
 
+export type ProjectileVisual = 'dart' | 'pellet';
+
 export class Projectile implements Poolable {
   poolSlot = -1;
+  visual: ProjectileVisual = 'dart';
   x = 0;
   y = 0;
   prevX = 0;
@@ -24,6 +27,7 @@ export class Projectile implements Poolable {
   alive = false;
 
   reset(): void {
+    this.visual = 'dart';
     this.x = this.y = this.prevX = this.prevY = 0;
     this.vx = this.vy = this.speed = this.radius = this.damage = 0;
     this.knockback = this.turnRate = this.lifetime = this.pierceLeft = 0;

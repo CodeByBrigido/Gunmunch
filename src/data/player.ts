@@ -11,6 +11,8 @@ export const PLAYER_BASE = {
   invulnerableTime: 0.5,
   /** XP crystals inside this radius fly to the player. */
   pickupRadius: 70,
+  /** HP regenerated per second. */
+  regen: 0,
 } as const;
 
 export const CAMERA_TUNING = {

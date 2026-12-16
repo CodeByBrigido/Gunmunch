@@ -2,7 +2,7 @@
 
 **Genre:** Top-down action survival / survivor-like / roguelite RPG  
 **Stack:** TypeScript + HTML5 Canvas + Vite  
-**Status:** In development — Phase 2 (enemies and combat) complete. See [Progress](docs/PROGRESS.md).
+**Status:** In development — Phase 3 (XP and builds) complete. See [Progress](docs/PROGRESS.md).
 
 Gunmunch is a top-down survival action game inspired by the broad gameplay structure of Survivor.io. The player moves freely through a continuous, expansive-feeling world while hostile creatures spawn around the player and relentlessly approach. Weapons attack automatically; the player focuses on movement, positioning, collecting XP and choosing upgrades.
 

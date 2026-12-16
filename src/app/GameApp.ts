@@ -8,9 +8,11 @@ import { worldToChunk } from '../game/world/ChunkManager';
 import { TouchJoystick } from '../input/TouchJoystick';
 import { CanvasRenderer } from '../rendering/CanvasRenderer';
 import { Viewport } from '../rendering/Viewport';
+import { DamageFlash } from '../ui/DamageFlash';
 import { DebugOverlay } from '../ui/DebugOverlay';
 import { GameOverScreen } from '../ui/GameOverScreen';
 import { Hud } from '../ui/Hud';
+import { LevelUpScreen } from '../ui/LevelUpScreen';
 import { MoveHint } from '../ui/MoveHint';
 
 /**
@@ -25,6 +27,8 @@ export class GameApp {
   private readonly debug: DebugOverlay;
   private readonly hud: Hud;
   private readonly gameOver: GameOverScreen;
+  private readonly levelUp: LevelUpScreen;
+  private readonly damageFlash: DamageFlash;
   private readonly lock: OrientationLock;
   private run: Run;
   private runCount = 0;
@@ -54,10 +58,12 @@ export class GameApp {
     // Portrait lock: counter-rotates the game root when the phone turns.
     this.lock = new OrientationLock(surface, () => this.viewport.resize());
 
-    this.run = this.createRun();
     this.renderer = new CanvasRenderer(ctx, this.viewport);
 
+    this.damageFlash = new DamageFlash(uiRoot);
     this.hud = new Hud(uiRoot);
+    this.levelUp = new LevelUpScreen(uiRoot);
+    this.run = this.createRun();
     const hint = new MoveHint(uiRoot);
     this.joystick = new TouchJoystick(surface, undefined, () => hint.dismiss(), () => this.lock.rotationRad);
     this.debug = new DebugOverlay(uiRoot, options.debug, () => {
@@ -92,11 +98,15 @@ export class GameApp {
     // Each retry gets a fresh world and spawn sequence derived from the seed.
     const seed = hashString(`${this.options.seed}#${this.runCount++}`);
     const run = new Run(defaultRunConfig(seed));
+    run.state.events.on('playerDamaged', ({ amount }) => {
+      this.damageFlash.flash((amount / run.state.player.maxHp) * 5);
+    });
     this.viewRevision = -1;
     return run;
   }
 
   private restart(): void {
+    this.levelUp.hide();
     this.run = this.createRun();
     this.gameOverShown = false;
     this.hud.reset();
@@ -115,7 +125,15 @@ export class GameApp {
     if (s.outcome === 'defeat' && !this.gameOverShown) {
       this.gameOverShown = true;
       this.joystick.release();
-      this.gameOver.show({ time: s.time, kills: s.stats.kills, xp: s.stats.xp });
+      this.gameOver.show({ time: s.time, kills: s.stats.kills, level: s.progress.level });
+    }
+    if (s.offer && this.run.isStress) {
+      // Debug flood: keep the benchmark running instead of pausing for cards.
+      this.run.chooseUpgrade(0);
+    } else if (s.offer && !this.levelUp.isOpen) {
+      this.joystick.release();
+      const run = this.run;
+      this.levelUp.show(s.offer, s.progress.level - s.progress.pendingLevelUps + 1, (index) => run.chooseUpgrade(index));
     }
   }
 
@@ -124,7 +142,7 @@ export class GameApp {
     this.syncViewSize();
     const s = this.run.state;
     this.renderer.render(s, alpha, this.joystick.view, this.debug.showWorld);
-    this.hud.update(s.time, s.stats.kills, s.stats.xp);
+    this.hud.update(s);
     this.renderMs += (performance.now() - t0 - this.renderMs) * 0.05;
     this.updateDebug(frameSeconds);
   }
@@ -152,7 +170,7 @@ export class GameApp {
       `fps ${this.fps.toFixed(0)}  update ${this.updateMs.toFixed(2)} ms  render ${this.renderMs.toFixed(2)} ms\n` +
         `enemies ${s.enemies.count}/${s.enemies.capacity} (drawn ${r.enemiesDrawn})  shots ${s.projectiles.count}  xp gems ${s.pickups.count}  fx ${s.effects.count}\n` +
         `spawned ${st.spawned}  rejected ${st.spawnRejected}  recycled ${st.recycled}${this.run.isStress ? '  STRESS' : ''}\n` +
-        `hp ${p.hp}/${p.maxHp}  player ${p.x.toFixed(0)}, ${p.y.toFixed(0)}  chunk ${worldToChunk(p.x)}, ${worldToChunk(p.y)}\n` +
+        `hp ${Math.round(p.hp)}/${p.maxHp}  lv ${s.progress.level}  xp ${s.progress.xp}/${s.progress.xpToNext}  player ${p.x.toFixed(0)}, ${p.y.toFixed(0)}  chunk ${worldToChunk(p.x)}, ${worldToChunk(p.y)}\n` +
         `chunks ${s.world.loadedCount}  props ${r.propsDrawn}  sprites ${r.spritesCached}\n` +
         `screen ${v.cssWidth.toFixed(0)}×${v.cssHeight.toFixed(0)}  dpr ${v.pixelRatio}  lock ${this.lock.rotationDeg}°  seed ${this.options.seed}`,
     );

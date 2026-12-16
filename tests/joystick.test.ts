@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_STICK, followBase, stickVector } from '../src/input/joystickMath';
+import { DEFAULT_STICK, stickVector } from '../src/input/joystickMath';
 
 const T = DEFAULT_STICK;
 
@@ -26,26 +26,18 @@ describe('stickVector', () => {
     }
   });
 
+  it('keeps full speed when the finger goes far past the ring (fixed base)', () => {
+    const out = { x: 0, y: 0 };
+    stickVector(0, -T.radius * 6, T, out);
+    expect(out.x).toBeCloseTo(0, 6);
+    expect(out.y).toBeCloseTo(-1, 6);
+  });
+
   it('ramps smoothly between dead zone and full speed', () => {
     const out = { x: 0, y: 0 };
     const mid = (T.deadZone + T.fullAt) / 2;
     stickVector(T.radius * mid, 0, T, out);
     expect(out.x).toBeGreaterThan(0.4);
     expect(out.x).toBeLessThan(0.6);
-  });
-});
-
-describe('followBase', () => {
-  it('drags the base so the finger stays on the ring', () => {
-    const base = { x: 0, y: 0 };
-    followBase(base, 200, 0, 56);
-    expect(base.x).toBeCloseTo(144, 6);
-    expect(base.y).toBe(0);
-  });
-
-  it('leaves the base alone inside the radius', () => {
-    const base = { x: 10, y: 10 };
-    followBase(base, 30, 30, 56);
-    expect(base).toEqual({ x: 10, y: 10 });
   });
 });

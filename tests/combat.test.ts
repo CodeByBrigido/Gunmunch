@@ -34,7 +34,7 @@ describe('combat', () => {
 
   it('does not fire when nothing is in range', () => {
     const run = quietRun();
-    placeEnemy(run, WEAPONS.seekerDart.range + 200, 0);
+    placeEnemy(run, WEAPONS.seekerDart.base.range + 200, 0);
     for (let i = 0; i < 30; i++) run.tick(DT, still);
     expect(run.state.projectiles.count).toBe(0);
   });
@@ -102,9 +102,12 @@ describe('combat', () => {
     const play = () => {
       const run = new Run(defaultRunConfig(99));
       run.setViewSize(480, 960);
-      for (let i = 0; i < 60 * 60; i++) run.tick(DT, { x: Math.cos(i / 90), y: Math.sin(i / 130) });
+      for (let i = 0; i < 60 * 60; i++) {
+        if (run.isChoosingUpgrade) run.chooseUpgrade(0);
+        run.tick(DT, { x: Math.cos(i / 90), y: Math.sin(i / 130) });
+      }
       const s = run.state;
-      return [s.player.x, s.player.y, s.player.hp, s.stats.kills, s.stats.xp, s.enemies.count];
+      return [s.player.x, s.player.y, s.player.hp, s.stats.kills, s.stats.xp, s.enemies.count, s.progress.level];
     };
     const a = play();
     expect(play()).toEqual(a);
@@ -117,6 +120,7 @@ describe('combat', () => {
     run.setStress(true);
     let maxEnemies = 0;
     for (let i = 0; i < 60 * 90; i++) {
+      if (run.isChoosingUpgrade) run.chooseUpgrade(0);
       run.tick(DT, { x: Math.cos(i / 200), y: Math.sin(i / 260) });
       maxEnemies = Math.max(maxEnemies, run.state.enemies.count);
     }

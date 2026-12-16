@@ -3,7 +3,7 @@ import { formatTime } from './format';
 export interface GameOverSummary {
   time: number;
   kills: number;
-  xp: number;
+  level: number;
 }
 
 /** Minimal defeat screen. Phase 4 replaces it with the full results screen and rewards. */
@@ -17,6 +17,7 @@ export class GameOverScreen {
     this.el = document.createElement('div');
     this.el.className = 'screen game-over';
     this.el.hidden = true;
+    this.el.dataset.ui = '';
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-labelledby', 'go-title');
     root.appendChild(this.el);
@@ -29,7 +30,7 @@ export class GameOverScreen {
         <dl class="results">
           <div><dt>Survived</dt><dd>${formatTime(summary.time)}</dd></div>
           <div><dt>Kills</dt><dd>${summary.kills}</dd></div>
-          <div><dt>XP collected</dt><dd>${summary.xp}</dd></div>
+          <div><dt>Level reached</dt><dd>${summary.level}</dd></div>
         </dl>
         <button type="button" class="btn-primary" data-retry>Try again</button>
       </div>`;

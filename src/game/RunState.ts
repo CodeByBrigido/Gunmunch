@@ -1,5 +1,8 @@
 import type { BiomeDef } from '../data/biomes';
 import { MAX_ENEMY_RADIUS } from '../data/enemies';
+import type { PassiveId } from '../data/passives';
+import { PLAYER_BASE } from '../data/player';
+import { xpToNextLevel } from '../data/xpCurve';
 import { PICKUP_RULES } from '../data/pickups';
 import { SPAWN_RULES, type SpawnSegment } from '../data/spawnTimeline';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -7,6 +10,8 @@ import { EntityPool } from '../core/EntityPool';
 import { EventBus } from '../core/EventBus';
 import { Random } from '../core/Random';
 import { SpatialGrid } from '../core/SpatialGrid';
+import { StatBlock, type StatModifier } from '../combat/stats/StatBlock';
+import type { UpgradeOption } from '../combat/upgrades/upgradePool';
 import { WeaponInstance } from '../combat/weapons/WeaponInstance';
 import { Camera } from './Camera';
 import { Effect } from './entities/Effect';
@@ -23,6 +28,18 @@ export interface RunConfig {
   timeline: readonly SpawnSegment[];
   /** Weapons the player starts with (the loadout seam for survivors/equipment). */
   startingWeapons: readonly WeaponId[];
+  /** Permanent bonuses brought into the run (survivor, equipment, research later). */
+  modifiers?: readonly StatModifier[];
+}
+
+/** Run level progression (separate from any future account level). */
+export interface RunProgress {
+  level: number;
+  /** XP gathered toward the next level. */
+  xp: number;
+  xpToNext: number;
+  /** Level-ups earned but not yet chosen. */
+  pendingLevelUps: number;
 }
 
 export interface RunEvents {
@@ -30,6 +47,7 @@ export interface RunEvents {
   playerDamaged: { amount: number };
   xpCollected: { value: number };
   playerDefeated: { time: number };
+  levelUp: { level: number };
 }
 
 export interface RunStats {
@@ -64,10 +82,22 @@ export class RunState {
   /** Broad phase over `enemies.active`, rebuilt every tick. */
   readonly enemyGrid = new SpatialGrid(64, POOL_SIZES.enemies);
   readonly weapons: WeaponInstance[];
+  readonly passives = new Map<PassiveId, number>();
+  readonly playerStats = new StatBlock({
+    maxHp: PLAYER_BASE.maxHp,
+    moveSpeed: PLAYER_BASE.moveSpeed,
+    damage: 1,
+    attackSpeed: 1,
+    pickupRadius: PLAYER_BASE.pickupRadius,
+    regen: PLAYER_BASE.regen,
+  });
+  readonly progress: RunProgress = { level: 1, xp: 0, xpToNext: xpToNextLevel(1), pendingLevelUps: 0 };
+  /** Cards currently offered. While non-null the simulation is paused. */
+  offer: UpgradeOption[] | null = null;
   readonly events = new EventBus<RunEvents>();
   readonly stats: RunStats = { kills: 0, xp: 0, damageTaken: 0, spawned: 0, spawnRejected: 0, recycled: 0 };
   /** Independent random streams, so one system's rolls never shift another's. */
-  readonly rng: { spawn: Random; combat: Random };
+  readonly rng: { spawn: Random; combat: Random; upgrades: Random };
   readonly maxEnemyRadius = MAX_ENEMY_RADIUS;
   outcome: RunOutcome = 'running';
   /** Simulated seconds since the run started (stops while paused). */
@@ -78,8 +108,9 @@ export class RunState {
   constructor(readonly config: RunConfig) {
     this.world = new ChunkManager(config.seed, config.biome);
     const root = new Random(config.seed);
-    this.rng = { spawn: root.fork(), combat: root.fork() };
+    this.rng = { spawn: root.fork(), combat: root.fork(), upgrades: root.fork() };
     this.weapons = config.startingWeapons.map((id) => new WeaponInstance(WEAPONS[id]));
+    for (const mod of config.modifiers ?? []) this.playerStats.add(mod);
   }
 
   nextUid(): number {

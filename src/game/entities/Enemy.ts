@@ -22,6 +22,8 @@ export class Enemy implements Poolable {
   maxHp = 0;
   /** Seconds left of the white hit flash. */
   flash = 0;
+  /** Run time when orbit weapons may hit this enemy again. */
+  orbHitReadyAt = 0;
   /** False once killed; the entity is released in the cleanup pass. */
   alive = false;
 
@@ -35,6 +37,7 @@ export class Enemy implements Poolable {
     this.speed = def.speed;
     this.maxHp = this.hp = Math.round(def.maxHp * hpScale);
     this.flash = 0;
+    this.orbHitReadyAt = 0;
     this.alive = true;
   }
 

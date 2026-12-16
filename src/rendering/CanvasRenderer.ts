@@ -7,8 +7,11 @@ import type { JoystickView } from '../input/TouchJoystick';
 import { GroundLayer } from './GroundLayer';
 import { PALETTE } from './palette';
 import { SpriteCache } from './SpriteCache';
+import { orbPosition } from '../combat/weapons/behaviors/orbit';
 import {
   DART_SPRITE,
+  ORB_SPRITE,
+  PELLET_SPRITE,
   DECAL_SPRITES,
   ENEMY_DIRECTIONS,
   HUSK_SPRITE,
@@ -49,6 +52,7 @@ export class CanvasRenderer {
   private readonly view: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly cull: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly chunks: Chunk[] = [];
+  private readonly orb = { x: 0, y: 0 };
   readonly stats: RenderStats = { enemiesDrawn: 0, chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
 
   constructor(
@@ -153,7 +157,19 @@ export class CanvasRenderer {
       const x = lerp(shot.prevX, shot.x, alpha);
       const y = lerp(shot.prevY, shot.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
-      this.sprites.draw(ctx, DART_SPRITE, directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y);
+      const sprite = shot.visual === 'pellet' ? PELLET_SPRITE : DART_SPRITE;
+      this.sprites.draw(ctx, sprite, directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y);
+    }
+
+    // Orbit weapons (positions derived from the interpolated angle and player position)
+    for (const w of state.weapons) {
+      if (w.def.behavior !== 'orbit') continue;
+      const angle = lerp(w.prevOrbitAngle, w.orbitAngle, alpha);
+      const n = Math.max(1, Math.round(w.stats.count));
+      for (let i = 0; i < n; i++) {
+        orbPosition(w, angle, i, px, py, this.orb);
+        this.sprites.draw(ctx, ORB_SPRITE, 0, this.orb.x, this.orb.y);
+      }
     }
 
     // Overlays above entities (tree canopies)

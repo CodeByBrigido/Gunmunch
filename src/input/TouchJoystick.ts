@@ -1,5 +1,5 @@
 import type { MoveIntent, Vec2 } from '../game/types';
-import { DEFAULT_STICK, followBase, stickVector, type StickTuning } from './joystickMath';
+import { DEFAULT_STICK, stickVector, type StickTuning } from './joystickMath';
 
 /** What the renderer needs to draw the stick, in CSS pixels relative to the canvas. */
 export interface JoystickView {
@@ -12,8 +12,8 @@ export interface JoystickView {
 }
 
 /**
- * Floating virtual joystick: touch anywhere on the play surface, the base
- * appears under the finger, drag to move. Built on Pointer Events, so it also
+ * Virtual joystick: touch anywhere on the play surface, the base appears
+ * under the finger and stays fixed there until release; drag to move. Built on Pointer Events, so it also
  * works with a mouse drag when testing in a desktop browser.
  */
 export class TouchJoystick {
@@ -104,7 +104,8 @@ export class TouchJoystick {
   };
 
   private update(fingerX: number, fingerY: number): void {
-    followBase(this.base, fingerX, fingerY, this.tuning.radius);
+    // The base stays exactly where the finger first touched. Going past the
+    // ring keeps full speed in that direction; the knob is clamped on screen.
     stickVector(fingerX - this.base.x, fingerY - this.base.y, this.tuning, this.vec);
     const v = this.view;
     v.active = true;

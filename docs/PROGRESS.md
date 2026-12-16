@@ -8,8 +8,43 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 0 — Foundation | ✅ Done |
 | 1 — World and movement | ✅ Done |
 | 2 — Enemies and combat | ✅ Done |
-| 3 — XP and builds | ⏳ Next |
-| 4 — Mission pacing (MVP) | Planned |
+| 3 — XP and builds | ✅ Done |
+| 4 — Mission pacing (MVP) | ⏳ Next |
+
+---
+
+## Phase 3 — XP and builds ✅
+
+**Owner feedback applied first:**
+- **Damage vignette:** every damaging touch flashes a red radial shadow at the screen edges (`DamageFlash`, pure CSS animation restarted per hit; stronger for bigger hits).
+- **Fixed joystick:** the base stays exactly where the finger landed; dragging far no longer drags the base along (the knob clamps to the ring and the player keeps full speed).
+- **Visible XP attraction:** a crystal entering the pickup radius hops back slightly, then accelerates toward the player (start −110, +1500/s², max 700 u/s) and only counts when it **touches** the player.
+
+### Implemented
+- **Stats** (`src/combat/stats/StatBlock.ts`): player stats as `(base + Σflat) × (1 + Σpct)`, each modifier tagged with a `source` (passives now; loadout, gear and research plug in later). Run config can pass starting modifiers (meta seam).
+- **XP and levels** (`src/data/xpCurve.ts`, `Run.gainXp`): `xpToNext(level) = round(3 + 2·level + level^1.45)`. Big gains queue several level-ups; each one opens its own choice.
+- **Level-up pause:** while an offer is open the simulation is frozen (time, enemies, projectiles; interpolation held steady). Choosing a card applies it and opens the next pending offer.
+- **Upgrade pool** (`src/combat/upgrades/`): 3 distinct weighted cards; new weapon / weapon level / new skill / skill level. Maxed items and new items past the slot limits (4 weapons, 4 skills) are excluded. If anything owned can still be upgraded, at least one card upgrades it. With nothing left, a Field Medkit (heal 30%) is offered.
+- **Weapons (3), 5 levels each** (`src/data/weapons.ts`, behaviour registry in `WeaponSystem`):
+  - *Seeker Dart* — homing darts at the nearest distinct targets (+darts, damage, fire rate, pierce).
+  - *Scattergun* — cone of pellets at the nearest enemy, short range, strong knockback.
+  - *Orbit Orbs* — orbs circling the player; each enemy can be hit once per 0.5 s; pushes outward.
+- **Skills (6), 5 levels each** (`src/data/passives.ts`): Power Core (+12% damage), Rapid Trigger (+10% fire rate), Armor Plating (+20 max HP, heals the gain), Sprint Boots (+7% speed), Magnet Coil (+25% pickup radius), Nano Repair (+0.4 HP/s regen).
+- **UI:** level-up screen with 3 large cards (icon, name, *New weapon* / *New skill* / *Lv a → b*, effect text, level pips; rare cards get a gold border, so rarity isn't shown by colour alone). Taps are ignored for 0.4 s after it opens so a moving finger can't pick by accident. The joystick is released when it opens. HUD: full-width XP bar, Lv badge, timer, kills, owned weapon/skill icons with levels. Game over shows the level reached. In STRESS mode, cards are auto-picked so the benchmark keeps running.
+- **Rendering:** pellet and orb sprites, vector icons for all weapons/skills (`src/rendering/icons.ts`).
+
+### Files
+New: `src/combat/stats/StatBlock.ts`, `src/combat/upgrades/upgradePool.ts`, `src/combat/upgrades/applyUpgrade.ts`, `src/combat/weapons/behaviors/spreadShot.ts`, `src/combat/weapons/behaviors/orbit.ts`, `src/combat/weapons/behaviors/spawnProjectile.ts`, `src/data/passives.ts`, `src/data/xpCurve.ts`, `src/rendering/icons.ts`, `src/ui/LevelUpScreen.ts`, `src/ui/DamageFlash.ts`, `tests/progression.test.ts`.
+Changed: `src/app/GameApp.ts`, `src/game/Run.ts`, `src/game/RunState.ts`, `src/game/entities/*`, `src/game/systems/pickups.ts`, `src/data/weapons.ts`, `src/data/pickups.ts`, `src/data/player.ts`, `src/combat/targeting.ts`, `src/combat/projectiles.ts`, `src/combat/weapons/*`, `src/input/joystickMath.ts`, `src/input/TouchJoystick.ts`, `src/rendering/CanvasRenderer.ts`, `src/rendering/sprites.ts`, `src/ui/Hud.ts`, `src/ui/GameOverScreen.ts`, `src/styles/main.css`, `tests/combat.test.ts`, `tests/joystick.test.ts`.
+
+### Verification
+- `npm run check`: typecheck, lint, **89 tests** pass (new: StatBlock maths, XP curve, multiple level-ups, pause/resume, invalid card, pool exclusions/slots/owned guarantee/heal fallback, passive stats and max-HP heal, regen, weapon level progression, Scattergun pellet count, Orbit hit interval, multi-dart, XP flies and counts only on contact).
+- `npm run build` and `npm run build:single` pass (single file ≈ 71 KB).
+- Playwright, Pixel 7, touch: walking in circles reaches level 2 at ~0:40; the timer stays frozen while cards are shown; tapping a card resumes; Lv 5 by 1:45; damage vignette fired on hits; orbit orbs render; HUD shows owned items. No console errors. 60 fps, update ≈ 0.1 ms, render ≈ 0.25 ms.
+
+### Known limitations
+- Balance is a first pass (Phase 4 adds the difficulty director and more enemy types; tuning after phone tests).
+- No weapon evolutions yet (later phase per the design docs).
 
 ---
 

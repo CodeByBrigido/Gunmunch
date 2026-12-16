@@ -512,3 +512,38 @@ export const XP_CRYSTAL_SPRITE: SpriteDef = {
     ctx.fill();
   },
 };
+
+/** Scattergun pellet: small hot slug with a streak. Variants = direction. */
+export const PELLET_SPRITE: SpriteDef = {
+  w: 26,
+  h: 26,
+  draw(ctx, variant) {
+    ctx.rotate((variant / PROJECTILE_DIRECTIONS) * Math.PI * 2);
+    const trail = ctx.createLinearGradient(-11, 0, 3, 0);
+    trail.addColorStop(0, 'rgba(244,234,210,0)');
+    trail.addColorStop(1, 'rgba(244,234,210,0.6)');
+    ctx.fillStyle = trail;
+    ctx.fillRect(-11, -2, 14, 4);
+    circle(ctx, 3, 0, 4);
+    fillStroke(ctx, '#f4ead2', '#9a6a2a', 1.4);
+  },
+};
+
+/** Orbit orb: teal energy sphere with a soft halo. */
+export const ORB_SPRITE: SpriteDef = {
+  w: 40,
+  h: 40,
+  draw(ctx) {
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 19);
+    halo.addColorStop(0, 'rgba(114,196,160,0.55)');
+    halo.addColorStop(1, 'rgba(114,196,160,0)');
+    ctx.fillStyle = halo;
+    circle(ctx, 0, 0, 19);
+    ctx.fill();
+    circle(ctx, 0, 0, 10);
+    fillStroke(ctx, '#8fe0bd', '#1f5a46', 2);
+    circle(ctx, -3, -3, 3.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fill();
+  },
+};

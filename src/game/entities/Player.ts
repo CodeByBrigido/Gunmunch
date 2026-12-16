@@ -17,6 +17,8 @@ export class Player {
   hp: number = PLAYER_BASE.maxHp;
   pickupRadius: number = PLAYER_BASE.pickupRadius;
   invulnerableTime: number = PLAYER_BASE.invulnerableTime;
+  /** HP per second. */
+  regen: number = PLAYER_BASE.regen;
   /** Seconds of invulnerability left. */
   invulnerable = 0;
   /** Debug: ignore all damage (stress tests). */

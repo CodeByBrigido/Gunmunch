@@ -30,18 +30,3 @@ export function stickVector(dx: number, dy: number, t: StickTuning, out: Vec2): 
   out.y = (dy / dist) * magnitude;
   return out;
 }
-
-/**
- * Floating stick: when the finger goes past the radius, the base is dragged
- * along behind it, so changing direction never needs a long swipe back.
- */
-export function followBase(base: Vec2, fingerX: number, fingerY: number, radius: number): void {
-  const dx = fingerX - base.x;
-  const dy = fingerY - base.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > radius) {
-    const k = (dist - radius) / dist;
-    base.x += dx * k;
-    base.y += dy * k;
-  }
-}

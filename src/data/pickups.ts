@@ -8,8 +8,12 @@ export const XP_TIERS = [
 export const PICKUP_RULES = {
   /** Max XP crystals on the ground; beyond it, new XP merges into existing crystals. */
   maxXpCrystals: 300,
-  /** Speed of a crystal flying to the player. */
-  magnetSpeed: 520,
+  /** When a crystal is first attracted it hops slightly away (units/s, negative = away)... */
+  magnetStartSpeed: -110,
+  /** ...then accelerates toward the player (units/s²)... */
+  magnetAcceleration: 1500,
+  /** ...up to this speed, always faster than the player can run. */
+  magnetMaxSpeed: 700,
 } as const;
 
 export function xpTier(value: number): number {

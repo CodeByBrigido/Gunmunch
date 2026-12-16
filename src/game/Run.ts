@@ -1,7 +1,10 @@
 import { ABANDONED_CITY } from '../data/biomes';
 import { PHASE2_TIMELINE, STRESS_TIMELINE } from '../data/spawnTimeline';
 import { updateProjectiles } from '../combat/projectiles';
+import { applyUpgrade, buildSnapshot, syncPlayerStats } from '../combat/upgrades/applyUpgrade';
+import { rollOffer } from '../combat/upgrades/upgradePool';
 import { updateWeapons } from '../combat/weapons/WeaponSystem';
+import { xpToNextLevel } from '../data/xpCurve';
 import { RunState, type RunConfig } from './RunState';
 import { SpawnDirector } from './spawn/SpawnDirector';
 import { updateCameraFollow } from './systems/cameraFollow';
@@ -31,7 +34,10 @@ export class Run {
 
   constructor(config: RunConfig) {
     this.state = new RunState(config);
+    syncPlayerStats(this.state);
+    this.state.player.hp = this.state.player.maxHp;
     this.director = new SpawnDirector(this.state, config.timeline);
+    this.state.events.on('xpCollected', ({ value }) => this.gainXp(value));
     this.state.camera.snapTo(this.state.player.x, this.state.player.y);
     this.state.world.update(this.state.camera.viewRect(this.view));
   }
@@ -47,6 +53,40 @@ export class Run {
     this.state.player.godMode = on;
   }
 
+  /** True while level-up cards are shown: the simulation is frozen. */
+  get isChoosingUpgrade(): boolean {
+    return this.state.offer !== null;
+  }
+
+  /** Applies the chosen card. Opens the next offer if more level-ups are pending. */
+  chooseUpgrade(index: number): void {
+    const s = this.state;
+    const option = s.offer?.[index];
+    if (!option) return;
+    applyUpgrade(s, option);
+    s.progress.pendingLevelUps--;
+    s.offer = null;
+    this.openOfferIfPending();
+  }
+
+  private gainXp(value: number): void {
+    const p = this.state.progress;
+    p.xp += value;
+    while (p.xp >= p.xpToNext) {
+      p.xp -= p.xpToNext;
+      p.level++;
+      p.xpToNext = xpToNextLevel(p.level);
+      p.pendingLevelUps++;
+      this.state.events.emit('levelUp', { level: p.level });
+    }
+  }
+
+  private openOfferIfPending(): void {
+    const s = this.state;
+    if (s.offer || s.progress.pendingLevelUps <= 0 || s.outcome !== 'running') return;
+    s.offer = rollOffer(buildSnapshot(s), s.rng.upgrades);
+  }
+
   /** Visible world size in world units; call on resize. */
   setViewSize(width: number, height: number): void {
     this.state.camera.viewWidth = width;
@@ -57,14 +97,15 @@ export class Run {
     const s = this.state;
     s.player.savePrevious();
     s.camera.savePrevious();
-    if (s.outcome !== 'running') {
-      // Freeze the world after defeat; keep interpolation steady.
-      for (const e of s.enemies.active) e.teleport(e.x, e.y);
+    if (s.outcome !== 'running' || s.offer) {
+      // Frozen (defeat or level-up choice): keep interpolation steady.
+      this.freezeInterpolation();
       return;
     }
 
-    // 1. Player movement + static collision
+    // 1. Player movement + static collision, regeneration
     updatePlayerMovement(s.player, intent, s.world, dt);
+    if (s.player.regen > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.regen * dt);
     // 2. Camera
     updateCameraFollow(s.camera, s.player, dt);
     // 3. World streaming around the camera
@@ -96,6 +137,26 @@ export class Run {
     if (!s.player.alive) {
       s.outcome = 'defeat';
       s.events.emit('playerDefeated', { time: s.time });
+      return;
     }
+    // Level-ups earned this tick pause the game behind the card screen.
+    this.openOfferIfPending();
+  }
+
+  private freezeInterpolation(): void {
+    const s = this.state;
+    for (const e of s.enemies.active) {
+      e.prevX = e.x;
+      e.prevY = e.y;
+    }
+    for (const p of s.projectiles.active) {
+      p.prevX = p.x;
+      p.prevY = p.y;
+    }
+    for (const c of s.pickups.active) {
+      c.prevX = c.x;
+      c.prevY = c.y;
+    }
+    for (const w of s.weapons) w.prevOrbitAngle = w.orbitAngle;
   }
 }

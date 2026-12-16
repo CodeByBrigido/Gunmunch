@@ -15,6 +15,8 @@ export class Pickup implements Poolable {
   tier = 0;
   /** True once inside the pickup radius: flies to the player. */
   magnetized = false;
+  /** Speed toward the player while magnetized (negative = hopping away). */
+  speed = 0;
   alive = false;
 
   reset(x: number, y: number, value: number, tier: number): void {
@@ -24,6 +26,7 @@ export class Pickup implements Poolable {
     this.value = value;
     this.tier = tier;
     this.magnetized = false;
+    this.speed = 0;
     this.alive = true;
   }
 }

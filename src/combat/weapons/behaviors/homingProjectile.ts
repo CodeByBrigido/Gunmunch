@@ -1,32 +1,25 @@
+import type { Enemy } from '../../../game/entities/Enemy';
 import type { RunState } from '../../../game/RunState';
-import { nearestEnemy } from '../../targeting';
+import { nearestEnemies } from '../../targeting';
 import type { WeaponInstance } from '../WeaponInstance';
+import { spawnProjectile } from './spawnProjectile';
 
-/** Fires one homing projectile at the nearest enemy in range. Returns false if there is no target. */
+const targets: Enemy[] = [];
+
+/** Fires `count` homing darts at the nearest enemies (spare darts double up). */
 export function fireHomingProjectile(state: RunState, weapon: WeaponInstance): boolean {
-  const def = weapon.def;
+  const s = weapon.stats;
   const p = state.player;
-  const target = nearestEnemy(state, p.x, p.y, def.range);
-  if (!target) return false;
-  const shot = state.projectiles.acquire();
-  if (!shot) return false;
-  shot.reset();
-  const dx = target.x - p.x;
-  const dy = target.y - p.y;
-  const d = Math.hypot(dx, dy) || 1;
-  // Leave from the weapon side of the player, not its centre.
-  shot.x = shot.prevX = p.x + (dx / d) * p.radius;
-  shot.y = shot.prevY = p.y + (dy / d) * p.radius;
-  shot.speed = def.projectileSpeed;
-  shot.vx = (dx / d) * def.projectileSpeed;
-  shot.vy = (dy / d) * def.projectileSpeed;
-  shot.radius = def.projectileRadius;
-  shot.damage = def.damage;
-  shot.knockback = def.knockback;
-  shot.turnRate = def.turnRate;
-  shot.lifetime = def.lifetime;
-  shot.pierceLeft = def.pierce;
-  shot.target = target;
-  shot.targetUid = target.uid;
+  nearestEnemies(state, p.x, p.y, s.range, s.count, targets);
+  if (targets.length === 0) return false;
+  const damage = s.damage * state.playerStats.get('damage');
+  for (let i = 0; i < s.count; i++) {
+    const target = targets[i % targets.length]!;
+    const angle = Math.atan2(target.y - p.y, target.x - p.x) + (i >= targets.length ? (i - targets.length + 1) * 0.35 : 0);
+    const shot = spawnProjectile(state, angle, s, damage, 'dart');
+    if (!shot) break;
+    shot.target = target;
+    shot.targetUid = target.uid;
+  }
   return true;
 }
