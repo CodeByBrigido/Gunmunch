@@ -1,22 +1,21 @@
 import { ENGINE_CONFIG, type UrlOptions } from './config';
-import { ABANDONED_CITY } from '../data/biomes';
+import { OrientationLock } from './OrientationLock';
 import { GameLoop } from '../core/GameLoop';
 import { hashString } from '../core/hash';
-import { Run } from '../game/Run';
+import { defaultRunConfig, Run } from '../game/Run';
 import type { MoveIntent } from '../game/types';
 import { worldToChunk } from '../game/world/ChunkManager';
 import { TouchJoystick } from '../input/TouchJoystick';
 import { CanvasRenderer } from '../rendering/CanvasRenderer';
 import { Viewport } from '../rendering/Viewport';
 import { DebugOverlay } from '../ui/DebugOverlay';
+import { GameOverScreen } from '../ui/GameOverScreen';
+import { Hud } from '../ui/Hud';
 import { MoveHint } from '../ui/MoveHint';
-import { OrientationGuard } from '../ui/OrientationGuard';
-
-type PauseReason = 'hidden' | 'orientation';
 
 /**
  * Application shell: wires the viewport, input, simulation (Run), renderer and
- * UI, and owns the loop. Gameplay logic lives in src/game, not here.
+ * UI, and owns the loop. Gameplay logic lives in src/game and src/combat.
  */
 export class GameApp {
   private readonly viewport: Viewport;
@@ -24,10 +23,14 @@ export class GameApp {
   private readonly joystick: TouchJoystick;
   private readonly renderer: CanvasRenderer;
   private readonly debug: DebugOverlay;
-  private readonly run: Run;
+  private readonly hud: Hud;
+  private readonly gameOver: GameOverScreen;
+  private readonly lock: OrientationLock;
+  private run: Run;
+  private runCount = 0;
   private readonly intent: MoveIntent = { x: 0, y: 0 };
-  private readonly pauseReasons = new Set<PauseReason>();
   private viewRevision = -1;
+  private gameOverShown = false;
 
   // Debug metrics
   private fps = 60;
@@ -48,12 +51,20 @@ export class GameApp {
       maxDevicePixelRatio: ENGINE_CONFIG.maxDevicePixelRatio,
       ...ENGINE_CONFIG.view,
     });
-    this.run = new Run({ seed: hashString(options.seed), biome: ABANDONED_CITY });
+    // Portrait lock: counter-rotates the game root when the phone turns.
+    this.lock = new OrientationLock(surface, () => this.viewport.resize());
+
+    this.run = this.createRun();
     this.renderer = new CanvasRenderer(ctx, this.viewport);
 
+    this.hud = new Hud(uiRoot);
     const hint = new MoveHint(uiRoot);
-    this.joystick = new TouchJoystick(surface, undefined, () => hint.dismiss());
-    this.debug = new DebugOverlay(uiRoot, options.debug);
+    this.joystick = new TouchJoystick(surface, undefined, () => hint.dismiss(), () => this.lock.rotationRad);
+    this.debug = new DebugOverlay(uiRoot, options.debug, () => {
+      this.run.setStress(!this.run.isStress);
+      return this.run.isStress;
+    });
+    this.gameOver = new GameOverScreen(uiRoot, () => this.restart());
 
     this.loop = new GameLoop(
       { update: (dt) => this.update(dt), render: (a, f) => this.render(a, f) },
@@ -62,24 +73,35 @@ export class GameApp {
       ENGINE_CONFIG.maxStepsPerFrame,
     );
 
-    new OrientationGuard(uiRoot, (blocked) => this.setPaused('orientation', blocked));
-    document.addEventListener('visibilitychange', () => this.setPaused('hidden', document.hidden));
+    document.addEventListener('visibilitychange', () => {
+      // Never simulate in the background. (Phase 4 opens the pause screen here.)
+      if (document.hidden) {
+        this.loop.stop();
+        this.joystick.release();
+      } else {
+        this.loop.start();
+      }
+    });
   }
 
   start(): void {
-    if (this.pauseReasons.size === 0) this.loop.start();
+    if (!document.hidden) this.loop.start();
   }
 
-  private setPaused(reason: PauseReason, paused: boolean): void {
-    if (paused) this.pauseReasons.add(reason);
-    else this.pauseReasons.delete(reason);
+  private createRun(): Run {
+    // Each retry gets a fresh world and spawn sequence derived from the seed.
+    const seed = hashString(`${this.options.seed}#${this.runCount++}`);
+    const run = new Run(defaultRunConfig(seed));
+    this.viewRevision = -1;
+    return run;
+  }
 
-    if (this.pauseReasons.size > 0) {
-      this.loop.stop();
-      this.joystick.release();
-    } else if (!this.loop.isRunning) {
-      this.loop.start();
-    }
+  private restart(): void {
+    this.run = this.createRun();
+    this.gameOverShown = false;
+    this.hud.reset();
+    this.debug.resetStress();
+    this.joystick.release();
   }
 
   private update(dt: number): void {
@@ -88,12 +110,21 @@ export class GameApp {
     this.joystick.read(this.intent);
     this.run.tick(dt, this.intent);
     this.updateMs += (performance.now() - t0 - this.updateMs) * 0.05;
+
+    const s = this.run.state;
+    if (s.outcome === 'defeat' && !this.gameOverShown) {
+      this.gameOverShown = true;
+      this.joystick.release();
+      this.gameOver.show({ time: s.time, kills: s.stats.kills, xp: s.stats.xp });
+    }
   }
 
   private render(alpha: number, frameSeconds: number): void {
     const t0 = performance.now();
     this.syncViewSize();
-    this.renderer.render(this.run.state, alpha, this.joystick.view, this.debug.showWorld);
+    const s = this.run.state;
+    this.renderer.render(s, alpha, this.joystick.view, this.debug.showWorld);
+    this.hud.update(s.time, s.stats.kills, s.stats.xp);
     this.renderMs += (performance.now() - t0 - this.renderMs) * 0.05;
     this.updateDebug(frameSeconds);
   }
@@ -116,15 +147,14 @@ export class GameApp {
     const p = s.player;
     const v = this.viewport;
     const r = this.renderer.stats;
-    const speed = Math.hypot(p.vx, p.vy);
+    const st = s.stats;
     this.debug.setText(
       `fps ${this.fps.toFixed(0)}  update ${this.updateMs.toFixed(2)} ms  render ${this.renderMs.toFixed(2)} ms\n` +
-        `player ${p.x.toFixed(0)}, ${p.y.toFixed(0)}  speed ${speed.toFixed(0)}  chunk ${worldToChunk(p.x)}, ${worldToChunk(p.y)}\n` +
-        `camera ${s.camera.x.toFixed(0)}, ${s.camera.y.toFixed(0)}  view ${v.worldWidth.toFixed(0)}×${v.worldHeight.toFixed(0)} u\n` +
-        `chunks ${s.world.loadedCount} loaded / ${s.world.generatedCount} generated  drawn ${r.chunksDrawn}\n` +
-        `props ${r.propsDrawn}  decals ${r.decalsDrawn}  sprites ${r.spritesCached}\n` +
-        `screen ${v.cssWidth.toFixed(0)}×${v.cssHeight.toFixed(0)}  dpr ${v.pixelRatio}  t ${s.time.toFixed(0)} s\n` +
-        `seed ${this.options.seed}`,
+        `enemies ${s.enemies.count}/${s.enemies.capacity} (drawn ${r.enemiesDrawn})  shots ${s.projectiles.count}  xp gems ${s.pickups.count}  fx ${s.effects.count}\n` +
+        `spawned ${st.spawned}  rejected ${st.spawnRejected}  recycled ${st.recycled}${this.run.isStress ? '  STRESS' : ''}\n` +
+        `hp ${p.hp}/${p.maxHp}  player ${p.x.toFixed(0)}, ${p.y.toFixed(0)}  chunk ${worldToChunk(p.x)}, ${worldToChunk(p.y)}\n` +
+        `chunks ${s.world.loadedCount}  props ${r.propsDrawn}  sprites ${r.spritesCached}\n` +
+        `screen ${v.cssWidth.toFixed(0)}×${v.cssHeight.toFixed(0)}  dpr ${v.pixelRatio}  lock ${this.lock.rotationDeg}°  seed ${this.options.seed}`,
     );
   }
 }

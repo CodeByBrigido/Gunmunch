@@ -7,7 +7,8 @@ import { circleOverlaps, type Obstacle } from '../src/game/world/obstacles';
 const DT = 1 / 60;
 
 function newRun(seed = 777): Run {
-  const run = new Run({ seed, biome: ABANDONED_CITY });
+  // No spawns: these tests are about movement, camera and world only.
+  const run = new Run({ seed, biome: ABANDONED_CITY, timeline: [], startingWeapons: [] });
   run.setViewSize(480, 1000);
   return run;
 }

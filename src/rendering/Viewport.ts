@@ -63,9 +63,9 @@ export class Viewport {
   }
 
   readonly resize = (): void => {
-    const rect = this.canvas.getBoundingClientRect();
-    const cssWidth = Math.max(1, rect.width);
-    const cssHeight = Math.max(1, rect.height);
+    // Layout size, not getBoundingClientRect: the portrait lock may rotate the canvas.
+    const cssWidth = Math.max(1, this.canvas.clientWidth);
+    const cssHeight = Math.max(1, this.canvas.clientHeight);
     const pixelRatio = Math.min(window.devicePixelRatio || 1, this.opts.maxDevicePixelRatio);
     const pxW = Math.round(cssWidth * pixelRatio);
     const pxH = Math.round(cssHeight * pixelRatio);

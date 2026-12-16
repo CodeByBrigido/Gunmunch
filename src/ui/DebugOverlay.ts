@@ -10,8 +10,14 @@ export class DebugOverlay {
   mode: DebugMode;
   private readonly readout: HTMLPreElement;
   private readonly button: HTMLButtonElement;
+  private readonly stressButton: HTMLButtonElement;
 
-  constructor(root: HTMLElement, startOn: boolean) {
+  constructor(
+    root: HTMLElement,
+    startOn: boolean,
+    /** Toggles the stress test; returns the new state. */
+    onStress: () => boolean,
+  ) {
     this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
 
     this.readout = document.createElement('pre');
@@ -28,6 +34,16 @@ export class DebugOverlay {
       this.applyVisibility();
     });
     root.appendChild(this.button);
+
+    this.stressButton = document.createElement('button');
+    this.stressButton.type = 'button';
+    this.stressButton.className = 'debug-button debug-stress';
+    this.stressButton.textContent = 'STRESS';
+    this.stressButton.setAttribute('aria-label', 'Toggle enemy stress test');
+    this.stressButton.addEventListener('click', () => {
+      this.stressButton.classList.toggle('is-on', onStress());
+    });
+    root.appendChild(this.stressButton);
     this.applyVisibility();
   }
 
@@ -39,12 +55,18 @@ export class DebugOverlay {
     return this.mode !== DebugMode.Off;
   }
 
+  /** Called when a new run starts: the stress test is per run. */
+  resetStress(): void {
+    this.stressButton.classList.remove('is-on');
+  }
+
   setText(text: string): void {
     if (this.showReadout) this.readout.textContent = text;
   }
 
   private applyVisibility(): void {
     this.readout.hidden = !this.showReadout;
+    this.stressButton.hidden = !this.showReadout;
     this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
   }
 }

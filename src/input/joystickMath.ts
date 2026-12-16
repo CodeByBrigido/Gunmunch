@@ -9,7 +9,7 @@ export interface StickTuning {
   fullAt: number;
 }
 
-export const DEFAULT_STICK: StickTuning = { radius: 56, deadZone: 0.12, fullAt: 0.55 };
+export const DEFAULT_STICK: StickTuning = { radius: 40, deadZone: 0.12, fullAt: 0.6 };
 
 /**
  * Converts a finger offset from the stick base (CSS px) into a move vector

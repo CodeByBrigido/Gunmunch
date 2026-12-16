@@ -13,6 +13,18 @@ export class Player {
   radius: number = PLAYER_BASE.radius;
   moveSpeed: number = PLAYER_BASE.moveSpeed;
   acceleration: number = PLAYER_BASE.acceleration;
+  maxHp: number = PLAYER_BASE.maxHp;
+  hp: number = PLAYER_BASE.maxHp;
+  pickupRadius: number = PLAYER_BASE.pickupRadius;
+  invulnerableTime: number = PLAYER_BASE.invulnerableTime;
+  /** Seconds of invulnerability left. */
+  invulnerable = 0;
+  /** Debug: ignore all damage (stress tests). */
+  godMode = false;
+
+  get alive(): boolean {
+    return this.hp > 0;
+  }
 
   savePrevious(): void {
     this.prevX = this.x;

@@ -396,3 +396,119 @@ export function createGroundTile(): HTMLCanvasElement {
   }
   return canvas;
 }
+
+// ---------------------------------------------------------------- enemies
+
+/** Directions prerendered per rotating sprite (no per-frame rotation cost). */
+export const ENEMY_DIRECTIONS = 8;
+export const PROJECTILE_DIRECTIONS = 16;
+
+function drawHuskBody(ctx: CanvasRenderingContext2D, flash: boolean): void {
+  const body = flash ? '#fff4e0' : '#c9655a';
+  const dark = flash ? '#e8d9c0' : '#5a2420';
+  // Lumpy mutated back
+  for (const [bx, by, br] of [[-9, -7, 6], [-11, 5, 5.5], [-3, -11, 4.5]] as const) {
+    circle(ctx, bx, by, br);
+    fillStroke(ctx, flash ? '#fff4e0' : '#a8493f', dark, 1.5);
+  }
+  // Claws reaching forward
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(6, -9);
+  ctx.lineTo(15, -11);
+  ctx.moveTo(6, 9);
+  ctx.lineTo(15, 11);
+  ctx.stroke();
+  // Body
+  ellipse(ctx, 0, 0, 13, 12);
+  fillStroke(ctx, body, dark, 2.2);
+  // Eyes (pale, facing forward)
+  if (!flash) {
+    for (const ey of [-4.5, 4.5]) {
+      circle(ctx, 6, ey, 3.4);
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fill();
+      circle(ctx, 7.4, ey, 1.6);
+      ctx.fillStyle = '#2a1210';
+      ctx.fill();
+    }
+  }
+}
+
+/** Husk: variants = direction × 2 (normal, hit flash). */
+export const HUSK_SPRITE: SpriteDef = {
+  w: 44,
+  h: 44,
+  draw(ctx, variant) {
+    const dir = variant >> 1;
+    const flash = (variant & 1) === 1;
+    ctx.fillStyle = PALETTE.shadow;
+    ellipse(ctx, 1, 5, 14, 11);
+    ctx.fill();
+    ctx.rotate((dir / ENEMY_DIRECTIONS) * Math.PI * 2);
+    drawHuskBody(ctx, flash);
+  },
+};
+
+// ---------------------------------------------------------------- projectiles
+
+/** Seeker Dart: amber energy dart with a short trail. Variants = direction. */
+export const DART_SPRITE: SpriteDef = {
+  w: 36,
+  h: 36,
+  draw(ctx, variant) {
+    ctx.rotate((variant / PROJECTILE_DIRECTIONS) * Math.PI * 2);
+    const trail = ctx.createLinearGradient(-16, 0, 4, 0);
+    trail.addColorStop(0, 'rgba(217,156,67,0)');
+    trail.addColorStop(1, 'rgba(217,156,67,0.55)');
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.moveTo(-16, 0);
+    ctx.lineTo(2, -3.5);
+    ctx.lineTo(2, 3.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(0, -5);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(0, 5);
+    ctx.closePath();
+    fillStroke(ctx, '#ffd27a', '#8a5412', 1.5);
+    circle(ctx, 3, 0, 1.8);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fill();
+  },
+};
+
+// ---------------------------------------------------------------- pickups
+
+const CRYSTAL_SIZES = [6, 8, 10] as const;
+
+/** XP crystal: green faceted gem. Variants = size tier. */
+export const XP_CRYSTAL_SPRITE: SpriteDef = {
+  w: 28,
+  h: 28,
+  draw(ctx, variant) {
+    const s = CRYSTAL_SIZES[variant] ?? CRYSTAL_SIZES[0];
+    ctx.fillStyle = 'rgba(8,14,16,0.3)';
+    ellipse(ctx, 1, s * 0.9, s * 0.8, s * 0.35);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.lineTo(s * 0.75, 0);
+    ctx.lineTo(0, s);
+    ctx.lineTo(-s * 0.75, 0);
+    ctx.closePath();
+    fillStroke(ctx, variant === 2 ? '#9be0bf' : PALETTE.xp, '#24523f', 1.5);
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.lineTo(s * 0.75, 0);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+  },
+};

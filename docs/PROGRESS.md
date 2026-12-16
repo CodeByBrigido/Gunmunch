@@ -7,9 +7,61 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 |---|---|
 | 0 — Foundation | ✅ Done |
 | 1 — World and movement | ✅ Done |
-| 2 — Enemies and combat | ⏳ Next |
-| 3 — XP and builds | Planned |
+| 2 — Enemies and combat | ✅ Done |
+| 3 — XP and builds | ⏳ Next |
 | 4 — Mission pacing (MVP) | Planned |
+
+---
+
+## Phase 2 — Enemies and combat ✅
+
+**Owner feedback applied first:** smaller joystick (radius 56 → 40 px); **hard portrait lock** instead of the rotate screen. Browsers can't force orientation, so when the phone turns, `OrientationLock` counter-rotates the game root by the screen angle: the game stays vertical on the device and never pauses. It also tries the native Screen Orientation lock (works on installed/fullscreen Android). Touch input and safe-area insets are remapped to the rotated frame. The native wrap will lock orientation in its manifest.
+
+### Implemented
+- **Core:** `EntityPool` (fixed capacity, dense active list, O(1) swap-remove, zero allocations after start), `SpatialGrid` (hashed uniform grid for an unbounded world, rebuilt each tick with a counting sort into typed arrays, duplicate-free queries), typed `EventBus` (`enemyKilled`, `playerDamaged`, `xpCollected`, `playerDefeated`).
+- **Data** (`src/data/`): `enemies.ts` (Husk, the Basic archetype), `weapons.ts` (Seeker Dart), `spawnTimeline.ts` (pacing segments: rate, max alive, weighted enemy table, HP scale; spawn rules; stress timeline), `pickups.ts` (XP crystal tiers, cap, magnet speed), `player.ts` (HP, i-frames, pickup radius).
+- **Spawn director:** a budget accumulates at the segment's rate; enemies come from the weighted table; `findSpawnPoint` casts a ray from the view centre into a band 40–120 units outside the **visible rectangle**, 60% biased toward the player's movement direction, rejects obstacles, retries 8 times. Hard cap 450. **Leash recycling** moves enemies left far behind into the band ahead of the player.
+- **Enemy AI:** direct pursuit, capped-neighbour separation via the grid (crowds instead of one blob; off-screen enemies separate every other tick), no overlap with the player's body, obstacle push-out plus sideways stepping around props that block the way, knockback with decay, hit flash.
+- **Player combat:** 100 HP, contact damage with 0.5 s invulnerability frames (the player blinks), HP bar under the player, defeat at 0 HP (the world freezes).
+- **Seeker Dart:** fires automatically every 0.75 s at the nearest enemy within 380 units; homing with a limited turn rate; forgets a target that died or whose pooled object was reused (`uid` check); knockback.
+- **Damage pipeline:** `damageEnemy` is the single entry point (crits, armour and on-hit effects plug in later). A kill drops XP, spawns a death puff and emits `enemyKilled`.
+- **XP crystals:** dropped on death; inside the pickup radius (70) they fly to the player and are collected. Past 300 crystals, new XP merges into the nearest crystal (bigger tier), so the count stays bounded.
+- **Rendering:** Husk sprite prerendered in 8 directions × hit flash, dart in 16 directions (no per-frame rotation), 3 crystal tiers, death puffs, player blink and HP bar. All original vector art.
+- **UI:** HUD pill (kills · timer · XP), DOM-only and updated on change. "You were overrun" screen with time, kills, XP and **Try again** (a fresh run). Debug: **STRESS** button (visible when the readout is on) floods enemies to 400 with god mode on, for measuring performance on your phone. The readout shows enemies/shots/gems/effects counts, spawned/rejected/recycled, HP and lock angle.
+
+### Tick order (`src/game/Run.ts`)
+player movement → camera → chunk streaming → spawn director → grid build → enemy AI → grid rebuild → contact damage → weapons → projectiles → pickups → effects → cleanup (release dead entities) → defeat check.
+
+### Files
+New: `src/app/OrientationLock.ts`, `src/core/EntityPool.ts`, `src/core/SpatialGrid.ts`, `src/core/EventBus.ts`, `src/data/enemies.ts`, `src/data/weapons.ts`, `src/data/spawnTimeline.ts`, `src/data/pickups.ts`, `src/game/entities/Enemy.ts`, `src/game/entities/Projectile.ts`, `src/game/entities/Pickup.ts`, `src/game/entities/Effect.ts`, `src/game/spawn/spawnPlacement.ts`, `src/game/spawn/SpawnDirector.ts`, `src/game/systems/enemyAI.ts`, `src/game/systems/contactDamage.ts`, `src/game/systems/pickups.ts`, `src/game/systems/effects.ts`, `src/combat/damage.ts`, `src/combat/targeting.ts`, `src/combat/projectiles.ts`, `src/combat/weapons/WeaponInstance.ts`, `src/combat/weapons/WeaponSystem.ts`, `src/combat/weapons/behaviors/homingProjectile.ts`, `src/ui/Hud.ts`, `src/ui/GameOverScreen.ts`, `src/ui/format.ts`, `tests/pool.test.ts`, `tests/spawn.test.ts`, `tests/combat.test.ts`.
+Changed: `src/app/GameApp.ts`, `src/game/Run.ts`, `src/game/RunState.ts`, `src/game/entities/Player.ts`, `src/data/player.ts`, `src/input/TouchJoystick.ts`, `src/input/joystickMath.ts`, `src/rendering/CanvasRenderer.ts`, `src/rendering/sprites.ts`, `src/rendering/Viewport.ts`, `src/ui/DebugOverlay.ts`, `src/styles/main.css`, `tests/run.test.ts`.
+Removed: `src/ui/OrientationGuard.ts` (rotate screen replaced by the lock).
+
+### Verification
+- `npm run check`: typecheck, lint and **73 unit tests** pass. New coverage:
+  - pools: capacity, swap-remove, reuse, double release;
+  - grid: matches brute force over 200 random queries, no duplicates, negative coordinates;
+  - spawning: 5 000 placements never inside or touching the view, ahead bias, blocked points, total failure;
+  - director in a 20 s run: every new enemy off-screen and outside obstacles, max alive respected; hard cap; recycling keeps enemies within the leash while sprinting 30 s;
+  - combat: the dart auto-kills, targets the nearest enemy, holds fire when nothing is in range; XP collection and merging at the cap; i-frames; defeat freezes the run; god mode;
+  - a full 60 s default run is deterministic; a 90 s stress run keeps every pool bounded.
+- `npm run build` and `npm run build:single` succeed (single file ~52 KB).
+- Headless Chromium as Pixel 7 on `dist-single/index.html`:
+  - enemies arrive from off-screen, the dart fires and kills, XP drops;
+  - **landscape emulation (angle 90°):** game root `rotate(-90deg)`, canvas stays 412×839, and a touch drag toward the page's left moves the player up the screen (correct in the rotated frame);
+  - **STRESS:** 400 enemies all on screen, update ≈ 0.25 ms, render ≈ 0.58 ms per frame;
+  - turning STRESS off among 400 enemies leads to defeat, and **Try again** starts a clean run (timer 0, no enemies);
+  - no console errors.
+
+### Known limitations
+- XP is collected but not yet used: the XP bar, levels and level-up cards are Phase 3.
+- One enemy type and one weapon (Phase 3 adds weapons; Phase 4 adds enemy types, elites and the boss).
+- The defeat screen is minimal; the full results screen and rewards are Phase 4. There is no pause menu yet (the game does pause automatically when the app is hidden).
+- The rotation lock relies on the screen angle reported by the browser; if a phone reports it unusually, the game could appear upside-down in landscape. Please tell me if you see that.
+- Balance values are first guesses (`src/data/`).
+
+### How to test (phone)
+Walk around: enemies come from outside the screen and chase you; the dart fires on its own; walk over the green crystals to collect XP; get touched and watch HP drop (blink = invulnerable). Rotate the phone: the game must stay vertical. Turn on STRESS to see 400 enemies and read fps/update/render in the readout; turn it off to get overrun and try the retry screen.
 
 ---
 

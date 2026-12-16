@@ -6,7 +6,7 @@ It complements the design docs (GDD, Gameplay Systems, Technical Architecture, R
 **Decisions confirmed by the project owner**
 - Platform: browser build first (TypeScript + Canvas 2D + Vite) to validate the feel; mobile app wrap later.
 - Game language: **English** (UI strings centralised once UI exists).
-- **Mobile-only, portrait-only.** No keyboard controls and no landscape layout. Input is a floating touch joystick with free 360° analog movement (this replaces the GDD's keyboard "eight-direction" wording). Phones in landscape get a "rotate your phone" screen and the game pauses; desktop browsers show a centred phone-shaped column, for development only (mouse drag drives the same joystick through Pointer Events).
+- **Mobile-only, portrait-only.** No keyboard controls and no landscape layout. Input is a floating touch joystick with free 360° analog movement (this replaces the GDD's keyboard "eight-direction" wording). Orientation is **locked to portrait**: when a phone turns, the game root is counter-rotated so the game stays vertical on the device (no rotate screen, no pause), plus the native Screen Orientation lock where the browser allows it; desktop browsers show a centred phone-shaped column, for development only (mouse drag drives the same joystick through Pointer Events).
 - Phone testing: the repository is private, so there is no GitHub Pages. Every phase ships a **single self-contained HTML file** (`npm run build:single` → `dist-single/index.html`) that opens on a phone with no server.
 
 ---
@@ -99,7 +99,7 @@ Vite + strict TS, ESLint, Vitest, scripts, single-file build, responsive canvas 
 **Exit:** runs locally, builds, canvas resizes correctly on desktop and portrait mobile.
 
 ### Phase 1 — World and movement
-- 1a: touch joystick, Camera, Player, RunState/Run, movement and camera systems, CanvasRenderer, SpriteCache, GroundLayer, portrait-only guard.
+- 1a: touch joystick, Camera, Player, RunState/Run, movement and camera systems, CanvasRenderer, SpriteCache, GroundLayer, portrait lock.
 - 1b: ChunkManager, chunkGenerator, biome prop data; deterministic decals/props with culling.
 - 1c: obstacle collision (push-out + slide), DebugOverlay.
 **Exit:** move for minutes in any direction with no visible boundary; smooth camera; props block movement; overlay shows coordinates/chunks.
@@ -133,7 +133,7 @@ First weapon evolution → Roadmap Phases 5–9 → native wrap (e.g. Capacitor)
 
 ### MVP acceptance criteria
 1. Move in any direction for 10+ minutes without seeing a world edge; smooth camera at 60/120 Hz.
-2. Touch joystick works (floating, 360° analog); speed is equal in every direction (unit test). Portrait-only: landscape on a phone shows the rotate screen and pauses.
+2. Touch joystick works (floating, 360° analog); speed is equal in every direction (unit test). Portrait lock: turning the phone keeps the game vertical and playable.
 3. Zero spawns inside the visible rectangle or obstacles (unit test + zero runtime-violation counter); enemies still reach a player running in a straight line.
 4. All 4 archetypes, 1 elite and 1 boss appear in a normal run, visually distinct.
 5. All 3 weapons fire automatically with their own targeting patterns.

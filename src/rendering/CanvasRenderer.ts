@@ -7,13 +7,32 @@ import type { JoystickView } from '../input/TouchJoystick';
 import { GroundLayer } from './GroundLayer';
 import { PALETTE } from './palette';
 import { SpriteCache } from './SpriteCache';
-import { DECAL_SPRITES, PLAYER_SPRITE, PROP_OVERLAYS, PROP_SPRITES } from './sprites';
+import {
+  DART_SPRITE,
+  DECAL_SPRITES,
+  ENEMY_DIRECTIONS,
+  HUSK_SPRITE,
+  PLAYER_SPRITE,
+  PROJECTILE_DIRECTIONS,
+  PROP_OVERLAYS,
+  PROP_SPRITES,
+  XP_CRYSTAL_SPRITE,
+} from './sprites';
+
+const TAU = Math.PI * 2;
+
+/** Index of the prerendered direction closest to an angle. */
+function directionIndex(vx: number, vy: number, directions: number): number {
+  const a = Math.atan2(vy, vx);
+  return ((Math.round((a / TAU) * directions) % directions) + directions) % directions;
+}
 import type { Viewport } from './Viewport';
 
 /** Largest half-size of any prop or overlay sprite; culling margin so nothing pops at edges. */
 const CULL_MARGIN = 80;
 
 export interface RenderStats {
+  enemiesDrawn: number;
   chunksDrawn: number;
   propsDrawn: number;
   decalsDrawn: number;
@@ -30,7 +49,7 @@ export class CanvasRenderer {
   private readonly view: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly cull: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly chunks: Chunk[] = [];
-  readonly stats: RenderStats = { chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
+  readonly stats: RenderStats = { enemiesDrawn: 0, chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
 
   constructor(
     private readonly ctx: CanvasRenderingContext2D,
@@ -83,15 +102,59 @@ export class CanvasRenderer {
       }
     }
 
-    // Player (rotated to face its movement direction)
+    // XP crystals
+    for (const c of state.pickups.active) {
+      const x = lerp(c.prevX, c.x, alpha);
+      const y = lerp(c.prevY, c.y, alpha);
+      if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
+      this.sprites.draw(ctx, XP_CRYSTAL_SPRITE, c.tier, x, y);
+    }
+
+    // Death puffs (under the living)
+    for (const fx of state.effects.active) {
+      const t = fx.age / fx.duration;
+      ctx.globalAlpha = 1 - t;
+      ctx.beginPath();
+      ctx.arc(fx.x, fx.y, fx.size * (0.6 + t * 1.1), 0, TAU);
+      ctx.fillStyle = 'rgba(201, 101, 90, 0.35)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = PALETTE.cream;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Enemies (direction variants are prerendered, no per-frame rotation)
+    let enemies = 0;
+    for (const e of state.enemies.active) {
+      const x = lerp(e.prevX, e.x, alpha);
+      const y = lerp(e.prevY, e.y, alpha);
+      if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
+      const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
+      this.sprites.draw(ctx, HUSK_SPRITE, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
+      enemies++;
+    }
+
+    // Player (rotated to face its movement direction; blinks while invulnerable)
     const px = lerp(player.prevX, player.x, alpha);
     const py = lerp(player.prevY, player.y, alpha);
     const sprite = this.sprites.get(PLAYER_SPRITE, 0);
+    const blink = player.invulnerable > 0 && Math.floor(player.invulnerable * 16) % 2 === 0;
+    ctx.globalAlpha = blink ? 0.4 : 1;
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(player.facing);
     ctx.drawImage(sprite, -PLAYER_SPRITE.w / 2, -PLAYER_SPRITE.h / 2, PLAYER_SPRITE.w, PLAYER_SPRITE.h);
     ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // Projectiles
+    for (const shot of state.projectiles.active) {
+      const x = lerp(shot.prevX, shot.x, alpha);
+      const y = lerp(shot.prevY, shot.y, alpha);
+      if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
+      this.sprites.draw(ctx, DART_SPRITE, directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y);
+    }
 
     // Overlays above entities (tree canopies)
     ctx.globalAlpha = 0.92;
@@ -105,14 +168,30 @@ export class CanvasRenderer {
     }
     ctx.globalAlpha = 1;
 
+    this.drawPlayerHealth(px, py, player.hp / player.maxHp, player.radius);
+
     if (debugWorld) this.drawDebugWorld(chunks, px, py, player.radius, 1 / s);
 
     this.drawJoystick(joystick);
 
+    this.stats.enemiesDrawn = enemies;
     this.stats.chunksDrawn = chunks.length;
     this.stats.propsDrawn = props;
     this.stats.decalsDrawn = decals;
     this.stats.spritesCached = this.sprites.size;
+  }
+
+  /** Small health bar under the player, always visible. */
+  private drawPlayerHealth(x: number, y: number, fraction: number, radius: number): void {
+    const { ctx } = this;
+    const w = 40;
+    const h = 5;
+    const top = y + radius + 8;
+    const f = Math.max(0, Math.min(1, fraction));
+    ctx.fillStyle = 'rgba(10, 18, 24, 0.75)';
+    ctx.fillRect(x - w / 2 - 1.5, top - 1.5, w + 3, h + 3);
+    ctx.fillStyle = f > 0.5 ? PALETTE.xp : f > 0.25 ? PALETTE.amber : PALETTE.danger;
+    ctx.fillRect(x - w / 2, top, w * f, h);
   }
 
   private drawDebugWorld(chunks: readonly Chunk[], px: number, py: number, pr: number, unit: number): void {

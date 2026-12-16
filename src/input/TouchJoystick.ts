@@ -27,6 +27,8 @@ export class TouchJoystick {
     private readonly surface: HTMLElement,
     private readonly tuning: StickTuning = DEFAULT_STICK,
     private readonly onFirstUse?: () => void,
+    /** Rotation (radians) applied to the surface by the portrait lock. */
+    private readonly getRotation: () => number = () => 0,
   ) {
     this.view = { active: false, baseX: 0, baseY: 0, knobX: 0, knobY: 0, radius: tuning.radius };
     surface.addEventListener('pointerdown', this.onDown);
@@ -51,9 +53,21 @@ export class TouchJoystick {
     this.view.active = false;
   };
 
+  /**
+   * Converts a pointer position to the surface's own (unrotated) CSS pixel
+   * coordinates, so the stick works the same while the portrait lock rotates it.
+   */
   private local(e: PointerEvent): Vec2 {
     const rect = this.surface.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    const a = -this.getRotation();
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    return {
+      x: dx * cos - dy * sin + this.surface.clientWidth / 2,
+      y: dx * sin + dy * cos + this.surface.clientHeight / 2,
+    };
   }
 
   private readonly onDown = (e: PointerEvent): void => {
@@ -66,9 +80,10 @@ export class TouchJoystick {
     const p = this.local(e);
     // Keep the whole base on screen when touching near an edge.
     const r = this.tuning.radius;
-    const rect = this.surface.getBoundingClientRect();
-    this.base.x = Math.min(Math.max(p.x, r), Math.max(r, rect.width - r));
-    this.base.y = Math.min(Math.max(p.y, r), Math.max(r, rect.height - r));
+    const w = this.surface.clientWidth;
+    const h = this.surface.clientHeight;
+    this.base.x = Math.min(Math.max(p.x, r), Math.max(r, w - r));
+    this.base.y = Math.min(Math.max(p.y, r), Math.max(r, h - r));
     this.update(p.x, p.y);
     if (!this.hasBeenUsed) {
       this.hasBeenUsed = true;
