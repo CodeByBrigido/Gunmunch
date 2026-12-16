@@ -62,6 +62,8 @@ export function openChests(save: SaveData, kind: ChestKind, count: number, rng: 
   for (let i = 0; i < count; i++) {
     const item = rollGear(kind, rng, save.gear.nextUid++);
     save.gear.items.push(item);
+    save.stats.gearFound++;
+    save.stats.chestsOpened++;
     out.push(item);
   }
   return out;
@@ -107,6 +109,7 @@ export function buyOffer(save: SaveData, offerId: string, rng: Random): BuyResul
     if (save.wallet.gold < price.gold) return { ok: false, reason: 'funds' };
     save.wallet.gold -= price.gold;
   }
+  if (offer.give.chest && !('video' in price)) save.stats.chestsBought += offer.give.chest.count;
   return { ok: true, grant: grant(save, offer.give, rng), bundle: offer.give };
 }
 

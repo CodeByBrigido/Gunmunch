@@ -119,6 +119,7 @@ export class GameApp {
         return this.run.isStress;
       },
       () => this.run.debugSkip(30),
+      () => this.run.debugEvolve(),
     );
     this.results = new ResultsScreen(
       uiRoot,
@@ -211,6 +212,7 @@ export class GameApp {
     ev.on('missionEvent', (e) => this.banner.show(e.banner, e.kind === 'boss' ? 'boss' : 'warning'));
     ev.on('bossPhase', () => this.banner.show('Enraged!', 'boss'));
     ev.on('bossDefeated', () => this.banner.show('Boss down!', 'good'));
+    ev.on('weaponEvolved', (e) => this.banner.show(`${e.name}!`, 'good'));
     ev.on('bombUsed', () => this.renderer.shake(12));
     this.viewRevision = -1;
     return run;

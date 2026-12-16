@@ -11,9 +11,17 @@ export interface MapDef extends ChapterDef {
 /** Spawn and beat template per stage (stage 7 is always the hardest shape). */
 const TEMPLATES: readonly MissionDef[] = [MISSION_1, MISSION_2, MISSION_3, MISSION_2, MISSION_3, MISSION_2, MISSION_3];
 
-/** Enemy HP multiplier for a stage: +25% per map, +7% per stage. */
+/**
+ * Enemy HP multiplier for a stage: ×1.25 per map (compounding, to keep pace
+ * with gear rarity and level), +7% per stage inside a map.
+ */
 export function stageHpMul(map: number, stage: number): number {
-  return (1 + 0.25 * map) * (1 + 0.07 * stage);
+  return 1.25 ** map * (1 + 0.07 * stage);
+}
+
+/** Enemy contact damage multiplier: +18% per map, so armour keeps mattering. */
+export function stageDamageMul(map: number): number {
+  return 1 + 0.18 * map;
 }
 
 function biasWeights(weights: Partial<Record<EnemyId, number>>, bias: ThemeDef['bias']): Partial<Record<EnemyId, number>> {
@@ -37,6 +45,7 @@ function buildStage(theme: ThemeDef, map: number, stage: number): MissionDef {
     ...tpl,
     ...common,
     id: `${theme.id}-${String(stage + 1).padStart(2, '0')}`,
+    ...(map > 0 ? { enemyDamageMul: stageDamageMul(map) } : {}),
     description: '',
     segments: tpl.segments.map((s) => ({
       ...s,

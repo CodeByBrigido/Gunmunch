@@ -46,6 +46,8 @@ export interface MissionDef {
   /** Survival missions (dungeons): win by lasting this many seconds. */
   surviveTime?: number;
   /** Campaign position, 0-based (map and stage), for labels like "3-5". */
+  /** Enemy contact damage multiplier (campaign maps scale this). */
+  enemyDamageMul?: number;
   map?: number;
   stage?: number;
 }

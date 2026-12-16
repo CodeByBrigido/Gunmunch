@@ -16,7 +16,7 @@ export function fireHomingProjectile(state: RunState, weapon: WeaponInstance): b
   for (let i = 0; i < s.count; i++) {
     const target = targets[i % targets.length]!;
     const angle = Math.atan2(target.y - p.y, target.x - p.x) + (i >= targets.length ? (i - targets.length + 1) * 0.35 : 0);
-    const shot = spawnProjectile(state, angle, s, damage, 'dart');
+    const shot = spawnProjectile(state, angle, s, damage, weapon.def.evolved ? 'hunterDart' : 'dart');
     if (!shot) break;
     shot.target = target;
     shot.targetUid = target.uid;

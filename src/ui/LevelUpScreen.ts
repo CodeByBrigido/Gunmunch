@@ -12,6 +12,8 @@ function tagFor(o: UpgradeOption): string {
       return 'New skill';
     case 'heal':
       return 'Recovery';
+    case 'evolve':
+      return 'Evolve';
     default:
       return `Lv ${o.fromLevel} → ${o.toLevel}`;
   }
@@ -54,6 +56,19 @@ export class LevelUpScreen {
       const icon = document.createElement('div');
       icon.className = 'card-icon';
       icon.appendChild(createIcon(o.id, 44));
+      if (o.pair) {
+        // Recipe hint: the other half of this evolution.
+        const pair = document.createElement('span');
+        pair.className = 'card-pair';
+        pair.appendChild(createIcon(o.kind === 'evolve' && o.from ? o.from : o.pair, 20));
+        if (o.kind === 'evolve') {
+          const second = document.createElement('span');
+          second.className = 'card-pair card-pair-2';
+          second.appendChild(createIcon(o.pair, 20));
+          icon.appendChild(second);
+        }
+        icon.appendChild(pair);
+      }
       const body = document.createElement('div');
       body.className = 'card-body';
       const head = document.createElement('div');

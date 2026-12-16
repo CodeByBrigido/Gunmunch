@@ -1,7 +1,7 @@
 import type { Poolable } from '../../core/EntityPool';
 import type { Enemy } from './Enemy';
 
-export type ProjectileVisual = 'dart' | 'pellet';
+export type ProjectileVisual = 'dart' | 'pellet' | 'hunterDart' | 'novaPellet';
 
 export class Projectile implements Poolable {
   poolSlot = -1;

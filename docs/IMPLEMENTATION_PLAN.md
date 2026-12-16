@@ -133,8 +133,11 @@ Home hub with a 5-tab bottom nav (Dungeons, Gear, Battle, Talents, Shop); daily 
 ### Phase 6.1 — Maps and polish
 10 themed maps × 7 stages on a Map tab, Hero tab (Gear + Talents), gear fusion and filters, crate rebalance with a Mythic rarity, profile with achievements and a (simulated) Google Play link.
 
+### Phase 7 — Evolutions, balance and hub clarity
+Three weapon evolutions (max weapon + its passive), a balance pass on map difficulty (simulated against a modelled gear/talent power per map), and an owner-feedback pass on the hub: Gear/Talents docked above the nav, a journey-style Map, a clearer Battle card, explained Dungeons, a cleaner item sheet and unlockable profile icons.
+
 ### After that
-Balance pass on the meta economy → first weapon evolution → Roadmap Phases 7–9 → native wrap (e.g. Capacitor).
+Roadmap Phases 8–9 (more weapons and evolutions, survivors/pets, audio) → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

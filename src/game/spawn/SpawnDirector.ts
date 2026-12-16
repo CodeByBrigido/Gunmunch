@@ -91,6 +91,7 @@ export class SpawnDirector {
     if (!enemy) return null;
     enemy.reset(def, s.nextUid(), this.point.x, this.point.y, hpScale * s.enemyMods.hpMul, elite);
     enemy.speed *= s.enemyMods.speedMul;
+      enemy.contactDamage = Math.round(enemy.contactDamage * s.enemyMods.damageMul);
     s.stats.spawned++;
     return enemy;
   }
@@ -119,6 +120,7 @@ export class SpawnDirector {
       if (!enemy) break;
       enemy.reset(def, s.nextUid(), x, y, hpScale * s.enemyMods.hpMul);
       enemy.speed *= s.enemyMods.speedMul;
+      enemy.contactDamage = Math.round(enemy.contactDamage * s.enemyMods.damageMul);
       s.stats.spawned++;
       made++;
     }

@@ -1,8 +1,13 @@
 /**
  * Automatic weapons. Each references a behaviour in src/combat/weapons/behaviors.
- * Per-level changes are data; evolution recipes come after the MVP.
+ * Per-level changes are data. A maxed weapon plus its paired passive can
+ * evolve into a stronger form (one card, offered as soon as the recipe is met).
  */
-export type WeaponId = 'seekerDart' | 'scattergun' | 'orbitOrbs';
+import type { PassiveId } from './passives';
+
+export type BaseWeaponId = 'seekerDart' | 'scattergun' | 'orbitOrbs';
+export type EvolvedWeaponId = 'hunterSwarm' | 'novaBlaster' | 'gravityRing';
+export type WeaponId = BaseWeaponId | EvolvedWeaponId;
 export type WeaponBehavior = 'homingProjectile' | 'spreadShot' | 'orbit';
 
 /** Every number a weapon behaviour may read. Unused fields stay 0. */
@@ -50,6 +55,10 @@ export interface WeaponDef {
   /** levels[0] is reached at level 2, and so on. maxLevel = levels.length + 1. */
   levels: readonly WeaponLevel[];
   weight: number;
+  /** Recipe: at max level, owning `passive` lets this weapon evolve into `into`. */
+  evolution?: { passive: PassiveId; into: EvolvedWeaponId };
+  /** Evolved forms are never offered as new weapons. */
+  evolved?: boolean;
 }
 
 const ZERO: WeaponStats = {
@@ -71,6 +80,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 dart, darts pierce 1 more enemy', add: { count: 1, pierce: 1 } },
     ],
     weight: 10,
+    evolution: { passive: 'powerCore', into: 'hunterSwarm' },
   },
   scattergun: {
     id: 'scattergun',
@@ -85,6 +95,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+2 pellets, pellets pierce 1 more enemy', add: { count: 2, pierce: 1 } },
     ],
     weight: 8,
+    evolution: { passive: 'rapidTrigger', into: 'novaBlaster' },
   },
   orbitOrbs: {
     id: 'orbitOrbs',
@@ -99,10 +110,48 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 orb, +5 damage', add: { count: 1, damage: 5 } },
     ],
     weight: 8,
+    evolution: { passive: 'magnetCoil', into: 'gravityRing' },
+  },
+  hunterSwarm: {
+    id: 'hunterSwarm',
+    name: 'Hunter Swarm',
+    description: 'A swarm of golden darts that tear through lines of foes.',
+    behavior: 'homingProjectile',
+    base: { ...ZERO, damage: 30, cooldown: 0.42, range: 440, count: 5, projectileSpeed: 560, projectileRadius: 8, lifetime: 1.6, pierce: 4, turnRate: 12, knockback: 150 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  novaBlaster: {
+    id: 'novaBlaster',
+    name: 'Nova Blaster',
+    description: 'Blasts a full ring of pellets all around you.',
+    behavior: 'spreadShot',
+    base: { ...ZERO, damage: 16, cooldown: 0.62, range: 300, count: 18, projectileSpeed: 560, projectileRadius: 6, lifetime: 0.6, pierce: 3, spread: Math.PI * 2, knockback: 210 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  gravityRing: {
+    id: 'gravityRing',
+    name: 'Gravity Ring',
+    description: 'Six heavy orbs in a wide, fast ring.',
+    behavior: 'orbit',
+    base: { ...ZERO, damage: 26, count: 6, projectileRadius: 15, orbitRadius: 104, orbitSpeed: 4.4, hitInterval: 0.32, knockback: 170 },
+    levels: [],
+    weight: 0,
+    evolved: true,
   },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
+/** Weapons that can be offered as new picks (evolved forms excluded). */
+export const BASE_WEAPON_IDS = WEAPON_IDS.filter((id) => !WEAPONS[id].evolved);
+
+/** The base weapon an evolved form comes from. */
+export function evolvedFrom(id: WeaponId): WeaponId | undefined {
+  return BASE_WEAPON_IDS.find((b) => WEAPONS[b].evolution?.into === id);
+}
 
 export function weaponMaxLevel(def: WeaponDef): number {
   return def.levels.length + 1;

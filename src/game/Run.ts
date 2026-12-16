@@ -113,6 +113,23 @@ export class Run {
     this.state.time += seconds;
   }
 
+  /**
+   * Debug: maxes every owned weapon, grants each recipe's passive and opens a
+   * level-up, so an evolution card shows right away.
+   */
+  debugEvolve(): void {
+    const s = this.state;
+    for (const w of s.weapons) {
+      while (!w.isMaxed) w.levelUp();
+      const evo = w.def.evolution;
+      if (evo && !s.passives.has(evo.passive)) {
+        applyUpgrade(s, { kind: 'passiveNew', id: evo.passive, title: '', text: '', fromLevel: 0, toLevel: 1, maxLevel: 1, rarity: 'common', weight: 0 });
+      }
+    }
+    s.progress.pendingLevelUps++;
+    this.openOfferIfPending();
+  }
+
   /** Visible world size in world units; call on resize. */
   setViewSize(width: number, height: number): void {
     this.state.camera.viewWidth = width;

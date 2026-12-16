@@ -437,7 +437,12 @@ body {
   top: calc(var(--sa-top) + 186px);
 }
 
-.debug-skip[hidden] {
+.debug-evo {
+  top: calc(var(--sa-top) + 236px);
+}
+
+.debug-skip[hidden],
+.debug-evo[hidden] {
   display: none;
 }
 
@@ -920,4 +925,71 @@ body {
 .btn-danger {
   color: #ff9a8a;
   border-color: rgb(217 95 84 / 0.5);
+}
+
+/* Phase 7: weapon evolutions */
+.card-icon {
+  position: relative;
+}
+
+.card-pair {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgb(244 234 210 / 0.35);
+  border-radius: 8px;
+  background: #13222b;
+}
+
+.card-pair-2 {
+  right: auto;
+  left: -6px;
+}
+
+.card.rarity-evo {
+  position: relative;
+  border-color: transparent;
+  background:
+    linear-gradient(135deg, #3a2a14, #1e313b 70%) padding-box,
+    conic-gradient(from var(--evo-a, 0deg), #ffd27a, #ff7a3d, #b57bff, #6fd0ff, #ffd27a) border-box;
+  box-shadow: 0 0 22px rgb(255 190 90 / 0.35);
+  animation: evo-spin 2.4s linear infinite, evo-pulse 1.2s ease-in-out infinite;
+}
+
+.rarity-evo .card-tag {
+  color: #ffd27a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.rarity-evo .card-icon {
+  background: radial-gradient(circle, rgb(255 210 122 / 0.35), rgb(10 18 24 / 0.6) 70%);
+}
+
+@property --evo-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes evo-spin {
+  to {
+    --evo-a: 360deg;
+  }
+}
+
+@keyframes evo-pulse {
+  50% {
+    box-shadow: 0 0 32px rgb(255 190 90 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.rarity-evo {
+    animation: none;
+  }
 }

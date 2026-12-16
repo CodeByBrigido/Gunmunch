@@ -14,6 +14,17 @@ function line(ctx: CanvasRenderingContext2D, pts: ReadonlyArray<readonly [number
   if (close) ctx.closePath();
 }
 
+/** Soft halo behind evolved weapon icons. */
+function evoGlow(ctx: CanvasRenderingContext2D, color: string): void {
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 23);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.45;
+  ctx.fillStyle = g;
+  ctx.fillRect(-24, -24, 48, 48);
+  ctx.globalAlpha = 1;
+}
+
 const ICONS: Record<WeaponId | PassiveId | 'heal', IconDraw> = {
   seekerDart(ctx) {
     ctx.rotate(-Math.PI / 4);
@@ -130,6 +141,61 @@ const ICONS: Record<WeaponId | PassiveId | 'heal', IconDraw> = {
     ctx.fillStyle = PALETTE.xp;
     ctx.fillRect(-3, -10, 6, 20);
     ctx.fillRect(-10, -3, 20, 6);
+  },
+  hunterSwarm(ctx) {
+    evoGlow(ctx, '#ff8a3d');
+    for (const [dx, dy, k] of [[-8, 8, 0.7], [8, -8, 0.7], [0, 0, 1]] as const) {
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(-Math.PI / 4);
+      ctx.scale(k, k);
+      line(ctx, [[16, 0], [-2, -8], [-8, 0], [-2, 8]], true);
+      ctx.fillStyle = '#ffb15e';
+      ctx.fill();
+      ctx.strokeStyle = '#8a2c12';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+  novaBlaster(ctx) {
+    evoGlow(ctx, '#6fd0ff');
+    ctx.fillStyle = '#cdf2ff';
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 15, Math.sin(a) * 15, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#3aa6e0';
+    ctx.fill();
+    ctx.strokeStyle = '#eaf9ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  },
+  gravityRing(ctx) {
+    evoGlow(ctx, '#b57bff');
+    ctx.strokeStyle = 'rgba(190,140,255,0.7)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a1846';
+    ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      const a = 0.2 + (i / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 15, Math.sin(a) * 15, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#d6b8ff';
+      ctx.fill();
+      ctx.strokeStyle = '#4b2a80';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
   },
   heal(ctx) {
     ctx.fillStyle = PALETTE.cream;

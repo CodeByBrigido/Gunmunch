@@ -1,6 +1,10 @@
 import { CHALLENGE_REWARD_MUL } from '../../data/challenges';
-import { missionCode } from '../../data/missions';
-import { challengeUnlocked, mapOf, selectedStage, stageStatus } from '../../game/campaign';
+import { ALL_STAGES } from '../../data/maps';
+import { challengeUnlocked, mapClears, mapOf, selectedStage, stageStatus } from '../../game/campaign';
+import { currentAvatar } from '../../meta/avatars';
+import { fmt } from '../fx';
+import { formatTime } from '../format';
+import { avatarFace } from './profileSheet';
 import { addAccountXp } from '../../meta/account';
 import { activeEvent, eventTimeLeft } from '../../meta/events';
 import { claimableCount } from '../../meta/quests';
@@ -34,13 +38,17 @@ export class BattlePage {
     if (!canChallenge) this.challenge = false;
     const ev = activeEvent();
     const quests = claimableCount(d.quests);
-    const nodes = missions
-      .map((mm, k) => {
-        const st = stageStatus(mm, d);
-        const inner = st === 'locked' ? ico('lock') : k === 6 ? ico('boss') : st === 'cleared' ? ico('check') : `<b>${k + 1}</b>`;
-        return `<button type="button" class="route-node is-${st}${k === i ? ' is-selected' : ''}${k === 6 ? ' is-boss' : ''}" data-index="${k}" aria-label="${mm.title}">${inner}</button>`;
-      })
-      .join('<i class="route-link"></i>');
+    const last = missions.length - 1;
+    const boss = i === last;
+    // Progress track: one segment per stage, the boss at the end, the avatar over the selected one.
+    const track = missions
+      .map((mm, k) => `<i class="trk-seg is-${stageStatus(mm, d)}${k === i ? ' is-here' : ''}${k === last ? ' is-boss' : ''}">${k === last ? ico('boss') : ''}${k === i ? `<span class="trk-pin">${avatarFace(currentAvatar(d))}</span>` : ''}</i>`)
+      .join('');
+    const cleared = mapClears(map, d);
+    const toBoss = last - i;
+    const prevStage = ALL_STAGES[ALL_STAGES.indexOf(m) - 1];
+    const nextStage = ALL_STAGES[ALL_STAGES.indexOf(m) + 1];
+    const nextOpen = nextStage !== undefined && stageStatus(nextStage, d) !== 'locked';
     const rec = d.missions[m.id];
     el.innerHTML = `
       <div class="battle-hero">
@@ -55,31 +63,48 @@ export class BattlePage {
         <h1 class="battle-logo">GUNMUNCH</h1>
       </div>
       <section class="stage-card is-${status}${this.challenge ? ' is-challenge' : ''}" style="--mc:${map.theme.color};--mc2:${map.theme.color2}">
-        <button type="button" class="stage-map" data-gomap>${ico(map.theme.icon)}<span>${map.theme.name}</span>${ico('map')}</button>
-        <div class="route">${nodes}</div>
-        <h2 class="stage-title"><small>${missionCode(m)}</small>${m.title}</h2>
-        <div class="stage-meta">
-          ${status === 'cleared' && rec ? `<span>${ico('clock')}${Math.floor(rec.bestTime / 60)}:${String(Math.floor(rec.bestTime % 60)).padStart(2, '0')}</span>` : ''}
-          ${rec && rec.bestKills ? `<span>${ico('skull')}${rec.bestKills}</span>` : ''}
+        <button type="button" class="stage-region" data-gomap>
+          <span class="sr-orb">${ico(map.theme.icon)}</span>
+          <span class="sr-text"><small>Map ${map.index + 1}</small><b>${map.theme.name}</b></span>
+          <span class="sr-count">${ico('star')}${cleared}/${missions.length}</span>
+          <span class="sr-go">${ico('map')}</span>
+        </button>
+        <div class="stage-nav">
+          <button type="button" class="stage-step" data-step="-1" aria-label="Previous stage" ${prevStage ? '' : 'disabled'}>${ico('back')}</button>
+          <div class="stage-center">
+            <span class="stage-tag${boss ? ' is-boss' : ''}">${boss ? `${ico('boss')}Boss` : `Stage ${i + 1}/${missions.length}`}</span>
+            <h2 class="stage-title">${m.title}</h2>
+          </div>
+          <button type="button" class="stage-step is-next" data-step="1" aria-label="Next stage" ${nextOpen ? '' : 'disabled'}>${ico('back')}</button>
         </div>
-        <div class="play-row">
-          <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'locked' ? ico('lock') : ico('play')}<span>Play</span></button>
-          ${
-            canChallenge
-              ? `<button type="button" class="chal-toggle${this.challenge ? ' is-on' : ''}" data-chal aria-pressed="${this.challenge}">${ico('flame')}<b>×${CHALLENGE_REWARD_MUL}</b></button>`
-              : ''
-          }
-        </div>
+        <div class="trk">${track}</div>
+        <p class="stage-hint">${
+          status === 'cleared' && rec
+            ? `${ico('check')}<span>${ico('clock')}${formatTime(rec.bestTime)}</span><span>${ico('skull')}${fmt(rec.bestKills)}</span>`
+            : boss
+              ? `${ico('boss')}${map.theme.bossName}`
+              : `${ico('boss')}<span>Boss in <b>${toBoss}</b></span>`
+        }</p>
+        <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'locked' ? ico('lock') : ico('play')}<span>Play</span></button>
+        ${
+          canChallenge
+            ? `<button type="button" class="hard-toggle${this.challenge ? ' is-on' : ''}" data-chal aria-pressed="${this.challenge}">
+                <span class="ht-ico">${ico('flame')}</span>
+                <span class="ht-text"><b>Hard mode</b><small>Tougher foes · ${ico('coin')}×${CHALLENGE_REWARD_MUL} loot</small></span>
+                <span class="ht-switch"><i></i></span>
+              </button>`
+            : ''
+        }
       </section>
       ${this.ctx.isDebug() ? `<div class="debug-row"><button type="button" data-dbg="unlock">Unlock all</button><button type="button" data-dbg="rich">+Riches</button><button type="button" data-dbg="reset">Reset save</button></div>` : ''}`;
 
     el.querySelector('.hero-scene')?.appendChild(this.showcase.canvas);
     this.showcase.start();
     el.querySelector('.battle-logo')?.addEventListener('click', () => this.ctx.secretTap());
-    el.querySelectorAll<HTMLButtonElement>('.route-node').forEach((b) =>
+    el.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
       b.addEventListener('click', () => {
-        const target = missions[Number(b.dataset.index)]!;
-        if (stageStatus(target, this.ctx.data) === 'locked') return;
+        const target = Number(b.dataset.step) < 0 ? prevStage : nextStage;
+        if (!target || stageStatus(target, this.ctx.data) === 'locked') return;
         this.ctx.update((s) => (s.selected = target.id));
         this.ctx.refresh();
       }),

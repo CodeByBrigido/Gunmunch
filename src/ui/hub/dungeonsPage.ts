@@ -3,12 +3,17 @@ import { missionCode } from '../../data/missions';
 import { DUNGEON_RULES, DUNGEONS } from '../../meta/dungeons';
 import { addVideoKey, canWatchForKey, dungeonKeysLeft, dungeonStage, dungeonUnlocked } from '../../meta/profile';
 import { formatCountdown, msToNextDay } from '../../meta/time';
+import { formatTime } from '../format';
 import { ico } from '../icons';
 import type { HubCtx } from './Hub';
 import { bundleChips } from './sheets';
 
+/** What each dungeon is for, in two words. */
+const PURPOSE: Record<string, string> = { goldVault: 'Gold farm', runeMine: 'Rune farm', armory: 'Gear crates' };
+
 export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
   const d = ctx.data;
+  const survive = formatTime(DUNGEON_RULES.surviveTime);
   const cards = DUNGEONS.map((dg, i) => {
     const open = dungeonUnlocked(d, dg);
     const keys = dungeonKeysLeft(d, dg);
@@ -17,25 +22,38 @@ export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
     const pips = Array.from({ length: total }, (_, k) => `<i class="${k < keys ? 'is-on' : ''}">${ico('key')}</i>`).join('');
     const unlockBy = findMission(dg.unlockMission);
     const action = !open
-      ? `<span class="dg-lock">${ico('lock')}${unlockBy ? missionCode(unlockBy) : ''}</span>`
+      ? `<span class="dg-btn is-locked">${ico('lock')}<span>Clear ${unlockBy ? missionCode(unlockBy) : ''}</span></span>`
       : keys > 0
-        ? `<button type="button" class="btn-enter" data-enter="${dg.id}">${ico('play')}</button>`
+        ? `<button type="button" class="dg-btn is-go" data-enter="${dg.id}">${ico('play')}<span>Enter</span><small>−1${ico('key')}</small></button>`
         : canWatchForKey(d, dg)
-          ? `<button type="button" class="btn-enter is-video" data-key="${dg.id}">${ico('video')}<b>+1</b>${ico('key')}</button>`
-          : `<span class="dg-wait">${ico('clock')}${formatCountdown(msToNextDay())}</span>`;
+          ? `<button type="button" class="dg-btn is-video" data-key="${dg.id}">${ico('video')}<span>+1</span>${ico('key')}</button>`
+          : `<span class="dg-btn is-wait">${ico('clock')}<span>${formatCountdown(msToNextDay())}</span></span>`;
     return `
-      <article class="dg-card${open ? '' : ' is-locked'}" style="--i:${i};--dc:${dg.color}">
-        <div class="dg-art">${ico(dg.icon)}<span class="dg-door">${ico('door')}</span></div>
-        <div class="dg-main">
-          <h3>${dg.name}</h3>
-          <div class="dg-stage"><b>${open ? `Lv ${stage}` : '—'}</b><span class="dg-reward">${open ? bundleChips(dg.reward(stage)) : ''}</span></div>
-          ${open ? `<div class="dg-keys">${pips}</div>` : ''}
+      <article class="dg-card2${open ? '' : ' is-locked'}" style="--i:${i};--dc:${dg.color}">
+        <div class="dg-top">
+          <div class="dg-art">${ico(dg.icon)}<span class="dg-door">${ico('door')}</span></div>
+          <div class="dg-title">
+            <h3>${dg.name}</h3>
+            <small>${PURPOSE[dg.id] ?? ''}</small>
+          </div>
+          ${open ? `<span class="dg-lv"><small>Lv</small><b>${stage}</b></span>` : ''}
         </div>
-        <div class="dg-action">${action}</div>
+        <div class="dg-row">
+          <span class="dg-label">${ico('gift')}</span>
+          <span class="dg-reward">${bundleChips(dg.reward(stage))}</span>
+          ${open ? `<span class="dg-keys">${pips}</span>` : ''}
+        </div>
+        ${action}
       </article>`;
   }).join('');
   el.innerHTML = `
-    <h2 class="page-title">${ico('door')}Dungeons<span class="page-sub">${ico('clock')}${formatCountdown(msToNextDay())}</span></h2>
+    <h2 class="page-title">${ico('door')}Dungeons<span class="page-sub">${ico('key')}${ico('clock')}${formatCountdown(msToNextDay())}</span></h2>
+    <div class="dg-how">
+      <span>${ico('key')}<small>Use a key</small></span><i>›</i>
+      <span>${ico('clock')}<small>Survive ${survive}</small></span><i>›</i>
+      <span>${ico('gift')}<small>Get loot</small></span><i>›</i>
+      <span>${ico('up')}<small>Level up</small></span>
+    </div>
     <div class="dg-list">${cards}</div>`;
 
   el.querySelectorAll<HTMLButtonElement>('[data-enter]').forEach((b) =>

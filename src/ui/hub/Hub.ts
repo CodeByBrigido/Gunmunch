@@ -16,7 +16,9 @@ import { renderGear } from './gearPage';
 import { renderShop } from './shopPage';
 import { renderTalents } from './talentsPage';
 import { renderMap } from './mapPage';
-import { openProfile } from './profileSheet';
+import { avatarFace, openProfile } from './profileSheet';
+import { currentAvatar, newAvatars } from '../../meta/avatars';
+import { readyAchievements } from '../../meta/achievements';
 
 export type TabId = 'dungeons' | 'hero' | 'battle' | 'map' | 'shop';
 export type HeroTab = 'gear' | 'talents';
@@ -68,6 +70,8 @@ export class Hub implements HubCtx {
   readonly rng = new Random(Date.now() >>> 0);
   private readonly top: HTMLDivElement;
   private readonly page: HTMLDivElement;
+  /** Bar above the bottom nav for a tab's own sub-tabs (Hero: Gear / Talents). */
+  private readonly dock: HTMLDivElement;
   private readonly nav: HTMLElement;
   private readonly sheetHost: HTMLDivElement;
   private readonly battle: BattlePage;
@@ -88,12 +92,14 @@ export class Hub implements HubCtx {
     this.el.innerHTML = `
       <header class="hub-top"></header>
       <main class="hub-page"></main>
+      <div class="hub-dock"></div>
       <nav class="hub-nav"><i class="nav-pill"></i></nav>
       <div class="sheet-host"></div>`;
     root.appendChild(this.el);
     this.top = this.el.querySelector('.hub-top')!;
     this.page = this.el.querySelector('.hub-page')!;
     this.nav = this.el.querySelector('.hub-nav')!;
+    this.dock = this.el.querySelector('.hub-dock')!;
     this.sheetHost = this.el.querySelector('.sheet-host')!;
     this.battle = new BattlePage(this);
     this.buildNav();
@@ -121,6 +127,7 @@ export class Hub implements HubCtx {
 
   update(change: (d: SaveData) => void): void {
     this.repo.update(change);
+    if (!this.el.hidden) this.renderTop();
   }
 
   isDebug(): boolean {
@@ -183,7 +190,7 @@ export class Hub implements HubCtx {
   private buildTop(): void {
     this.top.innerHTML = `
       <button type="button" class="avatar" aria-label="Account">
-        <span class="avatar-ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="ring-bg"/><circle cx="20" cy="20" r="17" class="ring-fg"/></svg>${ico('user')}</span>
+        <span class="avatar-ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="ring-bg"/><circle cx="20" cy="20" r="17" class="ring-fg"/></svg><span class="avatar-face"></span></span><i class="dot avatar-dot"></i>
         <b class="avatar-lv">1</b>
       </button>
       <div class="pills">
@@ -204,6 +211,13 @@ export class Hub implements HubCtx {
       lv.textContent = String(d.account.level);
       replay(lv, 'bump');
     }
+    const face = this.top.querySelector<HTMLElement>('.avatar-face')!;
+    const av = currentAvatar(d);
+    if (face.dataset.id !== av.id) {
+      face.dataset.id = av.id;
+      face.innerHTML = avatarFace(av);
+    }
+    this.top.querySelector<HTMLElement>('.avatar-dot')!.hidden = newAvatars(d) + readyAchievements(d) === 0;
     const k = d.account.xp / accountXpToNext(d.account.level);
     this.top.querySelector<SVGCircleElement>('.ring-fg')!.style.strokeDashoffset = String(106.8 * (1 - k));
     for (const cur of ['gold', 'gems', 'runes'] as const) {
@@ -254,6 +268,9 @@ export class Hub implements HubCtx {
     void el.offsetWidth;
     el.classList.add('page-in');
     el.className = `hub-page page-in is-${this.tab}`;
+    const docked = this.tab === 'hero';
+    this.dock.classList.toggle('is-on', docked);
+    if (!docked) this.dock.innerHTML = '';
     switch (this.tab) {
       case 'battle':
         this.battle.render(el);
@@ -273,16 +290,17 @@ export class Hub implements HubCtx {
     }
   }
 
-  /** Gear and Talents share one tab: a two-way switch on top, swipe to flip. */
+  /** Gear and Talents share one tab: a two-way switch docked above the nav, swipe to flip. */
   private renderHero(el: HTMLElement): void {
     const t = this.heroTab;
-    el.innerHTML = `
-      <div class="seg" style="--seg:${t === 'gear' ? 0 : 1}">
+    const dots = tabDots(this.data);
+    this.dock.innerHTML = `
+      <div class="seg dock-seg" style="--seg:${t === 'gear' ? 0 : 1}">
         <i class="seg-pill"></i>
-        <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>Gear</span></button>
-        <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>Talents</span>${tabDots(this.data).talents ? '<i class="dot"></i>' : ''}</button>
-      </div>
-      <div class="hero-body is-${t}"></div>`;
+        <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>Gear</span>${dots.hero && t !== 'gear' ? '<i class="dot"></i>' : ''}</button>
+        <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>Talents</span>${dots.talents ? '<i class="dot"></i>' : ''}</button>
+      </div>`;
+    el.innerHTML = `<div class="hero-body is-${t}"></div>`;
     const body = el.querySelector<HTMLElement>('.hero-body')!;
     if (t === 'gear') renderGear(this, body);
     else renderTalents(this, body);
@@ -292,7 +310,7 @@ export class Hub implements HubCtx {
       this.page.dataset.dir = to === 'talents' ? 'right' : 'left';
       this.renderPage();
     };
-    el.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => flip(b.dataset.hero as HeroTab)));
+    this.dock.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => flip(b.dataset.hero as HeroTab)));
     let x0 = 0;
     let y0 = 0;
     body.addEventListener('touchstart', (e) => {

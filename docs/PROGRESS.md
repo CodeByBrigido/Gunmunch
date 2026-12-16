@@ -13,6 +13,35 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 5 — Campaign content | ✅ Done |
 | 6 — Hub and permanent progression | ✅ Done |
 | 6.1 — Maps, Hero tab, fusion, profile | ✅ Done — approved |
+| 7 — Evolutions, balance, hub clarity | ✅ Done — awaiting approval |
+
+---
+
+## Phase 7 — Evolutions, balance, hub clarity ✅
+
+**Weapon evolutions** (`src/data/weapons.ts`): a weapon at max level plus its paired skill evolves.
+- Seeker Dart + Power Core → **Hunter Swarm** (5 bigger homing darts, pierce 4).
+- Scattergun + Rapid Trigger → **Nova Blaster** (18 pellets in a full ring).
+- Orbit Orbs + Magnet Coil → **Gravity Ring** (6 large orbs, wider and faster).
+- When ready, the evolution always takes the first level-up card, with an animated rainbow border and the two recipe icons. Cards for a weapon or skill that is part of a recipe show the other half as a small icon. The evolved weapon replaces the base weapon in its slot and a banner announces it.
+- Evolved shots and orbs are recoloured and drawn larger. Debug: an **EVO** button (in-run, with debug on) maxes the weapons and opens an evolution.
+
+**Balance pass:** a headless bot (fixed loop movement, always picks the first card) played maps 1/3/5/7/10 at stages 1 and 7, with gear and talents modelled for each map (rarity rises every 2 maps, level +3 per map). With the old +25%/map HP, later maps came out *easier* than map 1. Now:
+- Enemy HP is ×1.25 per map, compounding (map 10 ≈ ×7.5), and +7% per stage.
+- Enemy contact damage is +18% per map, so armour keeps mattering.
+
+**Hub, owner feedback:**
+- **Gear / Talents** switch moved into a bar just above the bottom nav. Bag filter chips no longer clip at the top.
+- **Map** is now one scrollable journey: each map is a themed region with its 7 stages on a winding road, the boss at the end. The player's avatar marks the current stage; a floating avatar button scrolls back to it. Tapping a stage opens a preview (map, name, stage n/7 or Boss, best time and kills) with Play.
+- **Battle card:** region header (Map N, name, stars, button to the Map), **Stage n/7** with ‹ › arrows, a progress track with the avatar on the current stage and the boss at the end, "Boss in N" (or best time and kills once cleared). The ×1.5 button became a labelled **Hard mode** switch: "Tougher foes · ×1.5 loot".
+- **Dungeons:** a 4-step strip explains the loop (use a key → survive 2:00 → get loot → level up). Each card shows its purpose (Gold farm / Rune farm / Gear crates), level, reward and keys, with a compact **Enter (−1 key)** button.
+- **Item sheet:** the salvage (recycle) button was removed; buttons share one type size; the Fuse button glows instead of growing.
+- **Profile icons:** 18 avatars, unlocked by kills, elites, bosses, wins, gear found, talent levels, crates opened and crates bought. Pick one in Profile → Icons (or tap the avatar); locked icons show their progress. A red dot marks new unlocks or ready achievements.
+- Save gains `stats.gearFound / chestsOpened / chestsBought` and `profile.avatar / seenAvatars` (merged with defaults).
+
+**Verification:** `npm run check` — 165 tests (new `tests/evolution.test.ts`, `tests/avatars.test.ts`); both builds; Playwright smoke on Pixel 7: evolution card, Hunter Swarm firing, Hero dock, Battle card and Hard mode, Map journey and stage preview, Dungeons, item sheet, profile icons. No console errors.
+
+**Known limitations:** the balance sim uses a simple bot and a modelled account, so it checks the *shape* of the curve, not exact difficulty; real play feedback should tune the numbers.
 
 ---
 

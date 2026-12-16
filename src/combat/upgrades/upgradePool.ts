@@ -1,9 +1,9 @@
 import { PASSIVE_IDS, PASSIVES, type PassiveId } from '../../data/passives';
-import { SLOT_LIMITS, WEAPON_IDS, WEAPONS, weaponMaxLevel, type WeaponId } from '../../data/weapons';
+import { BASE_WEAPON_IDS, SLOT_LIMITS, WEAPONS, weaponMaxLevel, type WeaponId } from '../../data/weapons';
 import type { Random } from '../../core/Random';
 
-export type UpgradeKind = 'weaponNew' | 'weaponLevel' | 'passiveNew' | 'passiveLevel' | 'heal';
-export type Rarity = 'common' | 'rare';
+export type UpgradeKind = 'weaponNew' | 'weaponLevel' | 'passiveNew' | 'passiveLevel' | 'heal' | 'evolve';
+export type Rarity = 'common' | 'rare' | 'evo';
 
 export interface UpgradeOption {
   kind: UpgradeKind;
@@ -16,6 +16,10 @@ export interface UpgradeOption {
   maxLevel: number;
   rarity: Rarity;
   weight: number;
+  /** Evolution hint: the other half of this item's recipe (shown as a small icon). */
+  pair?: WeaponId | PassiveId;
+  /** Evolve cards: the weapon being replaced. */
+  from?: WeaponId;
 }
 
 /** What the player currently owns: id → level. */
@@ -47,29 +51,38 @@ export function buildCandidates(build: BuildSnapshot): UpgradeOption[] {
   const weaponSlotsFree = build.weapons.size < SLOT_LIMITS.weapons;
   const passiveSlotsFree = build.passives.size < SLOT_LIMITS.passives;
 
-  for (const id of WEAPON_IDS) {
+  for (const id of BASE_WEAPON_IDS) {
     const def = WEAPONS[id];
     const max = weaponMaxLevel(def);
     const level = build.weapons.get(id);
+    const evo = def.evolution;
+    const pair = evo ? { pair: evo.passive } : {};
+    if (evo && build.weapons.has(evo.into)) continue; // already evolved
     if (level === undefined) {
       if (weaponSlotsFree) {
-        out.push({ kind: 'weaponNew', id, title: def.name, text: def.description, fromLevel: 0, toLevel: 1, maxLevel: max, rarity: 'rare', weight: def.weight * 0.8 });
+        out.push({ kind: 'weaponNew', id, title: def.name, text: def.description, fromLevel: 0, toLevel: 1, maxLevel: max, rarity: 'rare', weight: def.weight * 0.8, ...pair });
       }
     } else if (level < max) {
       const text = def.levels[level - 1]?.text ?? '';
-      out.push({ kind: 'weaponLevel', id, title: def.name, text, fromLevel: level, toLevel: level + 1, maxLevel: max, rarity: 'common', weight: def.weight * 1.2 });
+      out.push({ kind: 'weaponLevel', id, title: def.name, text, fromLevel: level, toLevel: level + 1, maxLevel: max, rarity: 'common', weight: def.weight * 1.2, ...pair });
+    } else if (evo && build.passives.has(evo.passive)) {
+      const into = WEAPONS[evo.into];
+      out.push({ kind: 'evolve', id: evo.into, from: id, title: into.name, text: into.description, fromLevel: 0, toLevel: 0, maxLevel: 0, rarity: 'evo', weight: 1000, pair: evo.passive });
     }
   }
 
   for (const id of PASSIVE_IDS) {
     const def = PASSIVES[id];
     const level = build.passives.get(id);
+    // Hint: an owned (not yet evolved) weapon that this passive completes.
+    const w = BASE_WEAPON_IDS.find((b) => WEAPONS[b].evolution?.passive === id && build.weapons.has(b));
+    const pair = w ? { pair: w } : {};
     if (level === undefined) {
       if (passiveSlotsFree) {
-        out.push({ kind: 'passiveNew', id, title: def.name, text: def.effect, fromLevel: 0, toLevel: 1, maxLevel: def.maxLevel, rarity: 'common', weight: def.weight * 0.8 });
+        out.push({ kind: 'passiveNew', id, title: def.name, text: def.effect, fromLevel: 0, toLevel: 1, maxLevel: def.maxLevel, rarity: 'common', weight: def.weight * 0.8, ...pair });
       }
     } else if (level < def.maxLevel) {
-      out.push({ kind: 'passiveLevel', id, title: def.name, text: def.effect, fromLevel: level, toLevel: level + 1, maxLevel: def.maxLevel, rarity: 'common', weight: def.weight });
+      out.push({ kind: 'passiveLevel', id, title: def.name, text: def.effect, fromLevel: level, toLevel: level + 1, maxLevel: def.maxLevel, rarity: 'common', weight: def.weight, ...pair });
     }
   }
   return out;
@@ -94,8 +107,19 @@ const isOwnedUpgrade = (o: UpgradeOption): boolean => o.kind === 'weaponLevel' |
  * build keeps moving forward). With nothing valid left, offers a heal.
  */
 export function rollOffer(build: BuildSnapshot, rng: Random, count = 3): UpgradeOption[] {
-  const pool = buildCandidates(build);
-  if (pool.length === 0) return [HEAL_OPTION];
+  const all = buildCandidates(build);
+  if (all.length === 0) return [HEAL_OPTION];
+  // A ready evolution always takes the first card.
+  const evolve = all.filter((o) => o.kind === 'evolve');
+  const pool = all.filter((o) => o.kind !== 'evolve');
+  if (evolve.length) {
+    const rest = pool.length ? rollPlain(pool, rng, count - 1) : [];
+    return [evolve[0]!, ...rest];
+  }
+  return rollPlain(pool, rng, count);
+}
+
+function rollPlain(pool: UpgradeOption[], rng: Random, count: number): UpgradeOption[] {
   const ownedAvailable = pool.some(isOwnedUpgrade);
   const picks: UpgradeOption[] = [];
   while (picks.length < count && pool.length > 0) picks.push(takeWeighted(pool, rng));

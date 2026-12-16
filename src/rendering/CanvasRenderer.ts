@@ -12,7 +12,8 @@ import { ELITE_ATTACK } from '../data/enemies';
 import { CITY_LOOK } from '../data/biomes';
 import { eliteWindup } from '../game/systems/eliteAI';
 import type { BossBrain } from '../game/entities/BossBrain';
-import { themeSprites, type ThemeSprites } from './themeSprites';
+import { colorMatrix, themeSprites, type ThemeSprites } from './themeSprites';
+import type { SpriteDef } from './SpriteCache';
 import {
   ELITE_AURA_SPRITE,
   HOSTILE_SHOT_SPRITE,
@@ -33,6 +34,14 @@ import {
 const TAU = Math.PI * 2;
 
 const ELITE_SCALE = 1.3;
+
+/** Evolved weapons: the same art recoloured (and drawn bigger). */
+const evo = (d: SpriteDef, hue: number, sat: number, bright: number): SpriteDef => ({ w: d.w, h: d.h, draw: d.draw, tint: colorMatrix({ hue, sat, bright }) });
+const HUNTER_DART = evo(DART_SPRITE, -12, 1.3, 1.3);
+const NOVA_PELLET = evo(PELLET_SPRITE, 165, 1.4, 1.15);
+const GRAVITY_ORB = evo(ORB_SPRITE, 120, 1.3, 1.05);
+const SHOT_SPRITES = { dart: DART_SPRITE, pellet: PELLET_SPRITE, hunterDart: HUNTER_DART, novaPellet: NOVA_PELLET } as const;
+const SHOT_SCALE = { dart: 1, pellet: 1, hunterDart: 1.35, novaPellet: 1.25 } as const;
 const SHAKE_TIME = 0.22;
 
 /** Index of the prerendered direction closest to an angle. */
@@ -255,8 +264,7 @@ export class CanvasRenderer {
       const x = lerp(shot.prevX, shot.x, alpha);
       const y = lerp(shot.prevY, shot.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
-      const sprite = shot.visual === 'pellet' ? PELLET_SPRITE : DART_SPRITE;
-      this.sprites.draw(ctx, sprite, directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y);
+      this.sprites.draw(ctx, SHOT_SPRITES[shot.visual], directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y, SHOT_SCALE[shot.visual]);
     }
 
     // Boss shots
@@ -272,9 +280,11 @@ export class CanvasRenderer {
       if (w.def.behavior !== 'orbit') continue;
       const angle = lerp(w.prevOrbitAngle, w.orbitAngle, alpha);
       const n = Math.max(1, Math.round(w.stats.count));
+      const orb = w.def.evolved ? GRAVITY_ORB : ORB_SPRITE;
+      const scale = w.stats.projectileRadius / 11;
       for (let i = 0; i < n; i++) {
         orbPosition(w, angle, i, px, py, this.orb);
-        this.sprites.draw(ctx, ORB_SPRITE, 0, this.orb.x, this.orb.y);
+        this.sprites.draw(ctx, orb, 0, this.orb.x, this.orb.y, scale);
       }
     }
 

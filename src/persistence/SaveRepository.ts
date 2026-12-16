@@ -46,9 +46,9 @@ export interface SaveData {
   };
   ranking: { week: string; best: number; lastReward: string };
   /** Lifetime counters. */
-  stats: { runs: number; ads: number; kills: number; elites: number; bosses: number; victories: number; fusions: number; playSeconds: number };
+  stats: { runs: number; ads: number; kills: number; elites: number; bosses: number; victories: number; fusions: number; playSeconds: number; gearFound: number; chestsOpened: number; chestsBought: number };
   /** Player name, account link (simulated until the native app) and claimed achievements. */
-  profile: { name: string; linked: boolean; claimed: Record<string, boolean> };
+  profile: { name: string; linked: boolean; claimed: Record<string, boolean>; avatar: string; seenAvatars: string[] };
   /** Stage picked on the map ('' = the furthest open stage). */
   selected: string;
   /** Debug: every mission and dungeon unlocked. */
@@ -81,8 +81,8 @@ export function emptySave(): SaveData {
     shop: { day: '', videos: {} },
     dungeons: { day: '', used: {}, videoKeys: {}, best: {} },
     ranking: { week: '', best: 0, lastReward: '' },
-    stats: { runs: 0, ads: 0, kills: 0, elites: 0, bosses: 0, victories: 0, fusions: 0, playSeconds: 0 },
-    profile: { name: 'Player', linked: false, claimed: {} },
+    stats: { runs: 0, ads: 0, kills: 0, elites: 0, bosses: 0, victories: 0, fusions: 0, playSeconds: 0, gearFound: 0, chestsOpened: 0, chestsBought: 0 },
+    profile: { name: 'Player', linked: false, claimed: {}, avatar: 'rookie', seenAvatars: [] },
     selected: '',
     unlockAll: false,
   };

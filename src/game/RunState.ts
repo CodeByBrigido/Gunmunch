@@ -46,6 +46,8 @@ export interface EnemyModifiers {
   hpMul: number;
   speedMul: number;
   eliteChanceAdd: number;
+  /** Contact damage multiplier (later maps hit harder). */
+  damageMul: number;
 }
 
 /** Run level progression (separate from any future account level). */
@@ -69,6 +71,7 @@ export interface RunEvents {
   bossDefeated: { time: number };
   cacheOpened: { drop: 'medkit' | 'magnet' | 'bomb' };
   bombUsed: { x: number; y: number };
+  weaponEvolved: { id: string; name: string };
 }
 
 export interface RunStats {
@@ -128,7 +131,7 @@ export class RunState {
   /** Independent random streams, so one system's rolls never shift another's. */
   readonly rng: { spawn: Random; combat: Random; upgrades: Random };
   readonly maxEnemyRadius = MAX_ENEMY_RADIUS;
-  readonly enemyMods: EnemyModifiers = { hpMul: 1, speedMul: 1, eliteChanceAdd: 0 };
+  readonly enemyMods: EnemyModifiers = { hpMul: 1, speedMul: 1, eliteChanceAdd: 0, damageMul: 1 };
   /** Supply caches already opened this run (by cache id). */
   readonly openedCaches = new Set<number>();
   outcome: RunOutcome = 'running';
@@ -143,6 +146,7 @@ export class RunState {
     this.rng = { spawn: root.fork(), combat: root.fork(), upgrades: root.fork() };
     this.weapons = config.startingWeapons.map((id) => new WeaponInstance(WEAPONS[id]));
     for (const mod of config.modifiers ?? []) this.playerStats.add(mod);
+    this.enemyMods.damageMul = config.mission?.enemyDamageMul ?? 1;
     for (const id of config.challenges ?? []) {
       const c = CHALLENGES[id];
       this.enemyMods.hpMul *= c.enemyHpMul ?? 1;

@@ -14,6 +14,7 @@ export class DebugOverlay {
   private readonly button: HTMLButtonElement;
   private readonly stressButton: HTMLButtonElement;
   private readonly skipButton: HTMLButtonElement;
+  private readonly evoButton: HTMLButtonElement;
 
   constructor(
     root: HTMLElement,
@@ -22,6 +23,8 @@ export class DebugOverlay {
     onStress: () => boolean,
     /** Skips the mission clock forward (to test rushes and the boss quickly). */
     onSkip: () => void,
+    /** Readies weapon evolutions and opens a level-up. */
+    onEvolve: () => void,
   ) {
     this.unlocked = startOn;
     this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
@@ -58,6 +61,14 @@ export class DebugOverlay {
     this.skipButton.setAttribute('aria-label', 'Skip 30 seconds of mission time');
     this.skipButton.addEventListener('click', onSkip);
     root.appendChild(this.skipButton);
+
+    this.evoButton = document.createElement('button');
+    this.evoButton.type = 'button';
+    this.evoButton.className = 'debug-button debug-evo';
+    this.evoButton.textContent = 'EVO';
+    this.evoButton.setAttribute('aria-label', 'Ready weapon evolutions');
+    this.evoButton.addEventListener('click', onEvolve);
+    root.appendChild(this.evoButton);
     this.applyVisibility();
   }
 
@@ -93,6 +104,7 @@ export class DebugOverlay {
     this.readout.hidden = !this.showReadout;
     this.stressButton.hidden = !this.showReadout;
     this.skipButton.hidden = !this.showReadout;
+    this.evoButton.hidden = !this.showReadout;
     this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
     this.button.hidden = !this.unlocked;
   }

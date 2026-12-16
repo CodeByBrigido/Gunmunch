@@ -14,7 +14,7 @@ import {
   type GearItem,
   type GearSlot,
 } from '../../meta/gear';
-import { equipGear, fuseGear, playerModifiers, salvageGear, unequipGear, upgradeGear } from '../../meta/profile';
+import { equipGear, fuseGear, playerModifiers, unequipGear, upgradeGear } from '../../meta/profile';
 import { PLAYER_SPRITE } from '../../rendering/sprites';
 import { fmt, replay } from '../fx';
 import { ico, SLOT_ICON } from '../icons';
@@ -150,7 +150,6 @@ function openItem(ctx: HubCtx, uid: number): void {
             : `<span class="maxed">MAX</span>`
         }
         <button type="button" class="btn-equip${equipped ? ' is-on' : ''}" data-eq>${equipped ? ico('check') : ico('armor')}<span>${equipped ? 'Equipped' : 'Equip'}</span></button>
-        ${equipped ? '' : `<button type="button" class="btn-salvage" data-salvage aria-label="Salvage">${ico('recycle')}</button>`}
       </div>
       ${fuse}`;
     body.querySelector('[data-fuse]')?.addEventListener('click', () => {
@@ -176,12 +175,6 @@ function openItem(ctx: HubCtx, uid: number): void {
       ctx.update((s) => (equipped ? unequipGear(s, uid) : equipGear(s, uid)));
       render(wrap);
       ctx.refresh();
-    });
-    body.querySelector('[data-salvage]')?.addEventListener('click', (e) => {
-      let back = null as ReturnType<typeof salvageGear>;
-      ctx.update((s) => (back = salvageGear(s, uid)));
-      ctx.closeSheet();
-      if (back) ctx.showRewards(back, undefined, e.currentTarget as Element);
     });
   };
   ctx.openSheet('sheet-item', '<div class="sheet-body"></div>', render);

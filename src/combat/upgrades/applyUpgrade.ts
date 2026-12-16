@@ -28,6 +28,17 @@ export function applyUpgrade(state: RunState, option: UpgradeOption): void {
       state.playerStats.add({ stat: def.stat, op: def.op, value: def.valuePerLevel, source: `passive:${id}` });
       break;
     }
+    case 'evolve': {
+      const i = state.weapons.findIndex((w) => w.def.id === option.from);
+      const old = state.weapons[i];
+      if (!old) break;
+      const next = new WeaponInstance(WEAPONS[option.id as WeaponId]);
+      next.cooldown = Math.min(old.cooldown, 0.3);
+      next.orbitAngle = next.prevOrbitAngle = old.orbitAngle;
+      state.weapons[i] = next;
+      state.events.emit('weaponEvolved', { id: next.def.id, name: next.def.name });
+      break;
+    }
     case 'heal': {
       const p = state.player;
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * HEAL_FRACTION));
