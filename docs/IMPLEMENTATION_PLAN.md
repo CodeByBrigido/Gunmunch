@@ -1,0 +1,144 @@
+# Gunmunch — Implementation Plan
+
+The approved engineering plan: architecture decisions, phase breakdown, MVP definition and acceptance criteria.
+It complements the design docs (GDD, Gameplay Systems, Technical Architecture, Roadmap). Progress on each phase is logged in [PROGRESS.md](PROGRESS.md).
+
+**Decisions confirmed by the project owner**
+- Platform: browser build first (TypeScript + Canvas 2D + Vite) to validate the feel; mobile app wrap later.
+- Game language: **English** (UI strings centralised once UI exists).
+- Phone testing: the repository is private, so there is no GitHub Pages. Every phase ships a **single self-contained HTML file** (`npm run build:single` → `dist-single/index.html`) that opens on a phone with no server.
+
+---
+
+## 1. Architecture
+
+### Layering (dependencies only point down)
+```
+app/          wires everything: screen state machine, loop, Run creation
+  ├── ui/         DOM overlays (HUD, level-up, pause, results). Reads state, sends commands.
+  ├── rendering/  Canvas renderer. Reads RunState read-only, never mutates it.
+  ├── input/      Keyboard + touch joystick → one normalised MoveIntent.
+  └── game/       Pure simulation: no DOM, no canvas. Unit-testable.
+        └── data/   Typed definitions (enemies, weapons, passives, missions, biomes)
+              └── core/  Loop, RNG, hash, pools, spatial grid, math, event bus
+```
+
+### Key decisions
+| Topic | Decision | Reason |
+|---|---|---|
+| Entity model | Pooled plain classes in dense arrays (`EntityStore<T>`: preallocated, active list, swap-remove). No full ECS. | ECS-level speed at this scale with far less complexity. |
+| Run state | One `RunState` per run, built from `RunConfig`. No globals. | Clean restarts; tests can build any situation. |
+| Game loop | Fixed 60 Hz simulation, accumulator, 250 ms frame clamp, max 5 steps/frame, render interpolation. | Deterministic, frame-rate independent, no spiral of death. |
+| Randomness | Seeded sfc32 with separate streams (spawns, loot, level-up). World generation uses stateless `hash2(seed, cx, cy)`. | Reproducible runs (`?seed=`); world independent of visit order. |
+| Events | Small typed synchronous EventBus. | Kills/drops/missions/achievements decoupled from combat code. |
+| Meta seam | Stats = base + `StatModifier { stat, op: 'add' \| 'mul', value, source }[]`. `RunConfig.loadout = { survivorId, modifiers[], startingWeapons[] }`. A run ends with a `RunReport`. | Equipment, Tech Parts, pets, research and collections later only *produce modifiers*; persistence only *consumes RunReports*. No core rewrite. |
+| Weapons | `WeaponDef` data + behaviour registry (`homingProjectile`, `spread`, `orbit`, later `beam`, `chain`, `boomerang`…). | New weapons are mostly data. |
+| Damage | Single pipeline `DamageEvent → crit → armour → HP → events`. | One hook point for elites, armour, pets, Tech Parts. |
+| UI | DOM overlay, HUD updated only on change. Modal screens in DOM. HP bar and pickups on canvas. | Accessible, touch-friendly, no per-frame DOM work. |
+| App flow | `Boot → Run ⇄ LevelUp (paused) ⇄ Pause → Results → Run`. Tab hidden forces pause. | Never simulate behind a modal or in the background. |
+| Dependencies | Zero runtime dependencies. Dev only: vite, typescript, vitest, eslint, typescript-eslint, globals. | Small, auditable, fast. |
+| Build | `base: './'` (any static host or native wrapper). `build:single` inlines everything into one HTML file. | Phone testing without hosting; Capacitor later. |
+
+### Target folder structure (folders appear only when a phase needs them)
+```
+src/
+  main.ts
+  app/          GameApp, config, ScreenState
+  core/         GameLoop, Random, hash, math, EventBus, EntityStore, SpatialGrid
+  input/        InputManager, KeyboardSource, TouchJoystick
+  game/         RunState, Run (tick order), Camera
+    entities/   Player, Enemy, Projectile, Pickup
+    systems/    movement, camera, enemyAI, collision, pickup, experience, levelUp, mission
+    spawn/      SpawnDirector, spawnPlacement
+    world/      ChunkManager, chunkGenerator, obstacles
+  combat/       stats/ weapons/ (behaviors/) damage/ upgrades/
+  data/         enemies, weapons, passives, missions, biomes, xpCurve
+  rendering/    CanvasRenderer, Viewport, SpriteCache, GroundLayer, DebugOverlay
+  ui/           Hud, LevelUpScreen, PauseScreen, ResultsScreen, dom
+  styles/
+tests/
+```
+Post-MVP additions: `progression/`, `persistence/` (versioned SaveRepository), `missions/modes/`, `audio/`, `public/assets/`.
+
+## 2. World, camera, spawning and performance
+
+**World: unbounded procedural chunks.** 512×512 world-unit chunks generated from `hash2(seed, cx, cy)`: ground decals and props, some with colliders. No boundaries ever; float64 precision is a non-issue at run distances. `ChunkManager` keeps visible chunks + a one-chunk margin, generates on a per-frame budget with movement prefetch, and drops far chunks (regenerated identically on return). The ground is a camera-offset `CanvasPattern`; decals and props come from a sprite cache with culling (no whole-chunk offscreen canvases unless profiling demands it). Biome regions come later from a low-frequency noise field. Static environment data stays separate from live entities.
+
+**Obstacles:** small convex circles/AABBs, a clear radius at spawn, push-out + slide collision, queries limited to neighbouring chunks.
+
+**Camera:** frame-independent exponential follow (`damp`). Look-ahead available but off by default. Zoom keeps the visible world **area** constant across screens (`targetVisibleArea`), with a minimum short side (`minShortSideWorld`). DPR capped at 2.
+
+**Spawn director (data-driven):** mission timeline segments `{from, to, spawnRate, maxAlive, weights}` + timed events (ring, swarm burst, elite, boss). Budget accumulates per tick. Placement samples a band just outside the *actual* visible rectangle (+ margin + enemy radius), biases ~60% toward the player's movement direction, rejects obstacles and points too near the player, retries up to 8 times. **Leash recycling** moves enemies left far behind back into the spawn band ahead. Hard caps: ~400 enemies, ~600 projectiles. XP crystals merge above their cap.
+
+**AI and collision:** pursuit + capped-neighbour separation (staggered for off-screen enemies). No pathfinding in the MVP. Small state machines for ranged enemies and bosses. Uniform hashed spatial grid (64-unit cells) rebuilt every tick with a counting sort into flat `Int32Array`s.
+
+**Performance:** pools everywhere, no hot-loop allocations, sprite cache (vector shapes drawn once, then `drawImage`), batching by type, capped particles/text. Debug overlay with fps, update/render ms, pool counts, chunks, spawn rejections/recycles. `?stress=N` for load tests. Budgets: simulation ≤ 4 ms and rendering ≤ 8 ms on a mid-range phone at representative load.
+
+## 3. Risks
+| Risk | Mitigation |
+|---|---|
+| Canvas 2D fill rate on high-DPR phones | DPR cap, sprite cache, internal resolution scaling; `Renderer` interface allows a WebGL backend later. |
+| GC stutter | Pools, typed arrays, 15-minute soak with flat pool counts. |
+| Slow-device spiral of death | Frame clamp + step cap (unit-tested). |
+| Running away removes pressure | Movement-biased spawns + leash recycling. |
+| Enemies stuck or blobbing | Sparse convex obstacles, slide, separation. |
+| Unfair spawns on odd aspect ratios | Spawn from the real view rectangle; normalised zoom; tests across ratios. |
+| Chunk-boundary hitches | Budgeted, prefetched generation. |
+| Tab or app backgrounding | Forced pause, accumulator reset. |
+| Scope creep | Hard MVP boundary; modifier/loadout/RunReport seam. |
+| Balance churn | All numbers in `data/`; URL params. |
+| Native wrap later | Safe-area insets and portrait-first CSS from Phase 0. |
+
+## 4. Phases
+
+Every phase ends with `npm run check` + `npm run build` + `npm run build:single` passing, a headless-browser smoke test (phone and desktop sizes, no console errors), a single-file HTML delivered for phone testing, and an entry in [PROGRESS.md](PROGRESS.md).
+
+### Phase 0 — Foundation
+Vite + strict TS, ESLint, Vitest, scripts, single-file build, responsive canvas with DPR cap, fixed-step loop, seeded RNG/hash, zoom rule, debug readout, tests.
+**Exit:** runs locally, builds, canvas resizes correctly on desktop and portrait mobile.
+
+### Phase 1 — World and movement
+- 1a: input (keyboard + touch joystick), Camera, Player, RunState/Run, movement and camera systems, CanvasRenderer, SpriteCache, GroundLayer.
+- 1b: ChunkManager, chunkGenerator, biome prop data; deterministic decals/props with culling.
+- 1c: obstacle collision (push-out + slide), DebugOverlay.
+**Exit:** move for minutes in any direction with no visible boundary; smooth camera; props block movement; overlay shows coordinates/chunks.
+
+### Phase 2 — Enemies and combat
+- 2a: EntityStore, SpatialGrid, enemy data (Basic), SpawnDirector, pursuit + separation, recycling.
+- 2b: player HP, contact damage, i-frames, basic defeat.
+- 2c: first weapon (homing projectile), damage pipeline, enemy death, XP crystals + magnet, EventBus, stress mode and instrumentation.
+**Exit:** Roadmap Phase 2 criteria + measured stress result on desktop and phone.
+
+### Phase 3 — XP and builds
+StatBlock modifiers, XP curve, passives, upgrade pool and selection, level-up screen, HUD, weapon levels, weapons 2 and 3 (spread, orbit).
+**Exit:** paused level-up with 3 valid cards; distinct builds.
+
+### Phase 4 — Mission pacing (completes the MVP)
+Mission timeline data, mission timer, enemies 2–4, elite modifier, boss with telegraphs, pause and results screens, RunReport + reward calculation.
+**Exit:** MVP acceptance criteria below.
+
+### After the MVP
+First weapon evolution → Roadmap Phases 5–9 → native wrap (e.g. Capacitor).
+
+## 5. MVP definition
+- **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.
+- **Enemies (4):** Basic, Runner, Brute, Swarm. **Elite:** modifier usable on any archetype. **Boss (1):** arrives at the end of the timer, 2–3 telegraphed attacks, HP bar.
+- **Weapons (3):** homing dart, scattergun spread, orbiting energy orbs. 5 levels each.
+- **Passives (6):** Damage, Attack Speed, Max HP, Move Speed, Pickup Radius, HP Regen. Slots: 4 weapons / 4 passives (data).
+- **Mission:** 10:00 timer (data). Boss spawns at 10:00; defeating it wins; HP 0 loses.
+- **Screens:** HUD, level-up, pause, results with reward summary (calculated, not saved).
+- **Visuals:** procedural vector shapes in the concept palette. No audio.
+- **Out of scope:** evolution, survivors, equipment, hub, saving, more biomes, ranged/bomber enemies.
+
+### MVP acceptance criteria
+1. Move in any direction for 10+ minutes without seeing a world edge; smooth camera at 60/120 Hz.
+2. Keyboard and touch joystick work; diagonal speed equals cardinal speed (unit test).
+3. Zero spawns inside the visible rectangle or obstacles (unit test + zero runtime-violation counter); enemies still reach a player running in a straight line.
+4. All 4 archetypes, 1 elite and 1 boss appear in a normal run, visually distinct.
+5. All 3 weapons fire automatically with their own targeting patterns.
+6. XP drops, is collected and levels up; level-up pauses the simulation (timer frozen), shows 3 valid cards and handles the all-capped case.
+7. At least 5 upgrades available (6 passives + 12 weapon levels).
+8. Win (boss killed) or loss (HP 0) leads to results with reward summary; Retry starts a clean run with no leaked state.
+9. Hiding the tab or app pauses the game.
+10. Desktop holds 60 fps with 400 enemies / 300 projectiles / 200 pickups; a mid-range phone holds ≥ 50 fps at 250 enemies; 15-minute soak shows bounded pools and no steady memory growth.
+11. `npm run check` and `npm run build` pass; `dist/` works from a static host; `dist-single/index.html` works opened directly on a phone.

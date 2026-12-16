@@ -1,0 +1,71 @@
+:root {
+  --c-navy: #17252e;
+  --c-navy-deep: #15232c;
+  --c-amber: #d99c43;
+  --c-xp: #72c4a0;
+  --c-danger: #d95f54;
+  --c-sage: #a9c39c;
+  --c-cream: #f4ead2;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-navy);
+  color: var(--c-cream);
+  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#game-root {
+  position: fixed;
+  inset: 0;
+  /* The game owns every touch on its surface: no scrolling, zooming or pull-to-refresh. */
+  touch-action: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* DOM overlay for HUD and screens. It respects phone notches and home bars. */
+#ui-root {
+  position: absolute;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  pointer-events: none;
+}
+
+#ui-root > * {
+  pointer-events: auto;
+}
+
+.debug-readout {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: calc(env(safe-area-inset-left) + 8px);
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgb(10 18 24 / 0.72);
+  color: var(--c-cream);
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  pointer-events: none;
+}

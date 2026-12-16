@@ -2,7 +2,7 @@
 
 **Genre:** Top-down action survival / survivor-like / roguelite RPG  
 **Stack:** TypeScript + HTML5 Canvas + Vite  
-**Status:** Pre-production and design documentation
+**Status:** In development — Phase 0 (foundation) complete. See [Progress](docs/PROGRESS.md).
 
 Gunmunch is a top-down survival action game inspired by the broad gameplay structure of Survivor.io. The player moves freely through a continuous, expansive-feeling world while hostile creatures spawn around the player and relentlessly approach. Weapons attack automatically; the player focuses on movement, positioning, collecting XP and choosing upgrades.
 
@@ -13,7 +13,23 @@ Gunmunch is a top-down survival action game inspired by the broad gameplay struc
 - [Development Roadmap](docs/ROADMAP.md)
 - [Visual Direction](docs/VISUAL_DIRECTION.md)
 - [Claude Implementation Brief](docs/CLAUDE_PROMPT.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md) — architecture, phases, MVP and acceptance criteria
+- [Progress Log](docs/PROGRESS.md) — what each phase delivered and how it was verified
 - [Visual concept assets](assets/)
+
+## Development
+Requires Node.js 20+.
+
+```bash
+npm install
+npm run dev          # local dev server
+npm run dev:host     # dev server reachable from a phone on the same Wi-Fi
+npm run check        # typecheck + lint + unit tests
+npm run build        # production build in dist/ (static hosting / native wrap)
+npm run build:single # one self-contained HTML file in dist-single/ for phone testing
+```
+
+URL options: `?seed=<text>` sets the world seed, `?debug=0` hides the debug readout.
 
 ## Core pillars
 1. A world much larger than the visible screen, with a smooth player-follow camera.
