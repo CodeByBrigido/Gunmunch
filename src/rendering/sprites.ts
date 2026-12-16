@@ -452,6 +452,202 @@ export const HUSK_SPRITE: SpriteDef = {
   },
 };
 
+/** Builds a rotating enemy sprite: variants = direction × 2 (normal, hit flash). */
+function enemySprite(
+  size: number,
+  shadow: readonly [number, number, number, number],
+  body: (ctx: CanvasRenderingContext2D, flash: boolean) => void,
+): SpriteDef {
+  return {
+    w: size,
+    h: size,
+    draw(ctx, variant) {
+      const dir = variant >> 1;
+      ctx.fillStyle = PALETTE.shadow;
+      ellipse(ctx, shadow[0], shadow[1], shadow[2], shadow[3]);
+      ctx.fill();
+      ctx.rotate((dir / ENEMY_DIRECTIONS) * Math.PI * 2);
+      body(ctx, (variant & 1) === 1);
+    },
+  };
+}
+
+function eyes(ctx: CanvasRenderingContext2D, x: number, ys: readonly number[], r: number, pupil = '#2a1210'): void {
+  for (const ey of ys) {
+    circle(ctx, x, ey, r);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fill();
+    circle(ctx, x + r * 0.4, ey, r * 0.47);
+    ctx.fillStyle = pupil;
+    ctx.fill();
+  }
+}
+
+const FLASH = '#fff4e0';
+const FLASH_DARK = '#e8d9c0';
+
+/** Skitter (Runner): lean, long-legged, sickly yellow-green. */
+export const SKITTER_SPRITE = enemySprite(40, [1, 4, 11, 8], (ctx, flash) => {
+  const dark = flash ? FLASH_DARK : '#3d3d14';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const side of [-1, 1]) {
+    ctx.moveTo(2, side * 4);
+    ctx.lineTo(9, side * 13);
+    ctx.moveTo(-3, side * 4);
+    ctx.lineTo(-3, side * 14);
+    ctx.moveTo(-6, side * 3);
+    ctx.lineTo(-14, side * 11);
+  }
+  ctx.stroke();
+  ellipse(ctx, -5, 0, 7, 5.5);
+  fillStroke(ctx, flash ? FLASH : '#8f8a34', dark, 1.6);
+  ellipse(ctx, 4, 0, 7.5, 6);
+  fillStroke(ctx, flash ? FLASH : '#c2bb4f', dark, 1.8);
+  if (!flash) eyes(ctx, 7, [-2.6, 2.6], 2.3);
+});
+
+/** Crusher (Brute): hulking armoured back plates, heavy fists. */
+export const CRUSHER_SPRITE = enemySprite(66, [2, 8, 25, 19], (ctx, flash) => {
+  const dark = flash ? FLASH_DARK : '#2c1f30';
+  // Fists
+  for (const side of [-1, 1]) {
+    circle(ctx, 16, side * 17, 7.5);
+    fillStroke(ctx, flash ? FLASH : '#6b5070', dark, 2);
+  }
+  // Body
+  rr(ctx, -21, -20, 40, 40, 14);
+  fillStroke(ctx, flash ? FLASH : '#83647f', dark, 2.6);
+  // Armour plates along the back
+  for (const [px, py, pw, ph] of [[-19, -13, 12, 26], [-6, -16, 9, 32]] as const) {
+    rr(ctx, px, py, pw, ph, 4);
+    fillStroke(ctx, flash ? FLASH_DARK : '#5a4058', dark, 1.8);
+  }
+  if (!flash) {
+    // Brow ridge + small angry eyes
+    rr(ctx, 7, -9, 9, 18, 3);
+    ctx.fillStyle = '#5a4058';
+    ctx.fill();
+    eyes(ctx, 12, [-4.5, 4.5], 2.4, '#4a0f0a');
+  }
+});
+
+/** Mite (Swarm): tiny round tick with feelers. */
+export const MITE_SPRITE = enemySprite(26, [1, 3, 8, 6], (ctx, flash) => {
+  const dark = flash ? FLASH_DARK : '#3a1428';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(5, -3);
+  ctx.lineTo(10, -7);
+  ctx.moveTo(5, 3);
+  ctx.lineTo(10, 7);
+  ctx.stroke();
+  circle(ctx, 0, 0, 8);
+  fillStroke(ctx, flash ? FLASH : '#a8506f', dark, 1.6);
+  circle(ctx, -2.5, -2.5, 3);
+  ctx.fillStyle = flash ? FLASH_DARK : 'rgba(255,255,255,0.22)';
+  ctx.fill();
+  if (!flash) eyes(ctx, 4, [-2.4, 2.4], 1.8);
+});
+
+/** Gorgemaw (boss): a huge maw with teeth, spiked back. Variants = direction × 2. */
+export const GORGEMAW_SPRITE = enemySprite(124, [3, 12, 46, 36], (ctx, flash) => {
+  const dark = flash ? FLASH_DARK : '#2a0f14';
+  const skin = flash ? FLASH : '#7c3442';
+  // Back spikes
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * 0.62 + (i / 6) * Math.PI * 0.76;
+    const bx = Math.cos(a) * 38;
+    const by = Math.sin(a) * 38;
+    ctx.beginPath();
+    ctx.moveTo(bx + Math.cos(a + 0.35) * 6, by + Math.sin(a + 0.35) * 6);
+    ctx.lineTo(Math.cos(a) * 56, Math.sin(a) * 56);
+    ctx.lineTo(bx + Math.cos(a - 0.35) * 6, by + Math.sin(a - 0.35) * 6);
+    ctx.closePath();
+    fillStroke(ctx, flash ? FLASH_DARK : '#d8c6a0', dark, 2);
+  }
+  // Body
+  ellipse(ctx, -2, 0, 46, 42);
+  fillStroke(ctx, skin, dark, 3.5);
+  // Warts / lumps
+  if (!flash) {
+    for (const [wx, wy, wr] of [[-24, -18, 7], [-28, 14, 6], [-12, 26, 5], [-10, -30, 5]] as const) {
+      circle(ctx, wx, wy, wr);
+      ctx.fillStyle = '#5e2531';
+      ctx.fill();
+    }
+  }
+  // Maw
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.quadraticCurveTo(30, -34, 46, -14);
+  ctx.lineTo(46, 14);
+  ctx.quadraticCurveTo(30, 34, 8, 0);
+  ctx.closePath();
+  fillStroke(ctx, flash ? FLASH_DARK : '#2a0a10', dark, 2.5);
+  // Teeth
+  ctx.fillStyle = flash ? FLASH : PALETTE.cream;
+  for (let i = 0; i < 5; i++) {
+    const t = 0.15 + i * 0.17;
+    for (const side of [-1, 1]) {
+      const tx = 10 + t * 36;
+      const ty = side * (6 + Math.sin(t * Math.PI) * 20);
+      ctx.beginPath();
+      ctx.moveTo(tx - 3, ty);
+      ctx.lineTo(tx + 3, ty);
+      ctx.lineTo(tx, ty - side * 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  // Eyes above the maw
+  if (!flash) eyes(ctx, 0, [-22, 22], 6, '#d95f54');
+});
+
+/** Elite aura: gold ring with a soft glow, drawn under the enemy (scaled to its radius). */
+export const ELITE_AURA_SPRITE: SpriteDef = {
+  w: 64,
+  h: 64,
+  draw(ctx) {
+    const glow = ctx.createRadialGradient(0, 0, 14, 0, 0, 31);
+    glow.addColorStop(0, 'rgba(217,156,67,0.0)');
+    glow.addColorStop(0.7, 'rgba(217,156,67,0.35)');
+    glow.addColorStop(1, 'rgba(217,156,67,0)');
+    ctx.fillStyle = glow;
+    circle(ctx, 0, 0, 31);
+    ctx.fill();
+    circle(ctx, 0, 0, 24);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#f0b85a';
+    ctx.setLineDash([7, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  },
+};
+
+/** Boss volley shot: glowing acid glob. */
+export const HOSTILE_SHOT_SPRITE: SpriteDef = {
+  w: 30,
+  h: 30,
+  draw(ctx) {
+    const halo = ctx.createRadialGradient(0, 0, 3, 0, 0, 14);
+    halo.addColorStop(0, 'rgba(217,95,84,0.6)');
+    halo.addColorStop(1, 'rgba(217,95,84,0)');
+    ctx.fillStyle = halo;
+    circle(ctx, 0, 0, 14);
+    ctx.fill();
+    circle(ctx, 0, 0, 8);
+    fillStroke(ctx, '#e8775f', '#5a1a14', 2);
+    circle(ctx, -2.5, -2.5, 2.5);
+    ctx.fillStyle = 'rgba(255,240,220,0.8)';
+    ctx.fill();
+  },
+};
+
 // ---------------------------------------------------------------- projectiles
 
 /** Seeker Dart: amber energy dart with a short trail. Variants = direction. */
@@ -545,5 +741,21 @@ export const ORB_SPRITE: SpriteDef = {
     circle(ctx, -3, -3, 3.5);
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.fill();
+  },
+};
+
+/** Medkit: cream box with a red cross. */
+export const MEDKIT_SPRITE: SpriteDef = {
+  w: 30,
+  h: 30,
+  draw(ctx) {
+    ctx.fillStyle = 'rgba(8,14,16,0.3)';
+    ellipse(ctx, 1, 9, 10, 4);
+    ctx.fill();
+    rr(ctx, -10, -9, 20, 17, 4);
+    fillStroke(ctx, PALETTE.cream, '#5a3a2a', 1.8);
+    ctx.fillStyle = PALETTE.danger;
+    ctx.fillRect(-2.5, -6, 5, 11);
+    ctx.fillRect(-6.5, -2, 13, 4);
   },
 };

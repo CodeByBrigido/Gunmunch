@@ -60,15 +60,66 @@ export class SpawnDirector {
       this.budget -= 1;
       const def = this.pickEnemy(seg);
       if (!def) break;
-      if (!this.place(def.radius, SPAWN_RULES.aheadBias)) {
-        s.stats.spawnRejected++;
-        continue;
+      const elite = (seg.eliteChance ?? 0) > 0 && s.rng.spawn.next() < (seg.eliteChance ?? 0);
+      const size = elite ? 1 : Math.min(def.pack ?? 1, cap - s.enemies.count);
+      if (size > 1) {
+        // A pack costs one budget point per member.
+        this.budget -= this.spawnPack(def, size, seg.hpScale ?? 1) - 1;
+      } else if (!this.spawn(def, elite, seg.hpScale ?? 1, SPAWN_RULES.aheadBias)) {
+        break;
       }
+    }
+  }
+
+  /** Current segment HP scale (used for elites and event spawns). */
+  get hpScale(): number {
+    return this.segmentAt(this.state.time)?.hpScale ?? 1;
+  }
+
+  /**
+   * Spawns one enemy outside the view. Returns it, or null if no valid
+   * point was found (counted as a rejection) or the pool is full.
+   */
+  spawn(def: EnemyDef, elite: boolean, hpScale: number, aheadBias: number): Enemy | null {
+    const s = this.state;
+    if (!this.place(def.radius * (elite ? 1.3 : 1), aheadBias)) {
+      s.stats.spawnRejected++;
+      return null;
+    }
+    const enemy = s.enemies.acquire();
+    if (!enemy) return null;
+    enemy.reset(def, s.nextUid(), this.point.x, this.point.y, hpScale, elite);
+    s.stats.spawned++;
+    return enemy;
+  }
+
+  /**
+   * Swarm: one placement, members scattered around it (each still clear of
+   * obstacles; the offset is smaller than the spawn margin, so all stay off-screen).
+   */
+  private spawnPack(def: EnemyDef, size: number, hpScale: number): number {
+    const s = this.state;
+    if (!this.place(def.radius, SPAWN_RULES.aheadBias)) {
+      s.stats.spawnRejected++;
+      return 1;
+    }
+    const cx = this.point.x;
+    const cy = this.point.y;
+    const spread = Math.max(0, SPAWN_RULES.margin - def.radius - 2);
+    let made = 0;
+    for (let i = 0; i < size; i++) {
+      const a = s.rng.spawn.next() * Math.PI * 2;
+      const r = i === 0 ? 0 : spread * Math.sqrt(s.rng.spawn.next());
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (this.blocked(x, y, def.radius)) continue;
       const enemy = s.enemies.acquire();
       if (!enemy) break;
-      enemy.reset(def, s.nextUid(), this.point.x, this.point.y, seg.hpScale ?? 1);
+      enemy.reset(def, s.nextUid(), x, y, hpScale);
       s.stats.spawned++;
+      made++;
     }
+    return Math.max(1, made);
   }
 
   /** Moves an enemy that fell far behind back into the spawn band, ahead of the player. */

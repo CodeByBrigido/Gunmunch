@@ -9,7 +9,49 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 1 — World and movement | ✅ Done |
 | 2 — Enemies and combat | ✅ Done |
 | 3 — XP and builds | ✅ Done |
-| 4 — Mission pacing (MVP) | ⏳ Next |
+| 4 — Mission pacing (MVP) | ✅ Done — **MVP complete** |
+| 5 — Campaign content + 6 — Permanent progression | ⏳ Next (scope to agree) |
+
+---
+
+## Phase 4 — Mission pacing ✅ (MVP complete)
+
+**Owner feedback applied first:**
+- **Stronger damage feedback:** a deeper red edge vignette (clear centre so the action stays readable), longer pulse, plus a short **screen shake** scaled to the hit.
+- **Auto-aim only targets enemies you can see:** `isTargetable` requires the enemy's centre inside the visible rectangle (`state.view`, updated each tick). Before, darts flew to enemies up to 380 units away, past the 240-unit half-width of the screen.
+- **Short mission** (owner request): 1:00 swarm rush → 2:00 miniboss → 3:00 mini rush → 4:00 boss. A HUD chip counts down to the next beat ("Elite in 0:49"), pulsing in the last 10 s.
+
+### Implemented
+- **Mission data** (`src/data/missions.ts`): `MissionDef` = biome, spawn segments, timed events (`rush` / `elite` / `boss`), boss tuning. `MissionDirector` fires events in order (retries a spawn that finds no valid point next tick) and emits `missionEvent` for banners.
+- **Enemies** (`src/data/enemies.ts`, original designs): Husk (basic), **Skitter** (runner: fast, fragile), **Crusher** (brute: slow, 70 HP, heavy hit, barely knocked back), **Mite** (swarm: spawns in packs of 6, all bodies guaranteed off-screen).
+- **Elites** (`ELITE_RULES`): any non-boss enemy ×7 HP, ×1.3 size, ×1.5 damage, gold dashed aura; drops a scatter of XP crystals and a **medkit** (heals 30%). The 2:00 miniboss is an Elite Crusher; segments can also roll random elites (`eliteChance`).
+- **Boss — Gorgemaw** (`src/data/bosses.ts`, `src/game/systems/bossAI.ts`): 2,200 HP, state machine chase → telegraph → attack → recover. Attacks, each telegraphed on the ground first:
+  - *Charge*: a lane with chevrons fills up, then a fast dash (a wall stops it).
+  - *Slam*: 3 circles (one on the player) fill up, then hit.
+  - *Volley*: pulsing ring, then a ring of 12 slow shots (hostile projectile pool).
+  - **Enraged** below 50% HP: shorter pauses and telegraphs (×0.8), 5 slams, 18 shots. Catches up when far away (never recycled), trembles while winding up, doesn't overlap the player.
+  - HUD boss bar with name; "enraged" state. Killing it → **victory**.
+- **Pause:** button at the top left; also opens automatically when the app goes to the background. Shows mission, time, level and the build list; Resume / Restart (needs a second tap to confirm).
+- **Results screen** (`ResultsScreen`): Mission complete / You were overrun, time, kills, elites, boss, level, and **rewards** from `calculateRewards(RunReport)` (pure: gold from kills, elites, boss and time; Battle XP from time, level and victory; 60% gold on defeat). Calculated, not saved (saving arrives with the hub).
+- **Banners** for each beat, the boss enrage and the boss kill.
+- **Balance:** pickup radius 70 → 85; gentler XP curve `round(3 + 1.5·L + L^1.3)` so a 4-minute run reaches the boss around level 10–12.
+- **Debug:** `+30s` button (visible with the readout) to jump to rushes and the boss quickly; readout shows elites and the boss state/HP.
+
+### Files
+New: `src/data/missions.ts`, `src/data/bosses.ts`, `src/game/spawn/MissionDirector.ts`, `src/game/systems/bossAI.ts`, `src/game/entities/BossBrain.ts`, `src/game/entities/HostileShot.ts`, `src/game/rewards.ts`, `src/ui/Banner.ts`, `src/ui/PauseScreen.ts`, `src/ui/ResultsScreen.ts`, `src/ui/buildList.ts`, `tests/mission.test.ts`.
+Changed: `src/data/enemies.ts`, `src/data/spawnTimeline.ts`, `src/data/pickups.ts`, `src/data/player.ts`, `src/data/xpCurve.ts`, `src/game/Run.ts`, `src/game/RunState.ts`, `src/game/entities/Enemy.ts`, `src/game/entities/Pickup.ts`, `src/game/spawn/SpawnDirector.ts`, `src/game/systems/enemyAI.ts`, `src/game/systems/contactDamage.ts`, `src/game/systems/pickups.ts`, `src/combat/damage.ts`, `src/combat/targeting.ts`, `src/rendering/CanvasRenderer.ts`, `src/rendering/SpriteCache.ts`, `src/rendering/sprites.ts`, `src/ui/Hud.ts`, `src/ui/DamageFlash.ts`, `src/ui/DebugOverlay.ts`, `src/app/GameApp.ts`, `src/styles/main.css`, `tests/combat.test.ts`, `tests/progression.test.ts`.
+Removed: `src/ui/GameOverScreen.ts` (replaced by the results screen).
+
+### Verification
+- `npm run check`: typecheck, lint, **107 tests** pass. New: off-screen enemies aren't targeted; mission beats at 1:00/2:00/3:00/4:00 and contiguous segments covering all 4 archetypes; elite stats and drops; packs fully off-screen; elite chance; beats fire in order; boss spawns off-screen and catches up; slam/charge deal no damage during the telegraph and hit after; walking out of a slam avoids it; volley ring count and expiry; enrage at 50%; boss kill → victory and freeze; full 40 s boss fight cycles attacks; pause freezes; damage i-frames; medkit heal; reward formula.
+- `npm run build` and `npm run build:single` pass.
+- Playwright (Pixel 7): countdown chip, pause (timer frozen), rush banner and mite packs, elite aura, boss bar, telegraphs, defeat → results with rewards → Try again resets everything. No console errors; 60 fps, update ≈ 0.16 ms, render ≈ 0.4 ms.
+- Headless balance runs with a naive bot (walks in circles, never dodges): reaches the boss in some seeds at level 9–12. Real tuning needs phone play.
+
+### Known limitations
+- Balance is first-pass; needs phone feedback (rush intensity, boss HP 2,200, XP pace).
+- Rewards are not saved yet (Phase 6: versioned save + hub).
+- Victory requires the boss kill; there's no time limit for the boss fight.
 
 ---
 

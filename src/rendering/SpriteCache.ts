@@ -52,8 +52,10 @@ export class SpriteCache {
     return canvas;
   }
 
-  /** Draws a sprite centred on (x, y) in the current (world) transform. */
-  draw(ctx: CanvasRenderingContext2D, def: SpriteDef, variant: number, x: number, y: number): void {
-    ctx.drawImage(this.get(def, variant), x - def.w / 2, y - def.h / 2, def.w, def.h);
+  /** Draws a sprite centred on (x, y) in the current (world) transform, optionally scaled. */
+  draw(ctx: CanvasRenderingContext2D, def: SpriteDef, variant: number, x: number, y: number, scale = 1): void {
+    const w = def.w * scale;
+    const h = def.h * scale;
+    ctx.drawImage(this.get(def, variant), x - w / 2, y - h / 2, w, h);
   }
 }

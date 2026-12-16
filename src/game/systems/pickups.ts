@@ -12,7 +12,7 @@ export function dropXp(state: RunState, x: number, y: number, value: number): vo
     let best: Pickup | null = null;
     let bestD = Infinity;
     for (const c of pool.active) {
-      if (!c.alive || c.magnetized) continue;
+      if (!c.alive || c.magnetized || c.kind !== 'xp') continue;
       const d = (c.x - x) ** 2 + (c.y - y) ** 2;
       if (d < bestD) {
         bestD = d;
@@ -27,6 +27,11 @@ export function dropXp(state: RunState, x: number, y: number, value: number): vo
   }
   const p = pool.acquire();
   if (p) p.reset(x, y, value, xpTier(value));
+}
+
+/** Drops a medkit (elites drop one). Heals a share of max HP on pickup. */
+export function dropMedkit(state: RunState, x: number, y: number): void {
+  state.pickups.acquire()?.reset(x, y, PICKUP_RULES.medkitHeal, 0, 'medkit');
 }
 
 /**
@@ -53,6 +58,10 @@ export function updatePickups(state: RunState, dt: number): void {
     const step = c.speed * dt;
     if (d <= player.radius || (step > 0 && d - step <= player.radius)) {
       c.alive = false;
+      if (c.kind === 'medkit') {
+        player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * c.value));
+        continue;
+      }
       state.stats.xp += c.value;
       state.events.emit('xpCollected', { value: c.value });
       continue;

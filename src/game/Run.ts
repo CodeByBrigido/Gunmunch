@@ -1,25 +1,28 @@
-import { ABANDONED_CITY } from '../data/biomes';
-import { PHASE2_TIMELINE, STRESS_TIMELINE } from '../data/spawnTimeline';
+import { MISSION_1 } from '../data/missions';
+import { STRESS_TIMELINE } from '../data/spawnTimeline';
 import { updateProjectiles } from '../combat/projectiles';
 import { applyUpgrade, buildSnapshot, syncPlayerStats } from '../combat/upgrades/applyUpgrade';
 import { rollOffer } from '../combat/upgrades/upgradePool';
 import { updateWeapons } from '../combat/weapons/WeaponSystem';
 import { xpToNextLevel } from '../data/xpCurve';
 import { RunState, type RunConfig } from './RunState';
+import { MissionDirector } from './spawn/MissionDirector';
 import { SpawnDirector } from './spawn/SpawnDirector';
+import { updateBoss, updateHostileShots } from './systems/bossAI';
 import { updateCameraFollow } from './systems/cameraFollow';
 import { updateContactDamage } from './systems/contactDamage';
 import { updateEffects } from './systems/effects';
 import { updateEnemies } from './systems/enemyAI';
 import { updatePickups } from './systems/pickups';
 import { updatePlayerMovement } from './systems/playerMovement';
-import type { MoveIntent, Rect } from './types';
+import type { MoveIntent } from './types';
 
 const isDead = (e: { alive: boolean }): boolean => !e.alive;
 
-/** Default run setup until missions and loadouts exist (Phases 4 and 6). */
+/** Default run: Mission 1 with the starting weapon (loadouts arrive with the hub). */
 export function defaultRunConfig(seed: number): RunConfig {
-  return { seed, biome: ABANDONED_CITY, timeline: PHASE2_TIMELINE, startingWeapons: ['seekerDart'] };
+  const mission = MISSION_1;
+  return { seed, biome: mission.biome, timeline: mission.segments, mission, startingWeapons: ['seekerDart'] };
 }
 
 /**
@@ -29,7 +32,9 @@ export function defaultRunConfig(seed: number): RunConfig {
 export class Run {
   readonly state: RunState;
   readonly director: SpawnDirector;
-  private readonly view: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+  readonly mission: MissionDirector;
+  /** Player-requested pause (pause screen, app hidden). */
+  paused = false;
   private stress = false;
 
   constructor(config: RunConfig) {
@@ -37,9 +42,10 @@ export class Run {
     syncPlayerStats(this.state);
     this.state.player.hp = this.state.player.maxHp;
     this.director = new SpawnDirector(this.state, config.timeline);
+    this.mission = new MissionDirector(this.state, this.director, config.mission);
     this.state.events.on('xpCollected', ({ value }) => this.gainXp(value));
     this.state.camera.snapTo(this.state.player.x, this.state.player.y);
-    this.state.world.update(this.state.camera.viewRect(this.view));
+    this.state.world.update(this.state.camera.viewRect(this.state.view));
   }
 
   get isStress(): boolean {
@@ -87,6 +93,11 @@ export class Run {
     s.offer = rollOffer(buildSnapshot(s), s.rng.upgrades);
   }
 
+  /** Debug: jump the mission clock forward (beats that were skipped fire next tick). */
+  debugSkip(seconds: number): void {
+    this.state.time += seconds;
+  }
+
   /** Visible world size in world units; call on resize. */
   setViewSize(width: number, height: number): void {
     this.state.camera.viewWidth = width;
@@ -97,8 +108,8 @@ export class Run {
     const s = this.state;
     s.player.savePrevious();
     s.camera.savePrevious();
-    if (s.outcome !== 'running' || s.offer) {
-      // Frozen (defeat or level-up choice): keep interpolation steady.
+    if (s.outcome !== 'running' || s.offer || this.paused) {
+      // Frozen (run over, level-up choice or pause): keep interpolation steady.
       this.freezeInterpolation();
       return;
     }
@@ -109,12 +120,15 @@ export class Run {
     // 2. Camera
     updateCameraFollow(s.camera, s.player, dt);
     // 3. World streaming around the camera
-    s.world.update(s.camera.viewRect(this.view));
+    s.world.update(s.camera.viewRect(s.view));
     // 4. Spawn director (new enemies appear outside the view)
     this.director.update(dt);
     // 5. Enemy AI: grid from current positions, then move/separate/recycle
     s.enemyGrid.build(s.enemies.active);
     updateEnemies(s, this.director, dt);
+    // Mission beats (rush banners, miniboss, boss) and the boss state machine
+    this.mission.update();
+    updateBoss(s, dt);
     // 6. Rebuild the grid at new positions for all combat queries this tick
     s.enemyGrid.build(s.enemies.active);
     // 7. Contact damage to the player
@@ -122,6 +136,7 @@ export class Run {
     // 8. Weapons fire, 9. projectiles move and hit
     updateWeapons(s, dt);
     updateProjectiles(s, dt);
+    updateHostileShots(s, dt);
     // 10. XP pickups, 11. visual effects
     updatePickups(s, dt);
     updateEffects(s, dt);
@@ -130,6 +145,7 @@ export class Run {
     s.projectiles.releaseWhere(isDead);
     s.pickups.releaseWhere(isDead);
     s.effects.releaseWhere(isDead);
+    s.hostileShots.releaseWhere(isDead);
 
     s.time += dt;
     s.ticks++;
@@ -137,6 +153,10 @@ export class Run {
     if (!s.player.alive) {
       s.outcome = 'defeat';
       s.events.emit('playerDefeated', { time: s.time });
+      return;
+    }
+    if (s.config.mission && s.stats.bossesKilled > 0) {
+      s.outcome = 'victory';
       return;
     }
     // Level-ups earned this tick pause the game behind the card screen.
@@ -156,6 +176,10 @@ export class Run {
     for (const c of s.pickups.active) {
       c.prevX = c.x;
       c.prevY = c.y;
+    }
+    for (const h of s.hostileShots.active) {
+      h.prevX = h.x;
+      h.prevY = h.y;
     }
     for (const w of s.weapons) w.prevOrbitAngle = w.orbitAngle;
   }

@@ -7,6 +7,8 @@ It complements the design docs (GDD, Gameplay Systems, Technical Architecture, R
 - Platform: browser build first (TypeScript + Canvas 2D + Vite) to validate the feel; mobile app wrap later.
 - Game language: **English** (UI strings centralised once UI exists).
 - **Mobile-only, portrait-only.** No keyboard controls and no landscape layout. Input is a floating touch joystick with free 360° analog movement (this replaces the GDD's keyboard "eight-direction" wording). Orientation is **locked to portrait**: when a phone turns, the game root is counter-rotated so the game stays vertical on the device (no rotate screen, no pause), plus the native Screen Orientation lock where the browser allows it; desktop browsers show a centred phone-shaped column, for development only (mouse drag drives the same joystick through Pointer Events).
+- **Short missions** (owner, Phase 4): about 4–5 minutes, not 10. Beats: swarm rush at 1:00, miniboss (elite) at 2:00, mini rush at 3:00, boss at 4:00. Defeating the boss wins.
+- **Auto-aim only targets enemies visible on screen** (owner, Phase 4).
 - Phone testing: the repository is private, so there is no GitHub Pages. Every phase ships a **single self-contained HTML file** (`npm run build:single` → `dist-single/index.html`) that opens on a phone with no server.
 
 ---
@@ -123,16 +125,16 @@ First weapon evolution → Roadmap Phases 5–9 → native wrap (e.g. Capacitor)
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.
-- **Enemies (4):** Basic, Runner, Brute, Swarm. **Elite:** modifier usable on any archetype. **Boss (1):** arrives at the end of the timer, 2–3 telegraphed attacks, HP bar.
+- **Enemies (4):** Basic, Runner, Brute, Swarm. **Elite:** modifier usable on any archetype. **Boss (1):** arrives at 4:00, 2–3 telegraphed attacks, HP bar.
 - **Weapons (3):** homing dart, scattergun spread, orbiting energy orbs. 5 levels each.
 - **Passives (6):** Damage, Attack Speed, Max HP, Move Speed, Pickup Radius, HP Regen. Slots: 4 weapons / 4 passives (data).
-- **Mission:** 10:00 timer (data). Boss spawns at 10:00; defeating it wins; HP 0 loses.
+- **Mission:** data-driven beats — rush 1:00, miniboss 2:00, mini rush 3:00, boss 4:00 (owner decision; replaces the original 10:00 timer). Defeating the boss wins; HP 0 loses.
 - **Screens:** HUD, level-up, pause, results with reward summary (calculated, not saved).
 - **Visuals:** procedural vector shapes in the concept palette. No audio.
 - **Out of scope:** evolution, survivors, equipment, hub, saving, more biomes, ranged/bomber enemies.
 
 ### MVP acceptance criteria
-1. Move in any direction for 10+ minutes without seeing a world edge; smooth camera at 60/120 Hz.
+1. Move in any direction for 10+ minutes (sandbox/soak) without seeing a world edge; smooth camera at 60/120 Hz.
 2. Touch joystick works (floating, 360° analog); speed is equal in every direction (unit test). Portrait lock: turning the phone keeps the game vertical and playable.
 3. Zero spawns inside the visible rectangle or obstacles (unit test + zero runtime-violation counter); enemies still reach a player running in a straight line.
 4. All 4 archetypes, 1 elite and 1 boss appear in a normal run, visually distinct.

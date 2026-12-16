@@ -1,5 +1,6 @@
 import type { BiomeDef } from '../data/biomes';
 import { MAX_ENEMY_RADIUS } from '../data/enemies';
+import type { MissionDef, MissionEvent } from '../data/missions';
 import type { PassiveId } from '../data/passives';
 import { PLAYER_BASE } from '../data/player';
 import { xpToNextLevel } from '../data/xpCurve';
@@ -15,10 +16,13 @@ import type { UpgradeOption } from '../combat/upgrades/upgradePool';
 import { WeaponInstance } from '../combat/weapons/WeaponInstance';
 import { Camera } from './Camera';
 import { Effect } from './entities/Effect';
+import type { BossBrain } from './entities/BossBrain';
 import { Enemy } from './entities/Enemy';
+import { HostileShot } from './entities/HostileShot';
 import { Pickup } from './entities/Pickup';
 import { Player } from './entities/Player';
 import { Projectile } from './entities/Projectile';
+import type { Rect } from './types';
 import { ChunkManager } from './world/ChunkManager';
 
 /** Everything needed to start a run. Loadouts, missions and modifiers extend this later. */
@@ -30,6 +34,8 @@ export interface RunConfig {
   startingWeapons: readonly WeaponId[];
   /** Permanent bonuses brought into the run (survivor, equipment, research later). */
   modifiers?: readonly StatModifier[];
+  /** Mission beats (rushes, miniboss, boss). Without it the run is an endless sandbox. */
+  mission?: MissionDef;
 }
 
 /** Run level progression (separate from any future account level). */
@@ -48,6 +54,9 @@ export interface RunEvents {
   xpCollected: { value: number };
   playerDefeated: { time: number };
   levelUp: { level: number };
+  missionEvent: MissionEvent;
+  bossPhase: { phase: 2 };
+  bossDefeated: { time: number };
 }
 
 export interface RunStats {
@@ -59,15 +68,18 @@ export interface RunStats {
   spawnRejected: number;
   /** Enemies moved from far behind back to the spawn band (debug). */
   recycled: number;
+  elitesKilled: number;
+  bossesKilled: number;
 }
 
-export type RunOutcome = 'running' | 'defeat';
+export type RunOutcome = 'running' | 'defeat' | 'victory';
 
 export const POOL_SIZES = {
   enemies: SPAWN_RULES.hardCap,
   projectiles: 400,
   pickups: PICKUP_RULES.maxXpCrystals + 20,
   effects: 96,
+  hostileShots: 120,
 } as const;
 
 /** All live state of one run. Dropping this object ends the run cleanly. */
@@ -79,6 +91,11 @@ export class RunState {
   readonly projectiles = new EntityPool(POOL_SIZES.projectiles, () => new Projectile());
   readonly pickups = new EntityPool(POOL_SIZES.pickups, () => new Pickup());
   readonly effects = new EntityPool(POOL_SIZES.effects, () => new Effect());
+  readonly hostileShots = new EntityPool(POOL_SIZES.hostileShots, () => new HostileShot());
+  /** The active boss, if one is on the field. */
+  boss: BossBrain | null = null;
+  /** Visible world rectangle this tick. Auto-aim only picks targets inside it. */
+  readonly view: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   /** Broad phase over `enemies.active`, rebuilt every tick. */
   readonly enemyGrid = new SpatialGrid(64, POOL_SIZES.enemies);
   readonly weapons: WeaponInstance[];
@@ -95,7 +112,7 @@ export class RunState {
   /** Cards currently offered. While non-null the simulation is paused. */
   offer: UpgradeOption[] | null = null;
   readonly events = new EventBus<RunEvents>();
-  readonly stats: RunStats = { kills: 0, xp: 0, damageTaken: 0, spawned: 0, spawnRejected: 0, recycled: 0 };
+  readonly stats: RunStats = { kills: 0, xp: 0, damageTaken: 0, spawned: 0, spawnRejected: 0, recycled: 0, elitesKilled: 0, bossesKilled: 0 };
   /** Independent random streams, so one system's rolls never shift another's. */
   readonly rng: { spawn: Random; combat: Random; upgrades: Random };
   readonly maxEnemyRadius = MAX_ENEMY_RADIUS;

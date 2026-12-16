@@ -10,7 +10,7 @@ export const PLAYER_BASE = {
   /** Seconds of invulnerability after taking a hit. */
   invulnerableTime: 0.5,
   /** XP crystals inside this radius fly to the player. */
-  pickupRadius: 70,
+  pickupRadius: 85,
   /** HP regenerated per second. */
   regen: 0,
 } as const;

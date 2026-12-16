@@ -1,7 +1,7 @@
 import type { Poolable } from '../../core/EntityPool';
 
-/** Gold, health and chests join in later phases. */
-export type PickupKind = 'xp';
+/** XP crystals and medkits (gold and chests join in later phases). */
+export type PickupKind = 'xp' | 'medkit';
 
 export class Pickup implements Poolable {
   poolSlot = -1;
@@ -10,6 +10,7 @@ export class Pickup implements Poolable {
   y = 0;
   prevX = 0;
   prevY = 0;
+  /** XP for crystals; share of max HP healed for medkits. */
   value = 0;
   /** Visual size tier (derived from value). */
   tier = 0;
@@ -19,8 +20,8 @@ export class Pickup implements Poolable {
   speed = 0;
   alive = false;
 
-  reset(x: number, y: number, value: number, tier: number): void {
-    this.kind = 'xp';
+  reset(x: number, y: number, value: number, tier: number, kind: PickupKind = 'xp'): void {
+    this.kind = kind;
     this.x = this.prevX = x;
     this.y = this.prevY = y;
     this.value = value;

@@ -29,7 +29,8 @@ export function updateEnemies(state: RunState, director: SpawnDirector, dt: numb
 
   for (let i = 0; i < list.length; i++) {
     const e = list[i] as Enemy;
-    if (!e.alive) continue;
+    // The boss moves in its own state machine (bossAI).
+    if (!e.alive || e.def.archetype === 'boss') continue;
     e.prevX = e.x;
     e.prevY = e.y;
     if (e.flash > 0) e.flash -= dt;

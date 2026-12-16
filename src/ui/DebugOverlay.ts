@@ -11,12 +11,15 @@ export class DebugOverlay {
   private readonly readout: HTMLPreElement;
   private readonly button: HTMLButtonElement;
   private readonly stressButton: HTMLButtonElement;
+  private readonly skipButton: HTMLButtonElement;
 
   constructor(
     root: HTMLElement,
     startOn: boolean,
     /** Toggles the stress test; returns the new state. */
     onStress: () => boolean,
+    /** Skips the mission clock forward (to test rushes and the boss quickly). */
+    onSkip: () => void,
   ) {
     this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
 
@@ -44,6 +47,14 @@ export class DebugOverlay {
       this.stressButton.classList.toggle('is-on', onStress());
     });
     root.appendChild(this.stressButton);
+
+    this.skipButton = document.createElement('button');
+    this.skipButton.type = 'button';
+    this.skipButton.className = 'debug-button debug-skip';
+    this.skipButton.textContent = '+30s';
+    this.skipButton.setAttribute('aria-label', 'Skip 30 seconds of mission time');
+    this.skipButton.addEventListener('click', onSkip);
+    root.appendChild(this.skipButton);
     this.applyVisibility();
   }
 
@@ -67,6 +78,7 @@ export class DebugOverlay {
   private applyVisibility(): void {
     this.readout.hidden = !this.showReadout;
     this.stressButton.hidden = !this.showReadout;
+    this.skipButton.hidden = !this.showReadout;
     this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
   }
 }

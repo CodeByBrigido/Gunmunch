@@ -14,6 +14,8 @@ export const PICKUP_RULES = {
   magnetAcceleration: 1500,
   /** ...up to this speed, always faster than the player can run. */
   magnetMaxSpeed: 700,
+  /** Medkit heal, as a share of max HP. */
+  medkitHeal: 0.3,
 } as const;
 
 export function xpTier(value: number): number {

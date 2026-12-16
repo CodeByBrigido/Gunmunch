@@ -8,7 +8,17 @@ import { GroundLayer } from './GroundLayer';
 import { PALETTE } from './palette';
 import { SpriteCache } from './SpriteCache';
 import { orbPosition } from '../combat/weapons/behaviors/orbit';
+import type { EnemyId } from '../data/enemies';
+import type { BossBrain } from '../game/entities/BossBrain';
+import type { SpriteDef } from './SpriteCache';
 import {
+  CRUSHER_SPRITE,
+  ELITE_AURA_SPRITE,
+  GORGEMAW_SPRITE,
+  HOSTILE_SHOT_SPRITE,
+  MEDKIT_SPRITE,
+  MITE_SPRITE,
+  SKITTER_SPRITE,
   DART_SPRITE,
   ORB_SPRITE,
   PELLET_SPRITE,
@@ -23,6 +33,16 @@ import {
 } from './sprites';
 
 const TAU = Math.PI * 2;
+
+const ENEMY_SPRITES: Record<EnemyId, SpriteDef> = {
+  husk: HUSK_SPRITE,
+  skitter: SKITTER_SPRITE,
+  crusher: CRUSHER_SPRITE,
+  mite: MITE_SPRITE,
+  gorgemaw: GORGEMAW_SPRITE,
+};
+const ELITE_SCALE = 1.3;
+const SHAKE_TIME = 0.22;
 
 /** Index of the prerendered direction closest to an angle. */
 function directionIndex(vx: number, vy: number, directions: number): number {
@@ -53,6 +73,9 @@ export class CanvasRenderer {
   private readonly cull: Rect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly chunks: Chunk[] = [];
   private readonly orb = { x: 0, y: 0 };
+  private shakeLeft = 0;
+  private shakeAmp = 0;
+  private lastFrame = 0;
   readonly stats: RenderStats = { enemiesDrawn: 0, chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
 
   constructor(
@@ -62,12 +85,27 @@ export class CanvasRenderer {
     this.ground = new GroundLayer(ctx);
   }
 
+  /** Short camera shake (world units), e.g. when the player is hit. */
+  shake(amplitude: number): void {
+    this.shakeAmp = Math.max(this.shakeAmp * (this.shakeLeft / SHAKE_TIME), amplitude);
+    this.shakeLeft = SHAKE_TIME;
+  }
+
   render(state: RunState, alpha: number, joystick: JoystickView, debugWorld: boolean): void {
     const { ctx, viewport, view, cull } = this;
     const cam = state.camera;
     const player = state.player;
-    const camX = lerp(cam.prevX, cam.x, alpha);
-    const camY = lerp(cam.prevY, cam.y, alpha);
+    let camX = lerp(cam.prevX, cam.x, alpha);
+    let camY = lerp(cam.prevY, cam.y, alpha);
+    const now = performance.now();
+    const frame = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
+    this.lastFrame = now;
+    if (this.shakeLeft > 0) {
+      this.shakeLeft -= frame;
+      const k = Math.max(0, this.shakeLeft / SHAKE_TIME) * this.shakeAmp;
+      camX += (Math.random() * 2 - 1) * k;
+      camY += (Math.random() * 2 - 1) * k;
+    }
     const s = viewport.renderScale;
     this.sprites.setScale(s);
 
@@ -111,7 +149,8 @@ export class CanvasRenderer {
       const x = lerp(c.prevX, c.x, alpha);
       const y = lerp(c.prevY, c.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
-      this.sprites.draw(ctx, XP_CRYSTAL_SPRITE, c.tier, x, y);
+      if (c.kind === 'medkit') this.sprites.draw(ctx, MEDKIT_SPRITE, 0, x, y);
+      else this.sprites.draw(ctx, XP_CRYSTAL_SPRITE, c.tier, x, y);
     }
 
     // Death puffs (under the living)
@@ -128,14 +167,39 @@ export class CanvasRenderer {
     }
     ctx.globalAlpha = 1;
 
+    // Boss telegraphs lie on the ground, under everything that moves
+    if (state.boss) this.drawBossTelegraphs(state.boss, alpha);
+
     // Enemies (direction variants are prerendered, no per-frame rotation)
     let enemies = 0;
     for (const e of state.enemies.active) {
+      if (e.def.archetype === 'boss') continue;
       const x = lerp(e.prevX, e.x, alpha);
       const y = lerp(e.prevY, e.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
       const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
-      this.sprites.draw(ctx, HUSK_SPRITE, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
+      const variant = dir * 2 + (e.flash > 0 ? 1 : 0);
+      if (e.elite) {
+        this.sprites.draw(ctx, ELITE_AURA_SPRITE, 0, x, y, (e.radius + 7) / 24);
+        this.sprites.draw(ctx, ENEMY_SPRITES[e.def.id], variant, x, y, ELITE_SCALE);
+      } else {
+        this.sprites.draw(ctx, ENEMY_SPRITES[e.def.id], variant, x, y);
+      }
+      enemies++;
+    }
+    // Boss on top of the crowd
+    const boss = state.boss;
+    if (boss?.alive) {
+      const e = boss.enemy;
+      let x = lerp(e.prevX, e.x, alpha);
+      let y = lerp(e.prevY, e.y, alpha);
+      if (boss.action.endsWith('Windup')) {
+        // Tremble while winding up: the "get ready" cue.
+        x += Math.sin(now * 0.09) * 1.6;
+        y += Math.cos(now * 0.11) * 1.6;
+      }
+      const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
+      this.sprites.draw(ctx, GORGEMAW_SPRITE, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
       enemies++;
     }
 
@@ -159,6 +223,14 @@ export class CanvasRenderer {
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
       const sprite = shot.visual === 'pellet' ? PELLET_SPRITE : DART_SPRITE;
       this.sprites.draw(ctx, sprite, directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y);
+    }
+
+    // Boss shots
+    for (const h of state.hostileShots.active) {
+      const x = lerp(h.prevX, h.x, alpha);
+      const y = lerp(h.prevY, h.y, alpha);
+      if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
+      this.sprites.draw(ctx, HOSTILE_SHOT_SPRITE, 0, x, y, h.radius / 8);
     }
 
     // Orbit weapons (positions derived from the interpolated angle and player position)
@@ -195,6 +267,66 @@ export class CanvasRenderer {
     this.stats.propsDrawn = props;
     this.stats.decalsDrawn = decals;
     this.stats.spritesCached = this.sprites.size;
+  }
+
+  /**
+   * Danger areas: the charge lane and slam circles fill up as the telegraph
+   * runs out (full = it lands now). The volley windup shows a pulsing ring.
+   */
+  private drawBossTelegraphs(boss: BossBrain, alpha: number): void {
+    const { ctx } = this;
+    const e = boss.enemy;
+    const t = Math.min(1, Math.max(0, boss.telegraphProgress));
+    const bx = lerp(e.prevX, e.x, alpha);
+    const by = lerp(e.prevY, e.y, alpha);
+    if (boss.action === 'chargeWindup') {
+      const len = boss.def.charge.distance + e.radius;
+      const w = boss.def.charge.width;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(Math.atan2(boss.dirY, boss.dirX));
+      ctx.fillStyle = 'rgba(217, 95, 84, 0.16)';
+      ctx.fillRect(0, -w / 2, len, w);
+      ctx.fillStyle = 'rgba(217, 95, 84, 0.42)';
+      ctx.fillRect(0, -w / 2, len * t, w);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(255, 140, 120, 0.85)';
+      ctx.strokeRect(0, -w / 2, len, w);
+      // Chevrons pointing the way
+      ctx.fillStyle = 'rgba(255, 220, 200, 0.55)';
+      for (let d = e.radius + 30; d < len - 10; d += 70) {
+        ctx.beginPath();
+        ctx.moveTo(d + 12, 0);
+        ctx.lineTo(d - 6, -12);
+        ctx.lineTo(d - 6, 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (boss.action === 'slamWindup') {
+      const r = boss.def.slam.radius;
+      for (let i = 0; i < boss.slams.length; i += 2) {
+        const sx = boss.slams[i]!;
+        const sy = boss.slams[i + 1]!;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, TAU);
+        ctx.fillStyle = 'rgba(217, 95, 84, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255, 140, 120, 0.9)';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * t, 0, TAU);
+        ctx.fillStyle = 'rgba(217, 95, 84, 0.45)';
+        ctx.fill();
+      }
+    } else if (boss.action === 'volleyWindup') {
+      ctx.beginPath();
+      ctx.arc(bx, by, e.radius + 8 + t * 26, 0, TAU);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = `rgba(255, 140, 120, ${0.3 + t * 0.6})`;
+      ctx.stroke();
+    }
   }
 
   /** Small health bar under the player, always visible. */

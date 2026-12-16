@@ -15,7 +15,7 @@ export class DamageFlash {
   /** `severity` 0..1 (e.g. share of max HP lost) scales the intensity. */
   flash(severity = 0.5): void {
     const el = this.el;
-    el.style.setProperty('--flash-strength', String(0.55 + Math.min(1, severity) * 0.45));
+    el.style.setProperty('--flash-strength', String(0.8 + Math.min(1, severity) * 0.2));
     el.classList.remove('is-active');
     void el.offsetWidth; // restart the animation
     el.classList.add('is-active');
