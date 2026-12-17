@@ -4,6 +4,7 @@ import type { UpgradeOption } from '../combat/upgrades/upgradePool';
 import { createIcon } from '../rendering/icons';
 import type { AdService } from './AdPlayer';
 import { ico } from './icons';
+import { uiSound } from '../audio/AudioService';
 
 const SPIN_MS = 2600;
 const COLORS = ['#2e4c5a', '#243d4b', '#1d3240'];
@@ -94,7 +95,13 @@ export class RouletteScreen {
       void wheel.offsetWidth;
       wheel.style.transition = `transform ${SPIN_MS}ms cubic-bezier(.12,.72,.12,1)`;
       wheel.style.transform = `rotate(${this.angle}deg)`;
+      // Ticks that slow down with the wheel (one per strip passing the pointer, roughly).
+      for (let k = 1; k <= 26; k++) {
+        const at = SPIN_MS * (1 - Math.sqrt(1 - k / 27)) * 0.95;
+        window.setTimeout(() => uiSound('spinTick'), at);
+      }
       window.setTimeout(() => {
+        uiSound('spinLand');
         result.innerHTML = '';
         const icon = document.createElement('div');
         icon.className = 'wr-icon';

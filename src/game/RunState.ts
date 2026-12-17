@@ -1,3 +1,4 @@
+import type { WeaponBehavior } from '../data/weapons';
 import type { BiomeDef } from '../data/biomes';
 import { CHALLENGES, type ChallengeId } from '../data/challenges';
 import { MAX_ENEMY_RADIUS } from '../data/enemies';
@@ -62,6 +63,10 @@ export interface RunProgress {
 
 export interface RunEvents {
   enemyKilled: Enemy;
+  /** A cooldown weapon fired (sound hook). */
+  weaponFired: { behavior: WeaponBehavior };
+  /** Any damage dealt to an enemy (sound hook; listeners must be cheap). */
+  enemyHit: { crit: boolean };
   playerDamaged: { amount: number };
   xpCollected: { value: number };
   playerDefeated: { time: number };

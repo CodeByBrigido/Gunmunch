@@ -157,8 +157,14 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - Ranking: weekly point total (every run adds), rivals climb through the week (leader ends at 5k–11k), varied names, top 10 only win gems, goal bar.
 - Shop: crate odds modal per crate; Elite 10% epic; Epic Crate (95% epic / 5% legendary) replaces the Legend Crate; Mythic only from fusion.
 
+### Phase 9 — Audio
+
+- Web Audio synthesis only (no files): engine with music / effects buses, unlocked on first tap.
+- A sound per attack type, hits, crits, kills, pickups, level-up, boss, UI, roulette, rewards; throttled with a voice cap.
+- Generative music per map theme and for the lobby; boss intensity.
+
 ### After that
-Audio (per-skill sounds, per-map music, lobby music), evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
+Evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

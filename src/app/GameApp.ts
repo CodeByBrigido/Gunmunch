@@ -6,6 +6,7 @@ import { hashString } from '../core/hash';
 import { applyUpgrade, buildSnapshot } from '../combat/upgrades/applyUpgrade';
 import { buildCandidates } from '../combat/upgrades/upgradePool';
 import { MISSION_1, missionCode, type MissionDef } from '../data/missions';
+import { mapOf } from '../game/campaign';
 import { missionRunConfig, Run } from '../game/Run';
 import { buildRunReport, type RunReport } from '../game/rewards';
 import { dungeonMission } from '../meta/dungeons';
@@ -153,6 +154,11 @@ export class GameApp {
     });
     const notice = this.refreshProfile();
     this.hub.show('battle');
+    this.audio.music('lobby');
+    // A soft click on every button in menus and overlays.
+    uiRoot.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element | null)?.closest('button:not(:disabled), [role="button"]')) this.audio.sfx('ui');
+    });
     if (notice.rank) this.hub.toast(`${ico('trophy')} #${notice.rank.position} → ${ico('gem')}${notice.rank.gems}`, 'good');
 
     this.loop = new GameLoop(
@@ -219,6 +225,7 @@ export class GameApp {
     this.loop.stop();
     this.refreshProfile();
     this.hub.show();
+    this.audio.music('lobby');
   }
 
   private startRun(req: StartRequest): void {
@@ -244,7 +251,26 @@ export class GameApp {
     const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data)));
     this.renderer.setHeroLook(heroLook(this.save.data));
     const ev = run.state.events;
+    const a = this.audio;
+    ev.on('weaponFired', (e) => a.sfx(`shot:${e.behavior}`));
+    ev.on('enemyHit', (e) => a.sfx(e.crit ? 'crit' : 'hit'));
+    ev.on('enemyKilled', (e) => a.sfx(e.elite ? 'eliteKill' : 'kill'));
+    ev.on('xpCollected', () => a.sfx('pickup'));
+    ev.on('levelUp', () => a.sfx('levelUp'));
+    ev.on('cacheOpened', () => a.sfx('chest'));
+    ev.on('bombUsed', () => a.sfx('boom'));
+    ev.on('weaponEvolved', () => a.sfx('evolve'));
+    ev.on('bossPhase', () => a.sfx('bossHorn'));
+    ev.on('bossDefeated', () => {
+      a.sfx('bossDown');
+      a.intensity(0);
+    });
+    ev.on('missionEvent', (e) => {
+      a.sfx(e.kind === 'boss' ? 'bossHorn' : 'warning');
+      if (e.kind === 'boss') a.intensity(1);
+    });
     ev.on('playerDamaged', ({ amount }) => {
+      a.sfx('hurt');
       const severity = amount / run.state.player.maxHp;
       this.damageFlash.flash(severity * 5);
       this.renderer.shake(4 + Math.min(1, severity * 5) * 5);
@@ -278,6 +304,8 @@ export class GameApp {
     }
     this.run = this.createRun();
     this.run.paused = false;
+    this.audio.music(`music:${r.kind === 'dungeon' ? r.dungeon.theme : mapOf(r.mission).theme.id}`);
+    this.audio.intensity(0);
     this.rouletteDue = true;
     this.resultsShown = false;
     this.payout = null;
@@ -371,6 +399,8 @@ export class GameApp {
     if (s.outcome !== 'running' && !this.resultsShown) {
       this.resultsShown = true;
       this.joystick.release();
+      const outcome = s.outcome;
+      window.setTimeout(() => this.audio.sfx(outcome === 'victory' ? 'victory' : 'defeat'), outcome === 'victory' ? 900 : 250);
       const done = this.finishRun();
       // Let the final hit / boss death read for a moment before the panel.
       const run = this.run;

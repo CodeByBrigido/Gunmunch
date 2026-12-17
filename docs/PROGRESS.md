@@ -17,6 +17,23 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 7.1 — Map pager, standard type scale | ✅ Done |
 | 8 — New skills, talent tree, gear kinds, art pass | ✅ Done |
 | 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — approved |
+| 9 — Audio: synthesised effects and music | ✅ Done — awaiting approval |
+
+---
+
+## Phase 9 — Audio: synthesised effects and music ✅
+
+Every sound is generated live with Web Audio (oscillators, filtered noise, envelopes): no audio files, all original, and the single-file build stays small.
+
+**Engine** (`src/audio/engine.ts`): one context, a compressor, a music bus and an effects bus. Browsers only allow sound after a touch, so the context starts on the first tap; it suspends when the app is hidden. Without Web Audio (tests, old browsers) it is silent.
+
+**Effects** (`src/audio/sfx.ts`): a distinct sound for each of the 13 attack types (dart pew, scattergun blast, beam zap, chain crackle, boomerang whoosh, mine clicks, frost shimmer, missile launch, thunder strike, death blast, aura hum, drone blips, orbit chime), plus hit, crit, kill, elite kill, player hurt, XP pickup (pitch climbs while crystals keep coming), level-up arpeggio, cache, bomb, 30-second warning, boss horn, boss down, evolution, victory and defeat jingles, menu taps, roulette ticks that slow down with the wheel, and the reward chime. Each effect has a minimum gap and there is a cap on overlapping voices, so a big fight stays readable. New run events `weaponFired` and `enemyHit` feed them.
+
+**Music** (`src/audio/music.ts`): a generative track per map theme (10) plus a calmer lobby track. Each song has its own tempo, key, scale, chord loop, drum, bass and lead patterns and instruments; a seeded generator writes its melody, so each map always sounds like itself. A look-ahead sequencer plays drums, bass, pad, arpeggio and lead on 16th-note steps. When the boss arrives the track speeds up slightly, the drums get busier and the lead plays every bar; it calms down when the boss falls. Tracks fade between lobby and runs.
+
+**Switches**: the Music and Sound effects switches (Settings and pause) now really mute.
+
+**Tests**: 5 new (every theme has a song, patterns are 16 steps, notes stay in key, melodies deterministic and different per map, every weapon has a shot sound, silent without Web Audio). 195 tests in total. Playwright: a run with sound produces no console errors (~30 voices/s).
 
 ---
 

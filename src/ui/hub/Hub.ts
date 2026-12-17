@@ -1,3 +1,4 @@
+import { uiSound } from '../../audio/AudioService';
 import { setLang as applyLang, t as tr } from '../../i18n';
 import { Random } from '../../core/Random';
 import type { MissionDef } from '../../data/missions';
@@ -378,6 +379,7 @@ export class Hub implements HubCtx {
   // ---------------------------------------------------------------- reward popup
 
   showRewards(bundle: Bundle, grant?: GrantResult, from?: Element | null): void {
+    uiSound('reward');
     const tiles: string[] = [];
     const add = (icon: string, amount: number, cls = ''): void => {
       if (amount > 0) tiles.push(`<div class="rw-tile ${cls}" style="--i:${tiles.length}">${ico(icon)}<b>+${fmt(amount)}</b></div>`);

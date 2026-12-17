@@ -19,9 +19,9 @@ export function damageEnemy(
   if (!enemy.alive) return;
   const st = state.playerStats;
   let dmg = amount + st.get('attack');
-  if (state.rng.combat.next() < st.get('critChance')) {
-    dmg *= st.get('critDamage');
-  }
+  const crit = state.rng.combat.next() < st.get('critChance');
+  if (crit) dmg *= st.get('critDamage');
+  state.events.emit('enemyHit', { crit });
   enemy.hp -= dmg;
   enemy.flash = 0.1;
   const kb = knockback / enemy.mass;
