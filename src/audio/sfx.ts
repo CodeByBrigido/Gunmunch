@@ -20,6 +20,7 @@ export type SfxId =
   | 'reward'
   | 'chest'
   | 'boom'
+  | 'smash'
   | 'warning'
   | 'bossHorn'
   | 'bossDown'
@@ -105,6 +106,11 @@ const RECIPES: Record<Exclude<SfxId, `shot:${string}`>, Recipe> = {
     e.tone({ freq: 120, to: 30, dur: 0.7, vol: 0.5 });
     e.noise({ dur: 0.8, vol: 0.45, freq: 1600, freqTo: 60 });
   },
+  smash: (e, v) => {
+    e.noise({ dur: 0.45, vol: 0.4, filter: 'lowpass', freq: 2200 + v * 600, freqTo: 150 });
+    e.tone({ freq: 95, to: 38, dur: 0.35, vol: 0.4 });
+    for (let i = 0; i < 3; i++) e.noise({ at: 0.06 + i * 0.05, dur: 0.06, vol: 0.12, filter: 'bandpass', freq: 1200 + i * 700, q: 4 });
+  },
   warning: (e) => [0, 0.22].forEach((at) => e.tone({ at, freq: 880, to: 660, dur: 0.18, vol: 0.12, type: 'square', cutoff: 2500 })),
   bossHorn: (e) => {
     e.tone({ freq: hz(38), dur: 1.2, vol: 0.3, type: 'sawtooth', cutoff: 500, attack: 0.08 });
@@ -153,6 +159,8 @@ export function minGap(id: SfxId): number {
       return 0.02;
     case 'hurt':
       return 0.15;
+    case 'smash':
+      return 0.12;
     default:
       return 0.03;
   }

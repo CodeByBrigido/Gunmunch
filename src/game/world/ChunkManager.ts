@@ -24,6 +24,8 @@ export function worldToChunk(v: number): number {
 export class ChunkManager {
   private readonly scratch: Obstacle[] = [];
   private readonly chunks = new Map<number, Chunk>();
+  /** Obstacles smashed this run (by position), kept out when a chunk regenerates. */
+  private readonly destroyed = new Set<string>();
   /** Total chunks generated since start (debug metric). */
   generatedCount = 0;
 
@@ -52,6 +54,7 @@ export class ChunkManager {
     let chunk = this.chunks.get(key);
     if (!chunk) {
       chunk = generateChunk(this.seed, cx, cy, this.biome);
+      if (this.destroyed.size > 0) chunk.obstacles = chunk.obstacles.filter((o) => !this.destroyed.has(obstacleKey(o)));
       this.chunks.set(key, chunk);
       this.generatedCount++;
     }
@@ -90,6 +93,13 @@ export class ChunkManager {
         this.chunks.delete(key);
       }
     }
+  }
+
+  /** Removes an obstacle for the rest of the run (a boss walked through it). */
+  destroyObstacle(o: Obstacle): void {
+    this.destroyed.add(obstacleKey(o));
+    const chunk = this.chunks.get(chunkKey(worldToChunk(o.x), worldToChunk(o.y)));
+    if (chunk) chunk.obstacles = chunk.obstacles.filter((x) => x !== o);
   }
 
   /**
@@ -146,3 +156,5 @@ export class ChunkManager {
     return out;
   }
 }
+
+const obstacleKey = (o: Obstacle): string => `${Math.round(o.x)},${Math.round(o.y)}`;

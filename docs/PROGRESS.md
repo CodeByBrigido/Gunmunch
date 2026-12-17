@@ -17,7 +17,20 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 7.1 — Map pager, standard type scale | ✅ Done |
 | 8 — New skills, talent tree, gear kinds, art pass | ✅ Done |
 | 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — approved |
-| 9 — Audio: synthesised effects and music | ✅ Done — awaiting approval |
+| 9 — Audio: synthesised effects and music | ✅ Done — approved |
+| 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done — awaiting approval |
+
+---
+
+## Phase 9.1 — Living ranking, boss smashes props, victory crate ✅
+
+**Ranking that looks alive** (`rivalSessions`): each rival's week is a list of play sessions. A session adds one run's worth of points (400–2,200) at its own moment, spread over the week with a personal pace; most rivals show up early on Monday, a few start later. So the board moves one or two players at a time (about one change per hour on average) instead of everyone jumping together, and nobody shows odd tiny scores: a rival is either at 0 (not played yet) or has at least one run's worth. The leader still ends between 5k and 11k; the last rival ends with a few runs' worth.
+
+**Bosses smash obstacles**: a boss that touches a prop breaks it (dust burst, screen shake, a crunch sound) and the prop stays gone for the rest of the run, even if its chunk is unloaded and regenerated. Kiting a boss around walls no longer works; its charge goes straight through.
+
+**Victory crate**: every victory also drops one surprise crate, opened straight into the bag and shown as a crate tile on the results screen (not doubled by the video). Hidden odds: 84% Supply, 12% Elite, 4% Epic (`victoryCrate`).
+
+**Tests**: 3 new (sessions sum to the rival total with every session ≥ 400 and only a few rivals change per hour; crate odds and payout; a boss smashes an obstacle for good). 198 tests in total.
 
 ---
 

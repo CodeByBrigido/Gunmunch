@@ -238,13 +238,20 @@ export interface RunRewards {
   gems: number;
   /** Dungeon clear reward (only on a dungeon victory). */
   extra: Bundle | null;
+  /** Surprise crate on every victory (not doubled by the video). */
+  crate: ChestKind | null;
+}
+
+/** Hidden odds for the victory crate: 84% Supply, 12% Elite, 4% Epic. */
+export function victoryCrate(roll: number): ChestKind {
+  return roll < 0.84 ? 'basic' : roll < 0.96 ? 'elite' : 'epic';
 }
 
 export interface RunContext {
   dungeon?: { def: DungeonDef; stage: number };
 }
 
-export function runRewards(save: Readonly<SaveData>, report: RunReport, now: Date, ctx: RunContext = {}): RunRewards {
+export function runRewards(save: Readonly<SaveData>, report: RunReport, now: Date, ctx: RunContext = {}, roll = Math.random()): RunRewards {
   const base = calculateRewards(report);
   const ev = activeEvent(now);
   // Later maps pay more: +20% per map.
@@ -253,7 +260,8 @@ export function runRewards(save: Readonly<SaveData>, report: RunReport, now: Dat
   const accountXp = Math.floor(base.battleXp * mapMul * (1 + talentMetaBonus(save.talents, 'xpPct')) * ev.xpMul);
   const gems = report.elitesKilled * ev.gemsPerElite;
   const extra = ctx.dungeon && report.outcome === 'victory' ? ctx.dungeon.def.reward(ctx.dungeon.stage) : null;
-  return { gold, accountXp, gems, extra };
+  const crate = report.outcome === 'victory' ? victoryCrate(roll) : null;
+  return { gold, accountXp, gems, extra, crate };
 }
 
 export interface RunResult {
@@ -278,6 +286,10 @@ export function applyRun(save: SaveData, report: RunReport, rewards: RunRewards,
       rng,
     );
     g.gear.push(...more.gear);
+  }
+  // The victory crate: one crate, never multiplied.
+  if (rewards.crate) {
+    g.gear.push(...grant(save, { chest: { kind: rewards.crate, count: 1 } }, rng).gear);
   }
   const st = save.stats;
   st.runs++;

@@ -67,6 +67,7 @@ export class ResultsScreen {
         <div class="res-rewards">
           ${tiles.map((t, i) => `<div class="res-tile" style="--i:${i}">${ico(t.icon)}<b data-reward="${t.v}" data-value="0">0</b></div>`).join('')}
           ${rewards.extra ? `<div class="res-tile is-extra" style="--i:${tiles.length}">${bundleChips(rewards.extra)}</div>` : ''}
+          ${rewards.crate ? `<div class="res-tile is-crate" style="--i:${tiles.length + 1}">${bundleChips({ chest: { kind: rewards.crate, count: 1 } })}</div>` : ''}
         </div>
         <button type="button" class="btn-double" data-double>${ico('video')}<b>${t('Bonus')} ×2</b></button>
         <div class="res-actions">
@@ -83,7 +84,7 @@ export class ResultsScreen {
       if (await this.onDouble()) {
         dbl.classList.add('is-used');
         nums.forEach((n) => countUp(n, Number(n.dataset.reward) * 2, 700));
-        this.el.querySelectorAll('.res-tile').forEach((t) => t.classList.add('is-doubled'));
+        this.el.querySelectorAll('.res-tile:not(.is-crate)').forEach((t) => t.classList.add('is-doubled'));
         this.el.querySelector('.is-extra')?.insertAdjacentHTML('beforeend', '<b class="x2">×2</b>');
       } else dbl.disabled = false;
     };

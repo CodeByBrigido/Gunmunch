@@ -1061,3 +1061,5 @@ body {
     transform: scale(1.15);
   }
 }
+.res-tile.is-crate { animation-delay: calc(var(--i) * 0.08s + 0.6s); }
+.res-tile.is-crate .chip-chest .ico { animation: float 1.8s ease-in-out infinite; }

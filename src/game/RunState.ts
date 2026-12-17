@@ -76,6 +76,8 @@ export interface RunEvents {
   bossDefeated: { time: number };
   cacheOpened: { drop: 'medkit' | 'magnet' | 'bomb' };
   bombUsed: { x: number; y: number };
+  /** A boss walked through an obstacle and broke it. */
+  obstacleSmashed: { x: number; y: number };
   weaponEvolved: { id: string; name: string };
 }
 

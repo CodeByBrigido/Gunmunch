@@ -20,7 +20,7 @@ import { generateChunk } from '../src/game/world/chunkGenerator';
 import { emptySave, migrate, SAVE_KEY, SaveRepository, type StorageLike } from '../src/persistence/SaveRepository';
 
 const DT = 1 / 60;
-const R = (gold: number, accountXp: number): RunRewards => ({ gold, accountXp, gems: 0, extra: null });
+const R = (gold: number, accountXp: number): RunRewards => ({ gold, accountXp, gems: 0, extra: null, crate: null });
 const rec = (save: ReturnType<typeof emptySave>, r: RunReport, rw: RunRewards): void => void applyRun(save, r, rw, 1, new Random(1));
 const still = { x: 0, y: 0 };
 

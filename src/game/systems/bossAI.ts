@@ -2,7 +2,7 @@ import { spawnPuff } from './effects';
 import { damagePlayer } from './contactDamage';
 import type { BossAttack, BossBrain } from '../entities/BossBrain';
 import type { RunState } from '../RunState';
-import { pushCircleOut, type Obstacle } from '../world/obstacles';
+import { circleOverlaps, type Obstacle } from '../world/obstacles';
 
 const nearby: Obstacle[] = [];
 const ATTACKS: readonly BossAttack[] = ['charge', 'slam', 'volley'];
@@ -194,12 +194,18 @@ function face(e: BossBrain['enemy'], x: number, y: number): void {
   e.vy = y * 0.01;
 }
 
+/** Bosses smash through anything they touch, so they can't be kited around props. */
 function resolveObstacles(state: RunState, brain: BossBrain): boolean {
   const e = brain.enemy;
   state.world.queryObstacles(e.x, e.y, e.radius + 2, nearby);
-  let pushed = false;
-  for (let i = 0; i < nearby.length; i++) if (pushCircleOut(e, e.radius, nearby[i] as Obstacle)) pushed = true;
-  return pushed;
+  for (let i = 0; i < nearby.length; i++) {
+    const o = nearby[i] as Obstacle;
+    if (!circleOverlaps(e.x, e.y, e.radius, o)) continue;
+    state.world.destroyObstacle(o);
+    spawnPuff(state, o.x, o.y, Math.max(o.r, o.hw, o.hh) * 1.6);
+    state.events.emit('obstacleSmashed', { x: o.x, y: o.y });
+  }
+  return false;
 }
 
 /** Boss volley shots: fly straight, hurt the player on contact, expire. */

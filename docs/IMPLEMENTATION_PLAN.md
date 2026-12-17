@@ -163,6 +163,12 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - A sound per attack type, hits, crits, kills, pickups, level-up, boss, UI, roulette, rewards; throttled with a voice cap.
 - Generative music per map theme and for the lobby; boss intensity.
 
+### Phase 9.1 — Living ranking, boss smashes props, victory crate
+
+- Rivals gain points in run-sized sessions spread over the week.
+- Bosses break obstacles on contact (persist for the run).
+- Victory drops a surprise crate (84/12/4, hidden).
+
 ### After that
 Evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
 

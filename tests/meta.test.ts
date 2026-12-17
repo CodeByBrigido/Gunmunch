@@ -29,7 +29,12 @@ import {
   videosLeft,
 } from '../src/meta/profile';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../src/meta/quests';
-import { RANKING_SIZE, rankReward, runScore, weeklyBoard } from '../src/meta/ranking';
+import { RANKING_SIZE, rankReward, rivalSessions, runScore, weeklyBoard } from '../src/meta/ranking';
+import { victoryCrate } from '../src/meta/profile';
+import { BossBrain } from '../src/game/entities/BossBrain';
+import { GORGEMAW } from '../src/data/bosses';
+import { updateBoss } from '../src/game/systems/bossAI';
+import type { Obstacle } from '../src/game/world/obstacles';
 import { SHOP } from '../src/meta/shop';
 import { TALENTS, talentState } from '../src/meta/talents';
 import { dayKey, weekKey } from '../src/meta/time';
@@ -289,6 +294,68 @@ describe('ranking and calendar', () => {
     s.ranking.best = 500;
     s.ranking.best += runScore({ kills: 100, elitesKilled: 1, bossDefeated: false, outcome: 'defeat' });
     expect(s.ranking.best).toBe(640);
+  });
+});
+
+describe('ranking sessions, victory crate, boss smash', () => {
+  it('rivals gain whole runs of points, a few players at a time', () => {
+    const rng = new Random(4);
+    for (let k = 0; k < 50; k++) {
+      const final = 800 + rng.next() * 10000;
+      const ss = rivalSessions(final, rng);
+      expect(ss.reduce((a, x) => a + x.points, 0)).toBe(Math.round(final));
+      for (const x of ss) expect(x.points).toBeGreaterThanOrEqual(400);
+    }
+    const w = weekKey(NOW);
+    let changes = 0;
+    let prev = weeklyBoard(w, 0, 9, 0.3);
+    for (let h = 1; h <= 24; h++) {
+      const cur = weeklyBoard(w, 0, 9, 0.3 + h / 168);
+      const before = new Map(prev.map((e) => [e.name, e.score]));
+      changes += cur.filter((e) => !e.isPlayer && before.get(e.name) !== e.score).length;
+      prev = cur;
+    }
+    // About one or two players move per hour, not everyone at once.
+    expect(changes / 24).toBeGreaterThan(0.2);
+    expect(changes / 24).toBeLessThan(4);
+    // Nobody shows a tiny score: either not started yet or a run's worth.
+    for (const e of weeklyBoard(w, 0, 9, 0.5)) if (!e.isPlayer) expect(e.score === 0 || e.score >= 400).toBe(true);
+  });
+
+  it('victory crate odds: 84% supply, 12% elite, 4% epic', () => {
+    expect(victoryCrate(0)).toBe('basic');
+    expect(victoryCrate(0.839)).toBe('basic');
+    expect(victoryCrate(0.84)).toBe('elite');
+    expect(victoryCrate(0.959)).toBe('elite');
+    expect(victoryCrate(0.96)).toBe('epic');
+    const s = emptySave();
+    const win = report({ outcome: 'victory' });
+    const rw = runRewards(s, win, NOW, {}, 0.5);
+    expect(rw.crate).toBe('basic');
+    expect(runRewards(s, report({ outcome: 'defeat' }), NOW, {}, 0.5).crate).toBeNull();
+    const items = s.gear.items.length;
+    applyRun(s, win, rw, 1, rng());
+    expect(s.gear.items.length).toBe(items + 1);
+  });
+
+  it('a boss walking into an obstacle smashes it for good', () => {
+    const run = new Run({ seed: 5, biome: ABANDONED_CITY, timeline: [], startingWeapons: [] });
+    run.setViewSize(480, 960);
+    run.tick(1 / 60, { x: 0, y: 0 });
+    const s = run.state;
+    const found: Obstacle[] = [];
+    s.world.queryObstacles(0, 0, 1500, found);
+    const o = found[0]!;
+    const body = s.enemies.acquire()!;
+    body.reset(ENEMIES[GORGEMAW.enemy], s.nextUid(), o.x, o.y, 1, false);
+    s.boss = new BossBrain(GORGEMAW, body, body.uid);
+    let smashed = 0;
+    s.events.on('obstacleSmashed', () => smashed++);
+    updateBoss(s, 1 / 60);
+    expect(smashed).toBeGreaterThan(0);
+    const after: Obstacle[] = [];
+    s.world.queryObstacles(o.x, o.y, 10, after);
+    expect(after.some((x) => x.x === o.x && x.y === o.y)).toBe(false);
   });
 });
 

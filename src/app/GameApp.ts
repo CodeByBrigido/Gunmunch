@@ -259,6 +259,10 @@ export class GameApp {
     ev.on('levelUp', () => a.sfx('levelUp'));
     ev.on('cacheOpened', () => a.sfx('chest'));
     ev.on('bombUsed', () => a.sfx('boom'));
+    ev.on('obstacleSmashed', () => {
+      a.sfx('smash');
+      this.renderer.shake(7);
+    });
     ev.on('weaponEvolved', () => a.sfx('evolve'));
     ev.on('bossPhase', () => a.sfx('bossHorn'));
     ev.on('bossDefeated', () => {
