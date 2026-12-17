@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { portraitSvg } from '../portraits';
 import { accountXpToNext } from '../../meta/account';
 import { AVATARS, GOAL_ICON, avatarUnlocked, currentAvatar, goalValue, newAvatars, selectAvatar, type AvatarDef } from '../../meta/avatars';
@@ -75,14 +76,14 @@ export function openProfile(ctx: HubCtx): void {
       </div>
       ${
         d.profile.linked
-          ? `<div class="gp-linked">${ico('playstore')}<b>Account linked</b>${ico('cloud')}</div>`
+          ? `<div class="gp-linked">${ico('playstore')}<b>${t('Account linked')}</b>${ico('cloud')}</div>`
           : `<button type="button" class="btn-gp" data-link>${ico('playstore')}<b>Google Play</b></button>`
       }
       <div class="seg seg-sm seg-3" style="--seg:${segIndex[tab]}">
         <i class="seg-pill"></i>
-        <button type="button" class="seg-btn${tab === 'stats' ? ' is-on' : ''}" data-tab="stats">${ico('trophy')}<span>Stats</span></button>
-        <button type="button" class="seg-btn${tab === 'achievements' ? ' is-on' : ''}" data-tab="achievements">${ico('medal')}<span>Awards</span>${ready ? `<i class="badge">${ready}</i>` : ''}</button>
-        <button type="button" class="seg-btn${tab === 'avatars' ? ' is-on' : ''}" data-tab="avatars">${ico('user')}<span>Icons</span>${fresh ? `<i class="badge">${fresh}</i>` : ''}</button>
+        <button type="button" class="seg-btn${tab === 'stats' ? ' is-on' : ''}" data-tab="stats">${ico('trophy')}<span>${t('Stats')}</span></button>
+        <button type="button" class="seg-btn${tab === 'achievements' ? ' is-on' : ''}" data-tab="achievements">${ico('medal')}<span>${t('Awards')}</span>${ready ? `<i class="badge">${ready}</i>` : ''}</button>
+        <button type="button" class="seg-btn${tab === 'avatars' ? ' is-on' : ''}" data-tab="avatars">${ico('user')}<span>${t('Icons')}</span>${fresh ? `<i class="badge">${fresh}</i>` : ''}</button>
       </div>
       ${
         tab === 'stats'
@@ -176,8 +177,8 @@ function link(ctx: HubCtx, wrap: HTMLElement, render: (w: HTMLElement) => void, 
     box.innerHTML = `
       <div class="gp-card">${ico('cloud')}<b>Lv ${cloud.account.level}</b><small>${ico('star')}${Object.values(cloud.missions).filter((m) => m.clears > 0).length}</small></div>
       <div class="gp-actions">
-        <button type="button" class="btn-gp-load" data-load>${ico('cloud')}<b>Load</b></button>
-        <button type="button" class="btn-gp-keep" data-keep>${ico('user')}<b>Keep</b></button>
+        <button type="button" class="btn-gp-load" data-load>${ico('cloud')}<b>${t('Load')}</b></button>
+        <button type="button" class="btn-gp-keep" data-keep>${ico('user')}<b>${t('Keep')}</b></button>
       </div>`;
     btn.replaceWith(box);
     box.querySelector('[data-load]')?.addEventListener('click', () => {

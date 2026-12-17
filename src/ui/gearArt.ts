@@ -1,9 +1,8 @@
 /**
- * Gear art for the hub: one SVG icon per gear kind (6 per slot) and the
- * front-facing hero portrait that shows what is equipped. Original art.
+ * Gear art for the hub: one SVG icon per gear kind (6 per slot). Original art.
  */
 import type { GearSlot } from '../meta/gear';
-import { kindColor, type HeroLook } from '../meta/heroLook';
+import { kindColor } from '../meta/heroLook';
 
 const O = '#1c2a30';
 const S = `stroke="${O}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
@@ -65,73 +64,4 @@ export function gearIco(slot: GearSlot, kind: number): string {
   const list = ART[slot];
   const draw = list[kind] ?? list[0]!;
   return svg(draw(kindColor(slot, kind)));
-}
-
-/**
- * Front-facing hero portrait (120×150 viewBox). Every equipped slot changes
- * a visible part: weapon in hand, armour body, helmet, gloves, boots, charm glow.
- */
-export function heroSvg(look: HeroLook): string {
-  const col = (slot: GearSlot, fallback: string): string => (look[slot] ? kindColor(slot, look[slot].kind) : fallback);
-  const body = col('armor', '#d99c43');
-  const glove = col('gloves', '#f4ead2');
-  const boot = col('boots', '#4a3a2a');
-  const charm = look.charm ? kindColor('charm', look.charm.kind) : null;
-  const helmet = look.helmet;
-  const weapon = look.weapon;
-  const armorKind = look.armor?.kind ?? -1;
-  const helmetPart = (): string => {
-    if (!helmet) return `<path d="M42 38a18 18 0 0136 0v4H42z" fill="#2c4652" ${S}/><path d="M46 44h28v7H46z" fill="#72c4a0" ${S}/>`;
-    const c = kindColor('helmet', helmet.kind);
-    switch (helmet.kind) {
-      case 0:
-        return `<path d="M42 40a18 18 0 0136 0z" fill="${c}" ${S}/><path d="M60 40h26l-2 5H60z" fill="${c}" ${S}/>`;
-      case 1:
-        return `<path d="M40 42a20 20 0 0140 0v10H40z" fill="${c}" ${S}/><path d="M44 42h32v8H44z" fill="#72c4a0" ${S}/>`;
-      case 2:
-        return `<path d="M40 36a20 20 0 0140 0v26H40z" fill="${c}" ${S}/><path d="M47 46h26" stroke="${O}" stroke-width="4" stroke-linecap="round"/><path d="M60 8v12" stroke="#d95f54" stroke-width="5"/>`;
-      case 3:
-        return `<path d="M60 14c14 0 22 10 22 24v28h-8V48a14 14 0 00-28 0v18h-8V38c0-14 8-24 22-24z" fill="${c}" ${S}/>`;
-      case 4:
-        return `<path d="M42 32l7 6 11-14 11 14 7-6-3 12H45z" fill="${c}" ${S}/><circle cx="60" cy="38" r="2.4" fill="#d95f54"/>`;
-      default:
-        return `<path d="M42 40c10-6 26-6 36 0v14c0 8-8 12-18 13-10-1-18-5-18-13z" fill="${c}" ${S}/><path d="M48 48l6 2M72 48l-6 2" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;
-    }
-  };
-  const showFace = !helmet || helmet.kind === 0 || helmet.kind === 3 || helmet.kind === 4;
-  const face = showFace
-    ? `<circle cx="53" cy="50" r="2.6" fill="${O}"/><circle cx="67" cy="50" r="2.6" fill="${O}"/><path d="M55 58q5 4 10 0" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`
-    : '';
-  const armorDetail =
-    armorKind === 3
-      ? `<circle cx="60" cy="88" r="6" fill="#7fe3ff" ${S}/>`
-      : armorKind === 4
-        ? `<path d="M36 74l-10 50h68l-10-50" fill="${body}" opacity=".9" ${S}/>`
-        : armorKind === 1 || armorKind === 5
-          ? `<path d="M48 80h24M48 92h24" stroke="#fff" stroke-width="2" opacity=".45"/>`
-          : `<path d="M60 74v36" stroke="${O}" stroke-width="1.6"/>`;
-  const weaponPart = (): string => {
-    const k = weapon?.kind ?? 0;
-    const c = weapon ? kindColor('weapon', k) : '#4a5a62';
-    if (weapon && k === 4) return `<path d="M96 26l5 4-14 50-5-3z" fill="${c}" ${S}/><path d="M80 78l12 6" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    const len = k === 1 || k === 3 ? 34 : k === 5 ? 30 : 24;
-    const h = k === 5 ? 12 : k === 2 ? 10 : 8;
-    return `<rect x="84" y="${88 - h / 2}" width="${len}" height="${h}" rx="2" fill="${c}" ${S}/>${k === 3 ? `<path d="M88 ${86 - h / 2}h${len - 8}" stroke="#7fe3ff" stroke-width="2"/>` : ''}<rect x="86" y="91" width="6" height="10" rx="1" fill="#2b3438" ${S}/>`;
-  };
-  return `<svg class="hero-svg" viewBox="0 0 120 150" aria-hidden="true">
-    <ellipse cx="60" cy="140" rx="34" ry="7" fill="rgb(0 0 0 / .3)"/>
-    ${charm ? `<circle cx="60" cy="88" r="44" fill="${charm}" opacity=".16" class="hero-aura"/>` : ''}
-    <rect x="44" y="108" width="13" height="22" rx="4" fill="#3a4a52" ${S}/><rect x="63" y="108" width="13" height="22" rx="4" fill="#3a4a52" ${S}/>
-    <path d="M41 124h18v10H39z" fill="${boot}" ${S}/><path d="M61 124h18l2 10H61z" fill="${boot}" ${S}/>
-    <path d="M38 76q22-10 44 0l4 36H34z" fill="${body}" ${S}/>
-    ${armorDetail}
-    <rect x="26" y="78" width="12" height="26" rx="6" fill="${body}" ${S}/><rect x="82" y="78" width="12" height="22" rx="6" fill="${body}" ${S}/>
-    <circle cx="32" cy="106" r="6.5" fill="${glove}" ${S}/>
-    ${weaponPart()}
-    <circle cx="88" cy="98" r="6.5" fill="${glove}" ${S}/>
-    ${charm ? `<path d="M60 70l5 6-5 6-5-6z" fill="${charm}" ${S}/>` : ''}
-    <circle cx="60" cy="48" r="18" fill="#f1d3ae" ${S}/>
-    ${face}
-    ${helmetPart()}
-  </svg>`;
 }

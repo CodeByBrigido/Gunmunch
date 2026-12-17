@@ -165,6 +165,16 @@ export const CHESTS: Record<ChestKind, { name: string; weights: readonly [number
   legend: { name: 'Legend Crate', weights: [0, 0, 0, 100, 0] },
 };
 
+/** Drop odds per rarity: chance per crate and chance of at least one in `count` crates. */
+export function chestOdds(kind: ChestKind, count = 1): { rarity: GearRarity; per: number; atLeast: number }[] {
+  const w = CHESTS[kind].weights;
+  const total = w.reduce((a, b) => a + b, 0);
+  return RARITIES.map((rarity, i) => {
+    const per = (w[i] ?? 0) / total;
+    return { rarity, per, atLeast: 1 - (1 - per) ** count };
+  });
+}
+
 /** Copies needed for a fusion: the item itself plus three more of the same slot and rarity. */
 export const FUSE_COUNT = 4;
 

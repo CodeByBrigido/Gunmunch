@@ -1,4 +1,5 @@
-import { CHESTS } from '../../meta/gear';
+import { t } from '../../i18n';
+import { CHESTS, chestOdds, RARITY_RULES, type ChestKind } from '../../meta/gear';
 import { buyOffer, videosLeft } from '../../meta/profile';
 import { SHOP, type ShopOffer, type ShopSection } from '../../meta/shop';
 import { fmt } from '../fx';
@@ -8,12 +9,15 @@ import type { HubCtx } from './Hub';
 function art(sec: ShopSection, o: ShopOffer): string {
   const icon = o.give.chest ? 'chest' : sec.icon;
   const pile = Array.from({ length: o.size }, (_, k) => `<span class="pile-${k}">${ico(icon)}</span>`).join('');
-  return `<div class="offer-art size-${o.size}${o.give.chest ? ` c-${o.give.chest.kind}` : ''}">${pile}</div>`;
+  const c = o.give.chest;
+  return c
+    ? `<button type="button" class="offer-art size-${o.size} c-${c.kind}" data-odds="${c.kind}" data-count="${c.count}" aria-label="${t('Drop rates')}">${pile}<i class="odds-hint">%</i></button>`
+    : `<div class="offer-art size-${o.size}">${pile}</div>`;
 }
 
 function amount(o: ShopOffer): string {
   const g = o.give;
-  if (g.chest) return `${CHESTS[g.chest.kind].name}${g.chest.count > 1 ? ` ×${g.chest.count}` : ''}`;
+  if (g.chest) return `${t(CHESTS[g.chest.kind].name)}${g.chest.count > 1 ? ` ×${g.chest.count}` : ''}`;
   return fmt(g.gold ?? g.gems ?? g.runes ?? 0);
 }
 
@@ -33,7 +37,7 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
   el.innerHTML = SHOP.map(
     (sec) => `
       <section class="shop-sec">
-        <h3 class="sec-title">${ico(sec.icon)}${sec.name}</h3>
+        <h3 class="sec-title">${ico(sec.icon)}${t(sec.name)}</h3>
         <div class="offer-grid">
           ${sec.offers
             .map(
@@ -50,6 +54,9 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
       </section>`,
   ).join('');
 
+  el.querySelectorAll<HTMLButtonElement>('[data-odds]').forEach((b) =>
+    b.addEventListener('click', () => openOdds(ctx, b.dataset.odds as ChestKind, Number(b.dataset.count) || 1)),
+  );
   el.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) =>
     b.addEventListener('click', async () => {
       const id = b.dataset.buy ?? '';
@@ -57,7 +64,7 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
       const offer = sec?.offers.find((o) => o.id === id);
       if (!sec || !offer) return;
       if ('eur' in offer.price) {
-        ctx.toast(`${ico('lock')} Soon`);
+        ctx.toast(`${ico('lock')} ${t('Soon')}`);
         return;
       }
       if ('video' in offer.price) {
@@ -81,5 +88,30 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
         ctx.refresh();
       }
     }),
+  );
+}
+
+const pct = (p: number): string => (p === 0 ? '0%' : p >= 0.995 ? '100%' : p < 0.01 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`);
+
+/** Crate odds: chance per crate, plus "at least one" for multi-crate offers. */
+function openOdds(ctx: HubCtx, kind: ChestKind, count: number): void {
+  const rows = chestOdds(kind, count)
+    .map((r) => {
+      const name = t(r.rarity[0]!.toUpperCase() + r.rarity.slice(1));
+      const color = RARITY_RULES[r.rarity].color;
+      const off = r.per === 0;
+      return `<li class="odds-row${off ? ' is-off' : ''}" style="--rc:${color}">
+        <i class="odds-dot"></i><b>${name}</b>
+        ${r.rarity === 'mythic' ? `<small>${t('Only from fusion')}</small>` : `<span class="odds-bar"><i style="width:${Math.max(r.per * 100, off ? 0 : 2)}%"></i></span>`}
+        <em>${pct(r.per)}</em>${count > 1 ? `<em class="odds-multi">${r.rarity === 'mythic' ? '—' : pct(r.atLeast)}</em>` : ''}
+      </li>`;
+    })
+    .join('');
+  ctx.openSheet(
+    'sheet-modal sheet-odds',
+    `<div class="odds-head c-${kind}"><span class="odds-chest">${ico('chest')}</span><h2>${t(CHESTS[kind].name)}</h2></div>
+     <h3 class="odds-title">${t('Drop rates')}</h3>
+     <div class="odds-cols"><span></span><span>${t('Per crate')}</span>${count > 1 ? `<span>${t('At least one in {n}', { n: count })}</span>` : ''}</div>
+     <ul class="odds-list${count > 1 ? ' has-multi' : ''}">${rows}</ul>`,
   );
 }

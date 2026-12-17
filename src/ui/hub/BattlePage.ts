@@ -12,6 +12,8 @@ import { ico } from '../icons';
 import { MenuShowcase } from '../MenuShowcase';
 import type { HubCtx } from './Hub';
 import { openEvents, openQuests, openRanking } from './sheets';
+import { openSettings } from './settingsSheet';
+import { t } from '../../i18n';
 
 /** Home tab: hero scene, side shortcuts, chapter path and the big Play button. */
 export class BattlePage {
@@ -55,6 +57,7 @@ export class BattlePage {
           <button type="button" class="side-btn is-event" data-open="events" style="--ec:${ev.color}">${ico(ev.icon)}<small class="side-timer" data-timer>${formatCountdown(eventTimeLeft())}</small></button>
         </div>
         <div class="side side-right">
+          <button type="button" class="side-btn" data-open="settings" aria-label="${t('Settings')}">${ico('cog')}</button>
           <button type="button" class="side-btn" data-open="ranking">${ico('trophy')}</button>
         </div>
         <h1 class="battle-logo">GUNMUNCH</h1>
@@ -62,25 +65,25 @@ export class BattlePage {
       <section class="stage-card is-${status}${this.challenge ? ' is-challenge' : ''}" style="--mc:${map.theme.color};--mc2:${map.theme.color2}">
         <button type="button" class="stage-region" data-gomap>
           <span class="sr-orb">${ico(map.theme.icon)}</span>
-          <span class="sr-text"><small>Map ${map.index + 1}</small><b>${map.theme.name}</b></span>
+          <span class="sr-text"><small>${t('Map')} ${map.index + 1}</small><b>${map.theme.name}</b></span>
           <span class="sr-count">${ico('star')}${cleared}/${missions.length}</span>
           <span class="sr-go">${ico('map')}</span>
         </button>
         <div class="stage-nav">
           <button type="button" class="stage-step" data-step="-1" aria-label="Previous stage" ${prevStage ? '' : 'disabled'}>${ico('back')}</button>
           <div class="stage-center">
-            <span class="stage-tag${boss ? ' is-boss' : ''}">${boss ? `${ico('boss')}Boss` : `Stage ${i + 1}/${missions.length}`}</span>
+            <span class="stage-tag${boss ? ' is-boss' : ''}">${boss ? `${ico('boss')}${t('Boss')}` : `${t('Stage')} ${i + 1}/${missions.length}`}</span>
             <h2 class="stage-title">${m.title}</h2>
           </div>
           <button type="button" class="stage-step is-next" data-step="1" aria-label="Next stage" ${nextOpen ? '' : 'disabled'}>${ico('back')}</button>
         </div>
         <div class="trk">${track}</div>
-        <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'locked' ? ico('lock') : ico('play')}<span>Play</span></button>
+        <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'locked' ? ico('lock') : ico('play')}<span>${t('Play')}</span></button>
         ${
           canChallenge
             ? `<button type="button" class="hard-toggle${this.challenge ? ' is-on' : ''}" data-chal aria-pressed="${this.challenge}">
                 <span class="ht-ico">${ico('flame')}</span>
-                <span class="ht-text"><b>Hard mode</b><small>Tougher foes · ${ico('coin')}×${CHALLENGE_REWARD_MUL} loot</small></span>
+                <span class="ht-text"><b>${t('Hard mode')}</b><small>${t('Tougher foes')} · ${ico('coin')}×${CHALLENGE_REWARD_MUL} ${t('loot')}</small></span>
                 <span class="ht-switch"><i></i></span>
               </button>`
             : ''
@@ -111,6 +114,7 @@ export class BattlePage {
     el.querySelector('[data-open="quests"]')?.addEventListener('click', () => openQuests(this.ctx));
     el.querySelector('[data-open="events"]')?.addEventListener('click', () => openEvents(this.ctx));
     el.querySelector('[data-open="ranking"]')?.addEventListener('click', () => openRanking(this.ctx));
+    el.querySelector('[data-open="settings"]')?.addEventListener('click', () => openSettings(this.ctx));
     el.querySelectorAll<HTMLButtonElement>('[data-dbg]').forEach((b) =>
       b.addEventListener('click', () => {
         const what = b.dataset.dbg;

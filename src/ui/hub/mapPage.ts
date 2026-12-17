@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { MAPS } from '../../data/maps';
 import { missionCode, type MissionDef } from '../../data/missions';
 import { STAGES_PER_MAP } from '../../data/themes';
@@ -113,7 +114,7 @@ export function renderMap(ctx: HubCtx, el: HTMLElement): void {
     const clears = mapClears(m, ctx.data);
     el.querySelector<HTMLElement>('.mp')!.style.cssText = `--mc:${m.theme.color};--mc2:${m.theme.color2}`;
     title.innerHTML = `<span class="sr-orb">${ico(open ? m.theme.icon : 'lock')}</span>
-      <span class="sr-text"><small>Map ${i + 1}/${MAPS.length}</small><b>${open ? m.theme.name : '???'}</b></span>
+      <span class="sr-text"><small>${t('Map')} ${i + 1}/${MAPS.length}</small><b>${open ? m.theme.name : '???'}</b></span>
       ${open ? `<span class="sr-count">${ico('star')}${clears}/${STAGES_PER_MAP}</span>` : ''}`;
     replay(title, 'mp-title-in');
     el.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot) => dot.classList.toggle('is-on', Number(dot.dataset.dot) === i));
@@ -167,11 +168,11 @@ function openStage(ctx: HubCtx, s: MissionDef): void {
     'sheet-stage',
     `<div class="sp" style="--mc:${map.theme.color};--mc2:${map.theme.color2}">
       <span class="sp-orb">${ico(boss ? 'boss' : map.theme.icon)}</span>
-      <small class="sp-where">Map ${map.index + 1} · ${map.theme.name}</small>
+      <small class="sp-where">${t('Map')} ${map.index + 1} · ${map.theme.name}</small>
       <h2 class="sp-name">${s.title}</h2>
-      <span class="sp-tag${boss ? ' is-boss' : ''}">${boss ? `${ico('boss')}Boss stage` : `Stage ${k + 1}/${STAGES_PER_MAP}`}</span>
+      <span class="sp-tag${boss ? ' is-boss' : ''}">${boss ? `${ico('boss')}${t('Boss')}` : `${t('Stage')} ${k + 1}/${STAGES_PER_MAP}`}</span>
       ${stats}
-      <button type="button" class="btn-play sp-play" data-go>${ico('play')}<span>Play</span></button>
+      <button type="button" class="btn-play sp-play" data-go>${ico('play')}<span>${t('Play')}</span></button>
     </div>`,
     (wrap) => {
       wrap.querySelector('[data-go]')?.addEventListener('click', () => {

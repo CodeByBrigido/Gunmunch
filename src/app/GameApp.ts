@@ -1,3 +1,4 @@
+import { setLang, t } from '../i18n';
 import { ENGINE_CONFIG, type UrlOptions } from './config';
 import { OrientationLock } from './OrientationLock';
 import { GameLoop } from '../core/GameLoop';
@@ -99,6 +100,7 @@ export class GameApp {
 
     this.renderer = new CanvasRenderer(ctx, this.viewport);
     this.uiRoot = uiRoot;
+    setLang(this.save.data.settings.lang);
     this.audio = new AudioService(this.save.data.settings);
     this.ads = new SimulatedAds(uiRoot, () => this.save.update((d) => countAd(d)));
 
@@ -147,6 +149,7 @@ export class GameApp {
       onStart: (req) => this.startRun(req),
       onSecretTap: () => this.debug.toggleUnlocked(),
       isDebug: () => this.debug.isUnlocked,
+      onAudio: () => this.audio.apply(this.save.data.settings),
     });
     const notice = this.refreshProfile();
     this.hub.show('battle');
@@ -246,9 +249,9 @@ export class GameApp {
       this.damageFlash.flash(severity * 5);
       this.renderer.shake(4 + Math.min(1, severity * 5) * 5);
     });
-    ev.on('missionEvent', (e) => this.banner.show(e.banner, e.kind === 'boss' ? 'boss' : 'warning'));
-    ev.on('bossPhase', () => this.banner.show('Enraged!', 'boss'));
-    ev.on('bossDefeated', () => this.banner.show('Boss down!', 'good'));
+    ev.on('missionEvent', (e) => this.banner.show(bannerText(e.banner), e.kind === 'boss' ? 'boss' : 'warning'));
+    ev.on('bossPhase', () => this.banner.show(t('Enraged!'), 'boss'));
+    ev.on('bossDefeated', () => this.banner.show(t('Boss down!'), 'good'));
     ev.on('weaponEvolved', (e) => this.banner.show(`${e.name}!`, 'good'));
     ev.on('bombUsed', () => this.renderer.shake(12));
     this.viewRevision = -1;
@@ -297,7 +300,7 @@ export class GameApp {
       const j = Math.floor(rng.next() * (i + 1));
       [pool[i], pool[j]] = [pool[j]!, pool[i]!];
     }
-    const options = pool.slice(0, 8);
+    const options = pool.slice(0, 12);
     if (options.length === 0) return;
     this.joystick.release();
     run.paused = true;
@@ -424,4 +427,10 @@ export class GameApp {
         `screen ${v.cssWidth.toFixed(0)}×${v.cssHeight.toFixed(0)}  dpr ${v.pixelRatio}  lock ${this.lock.rotationDeg}°  seed ${this.options.seed}`,
     );
   }
+}
+
+/** Mission banners are English keys; 'BOSS — name' keeps the boss name. */
+function bannerText(text: string): string {
+  const boss = /^BOSS — (.+)$/.exec(text);
+  return boss ? `${t('Boss').toUpperCase()} — ${boss[1]}` : t(text);
 }

@@ -1,3 +1,4 @@
+import { setLang as applyLang, t as tr } from '../../i18n';
 import { Random } from '../../core/Random';
 import type { MissionDef } from '../../data/missions';
 import { accountXpToNext } from '../../meta/account';
@@ -38,6 +39,8 @@ export interface HubCallbacks {
   onStart: (req: StartRequest) => void;
   onSecretTap: () => void;
   isDebug: () => boolean;
+  /** Audio settings changed in the hub's settings sheet. */
+  onAudio: () => void;
 }
 
 /** What pages get: save access, helpers for sheets, popups and ads. */
@@ -56,6 +59,9 @@ export interface HubCtx {
   start(req: StartRequest): void;
   isDebug(): boolean;
   secretTap(): void;
+  toggleAudio(key: 'music' | 'sfx'): void;
+  /** '' follows the device language. Re-renders every label. */
+  setLanguage(code: string): void;
   /** Linked-account save (simulated cloud), and restoring it. */
   readCloud(): SaveData | null;
   restore(data: SaveData): void;
@@ -137,6 +143,18 @@ export class Hub implements HubCtx {
 
   readCloud(): SaveData | null {
     return this.repo.readCloud();
+  }
+
+  toggleAudio(key: 'music' | 'sfx'): void {
+    this.repo.update((d) => (d.settings[key] = !d.settings[key]));
+    this.cb.onAudio();
+  }
+
+  setLanguage(code: string): void {
+    this.repo.update((d) => (d.settings.lang = code));
+    applyLang(code);
+    this.renderNav();
+    this.refresh();
   }
 
   restore(data: SaveData): void {
@@ -240,8 +258,7 @@ export class Hub implements HubCtx {
       b.type = 'button';
       b.className = `nav-tab is-${t.id}`;
       b.dataset.tab = t.id;
-      b.setAttribute('aria-label', t.label);
-      b.innerHTML = `${ico(t.icon)}<span class="nav-label">${t.label}</span><i class="dot"></i>`;
+      b.innerHTML = `${ico(t.icon)}<span class="nav-label"></span><i class="dot"></i>`;
       b.addEventListener('click', () => {
         if (this.tab !== t.id) this.go(t.id);
       });
@@ -255,6 +272,12 @@ export class Hub implements HubCtx {
     this.nav.style.setProperty('--tab', String(i));
     this.nav.querySelectorAll<HTMLButtonElement>('.nav-tab').forEach((b) => {
       const id = b.dataset.tab as TabId;
+      const label = tr(TABS.find((t) => t.id === id)?.label ?? '');
+      const span = b.querySelector('.nav-label')!;
+      if (span.textContent !== label) {
+        span.textContent = label;
+        b.setAttribute('aria-label', label);
+      }
       b.classList.toggle('is-active', id === this.tab);
       const dot = id === 'battle' ? claimableCount(this.data.quests) > 0 : dots[id];
       b.classList.toggle('has-dot', !!dot && id !== this.tab);
@@ -298,8 +321,8 @@ export class Hub implements HubCtx {
     this.dock.innerHTML = `
       <div class="seg dock-seg" style="--seg:${t === 'gear' ? 0 : 1}">
         <i class="seg-pill"></i>
-        <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>Gear</span>${dots.hero && t !== 'gear' ? '<i class="dot"></i>' : ''}</button>
-        <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>Talents</span>${dots.talents ? '<i class="dot"></i>' : ''}</button>
+        <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>${tr('Gear')}</span>${dots.hero && t !== 'gear' ? '<i class="dot"></i>' : ''}</button>
+        <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>${tr('Talents')}</span>${dots.talents ? '<i class="dot"></i>' : ''}</button>
       </div>`;
     el.innerHTML = `<div class="hero-body is-${t}"></div>`;
     const body = el.querySelector<HTMLElement>('.hero-body')!;

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { UpgradeOption } from '../combat/upgrades/upgradePool';
 import { createIcon } from '../rendering/icons';
 
@@ -7,13 +8,13 @@ const ARM_DELAY_MS = 400;
 function tagFor(o: UpgradeOption): string {
   switch (o.kind) {
     case 'weaponNew':
-      return 'New weapon';
+      return t('New weapon');
     case 'passiveNew':
-      return 'New skill';
+      return t('New skill');
     case 'heal':
-      return 'Recovery';
+      return t('Recovery');
     case 'evolve':
-      return 'Evolve';
+      return t('Evolve');
     default:
       return `Lv ${o.fromLevel} → ${o.toLevel}`;
   }
@@ -44,7 +45,7 @@ export class LevelUpScreen {
   show(options: readonly UpgradeOption[], level: number, onChoose: (index: number) => void): void {
     this.el.innerHTML = `
       <div class="level-up-inner">
-        <h2 id="lu-title">Level up!</h2>
+        <h2 id="lu-title">${t('Level up!')}</h2>
         <p class="level-up-sub">Lv ${level}</p>
         <div class="cards"></div>
       </div>`;

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   canFuse,
   canUpgradeGear,
@@ -16,7 +17,9 @@ import {
 } from '../../meta/gear';
 import { equipGear, fuseGear, unequipGear, upgradeGear } from '../../meta/profile';
 import { heroLook } from '../../meta/heroLook';
-import { gearIco, heroSvg } from '../gearArt';
+import { gearIco } from '../gearArt';
+import { playerSprite } from '../../rendering/sprites';
+import type { SaveData } from '../../persistence/SaveRepository';
 import { fmt, replay } from '../fx';
 import { ico, SLOT_ICON } from '../icons';
 import type { HubCtx } from './Hub';
@@ -50,17 +53,18 @@ export function renderGear(ctx: HubCtx, el: HTMLElement): void {
   const chips = (['all', ...GEAR_SLOTS] as const)
     .map((f) => {
       const n = f === 'all' ? all.length : all.filter((i) => i.slot === f).length;
-      return `<button type="button" class="bag-chip${filter === f ? ' is-on' : ''}" data-filter="${f}" ${n === 0 && f !== 'all' ? 'disabled' : ''}>${f === 'all' ? '<b>All</b>' : ico(SLOT_ICON[f]!)}</button>`;
+      return `<button type="button" class="bag-chip${filter === f ? ' is-on' : ''}" data-filter="${f}" ${n === 0 && f !== 'all' ? 'disabled' : ''}>${f === 'all' ? `<b>${t('All')}</b>` : ico(SLOT_ICON[f]!)}</button>`;
     })
     .join('');
   el.innerHTML = `
     <div class="gear-doll">
       <div class="gear-col">${slot('weapon', 0)}${slot('helmet', 1)}${slot('gloves', 2)}</div>
-      <div class="gear-mid">${heroSvg(heroLook(d))}</div>
+      <div class="gear-mid"><canvas class="hero-top" aria-hidden="true"></canvas></div>
       <div class="gear-col">${slot('armor', 3)}${slot('boots', 4)}${slot('charm', 5)}</div>
     </div>
     <div class="bag-filters">${chips}</div>
     <div class="bag-grid">${bag.length ? bag.map((it, i) => itemCell(it, it.slot, i + 6, false, fusable(it))).join('') : `<button type="button" class="bag-empty" data-shop>${ico('chest')}${ico('shop')}</button>`}</div>`;
+  drawHeroTop(el.querySelector('.hero-top')!, d);
   el.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
     b.addEventListener('click', () => {
       filter = b.dataset.filter as GearSlot | 'all';
@@ -98,7 +102,7 @@ function openItem(ctx: HubCtx, uid: number): void {
     const fuse = up
       ? `<button type="button" class="btn-fuse${fuseOk ? ' is-ready' : ''}" data-fuse ${fuseOk ? '' : 'disabled'} style="--nc:${RARITY_RULES[up].color}">
           <span class="fuse-pips">${Array.from({ length: FUSE_COUNT }, (_, k) => `<i class="${k < have ? 'is-on' : ''}"></i>`).join('')}</span>
-          <b>Fuse</b><small>${have}/${FUSE_COUNT}</small><i class="fuse-to"></i></button>`
+          <b>${t('Fuse')}</b><small>${have}/${FUSE_COUNT}</small><i class="fuse-to"></i></button>`
       : '';
     const body = wrap.querySelector('.sheet-body')!;
     body.innerHTML = `
@@ -107,7 +111,7 @@ function openItem(ctx: HubCtx, uid: number): void {
         <span class="item-lv">Lv ${item.level}/${RARITY_RULES[item.rarity].maxLevel}</span>
       </div>
       <h2 class="item-name" style="color:${RARITY_RULES[item.rarity].color}">${gearName(item)}</h2>
-      <p class="item-slot">${SLOT_DEFS[item.slot].name} · ${item.rarity}</p>
+      <p class="item-slot">${SLOT_DEFS[item.slot].name} · ${t(item.rarity[0]!.toUpperCase() + item.rarity.slice(1))}</p>
       <div class="item-stat"><b>${gearStatText(item)}</b>${can ? `<span class="arrow">→</span><b class="next">${gearStatText(next)}</b>` : ''}</div>
       <p class="item-bonus">${ico('star')}${gearBonusText(item)}</p>
       ${!equipped && current ? `<p class="item-compare">${gearIco(current.slot, current.kind)} ${gearStatText(current)} · ${gearBonusText(current)}</p>` : ''}
@@ -117,7 +121,7 @@ function openItem(ctx: HubCtx, uid: number): void {
             ? `<button type="button" class="btn-upgrade" data-up ${afford ? '' : 'disabled'}>${ico('up')}<span>${ico('coin')}${fmt(cost.gold)}</span><span>${ico('rune')}${cost.runes}</span></button>`
             : `<span class="maxed">MAX</span>`
         }
-        <button type="button" class="btn-equip${equipped ? ' is-on' : ''}" data-eq>${equipped ? ico('check') : ico('armor')}<span>${equipped ? 'Equipped' : 'Equip'}</span></button>
+        <button type="button" class="btn-equip${equipped ? ' is-on' : ''}" data-eq>${equipped ? ico('check') : ico('armor')}<span>${t(equipped ? 'Equipped' : 'Equip')}</span></button>
       </div>
       ${fuse}`;
     body.querySelector('[data-fuse]')?.addEventListener('click', () => {
@@ -146,4 +150,24 @@ function openItem(ctx: HubCtx, uid: number): void {
     });
   };
   ctx.openSheet('sheet-item', '<div class="sheet-body"></div>', render);
+}
+
+/** The hero as seen in a run: top-down, facing up, standing still. */
+function drawHeroTop(canvas: HTMLCanvasElement, d: Readonly<SaveData>): void {
+  const sprite = playerSprite(heroLook(d));
+  const scale = 2.3;
+  const w = sprite.h * scale;
+  const h = sprite.w * scale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  c.scale(dpr, dpr);
+  c.translate(w / 2, h / 2);
+  c.rotate(-Math.PI / 2);
+  c.scale(scale, scale);
+  sprite.draw(c, 0);
 }

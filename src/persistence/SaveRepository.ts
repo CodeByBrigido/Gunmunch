@@ -55,7 +55,8 @@ export interface SaveData {
   /** Debug: every mission and dungeon unlocked. */
   unlockAll: boolean;
   /** Audio toggles (Phase 8). */
-  settings: { music: boolean; sfx: boolean };
+  /** lang '' follows the device language. */
+  settings: { music: boolean; sfx: boolean; lang: string };
   /** Talent tree layout the `talents` levels belong to. */
   talentTree: number;
 }
@@ -90,7 +91,7 @@ export function emptySave(): SaveData {
     profile: { name: 'Player', linked: false, claimed: {}, avatar: 'rookie', seenAvatars: [] },
     selected: '',
     unlockAll: false,
-    settings: { music: true, sfx: true },
+    settings: { music: true, sfx: true, lang: '' },
     talentTree: TALENT_TREE_VERSION,
   };
 }

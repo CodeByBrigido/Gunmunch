@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /** First-run hint, shown only until the first touch anywhere, then removed for good. */
 export class MoveHint {
   private readonly el: HTMLDivElement;
@@ -6,7 +7,7 @@ export class MoveHint {
   constructor(root: HTMLElement) {
     this.el = document.createElement('div');
     this.el.className = 'move-hint';
-    this.el.textContent = 'Touch and drag anywhere to move';
+    this.el.textContent = t('Touch and drag anywhere to move');
     root.appendChild(this.el);
     // Capture phase on the window: no element (UI or game) can swallow the first touch.
     window.addEventListener('pointerdown', this.dismiss, { capture: true });

@@ -146,6 +146,16 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - Dungeon unlocks at 1-4 / 2-5 / 3-6; the start wheel opens 3 s in.
 - Android back button, pause audio switches, character portraits and framed skill icons.
 
+
+### Phase 8.1 — Languages, settings, dungeon confirm, crate odds
+
+- `src/i18n`: 15 languages, English text as key, English fallback, device language on first start, `settings.lang` in the save.
+- Settings sheet from the Battle lobby (above ranking): music, sound effects, language.
+- Dungeon cards: one button with tries left (n/total); confirm modal with level, reward, keys and Enter.
+- Gear tab hero: static top-down sprite render.
+- Roulette: 12 thin strips, icon + two-word label, random skills each run.
+- Shop: crate odds modal (per crate and "at least one in N"); Mythic only from fusion.
+
 ### After that
 Audio (per-skill sounds, per-map music, lobby music), evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
 

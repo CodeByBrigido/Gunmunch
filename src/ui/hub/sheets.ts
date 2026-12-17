@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Bundle } from '../../meta/bundle';
 import { activeEvent, EVENTS, eventTimeLeft, nextEvent } from '../../meta/events';
 import { claimQuest } from '../../meta/profile';
@@ -44,7 +45,7 @@ export function openQuests(ctx: HubCtx): void {
             </div>
             <div class="quest-side">
               <div class="quest-reward">${bundleChips(q.reward)}</div>
-              ${p.claimed ? `<span class="quest-check">${ico('check')}</span>` : `<button type="button" class="btn-claim" data-claim="${q.id}" ${done ? '' : 'disabled'}>Claim</button>`}
+              ${p.claimed ? `<span class="quest-check">${ico('check')}</span>` : `<button type="button" class="btn-claim" data-claim="${q.id}" ${done ? '' : 'disabled'}>${t('Claim')}</button>`}
             </div>
           </li>`;
       })
@@ -52,8 +53,8 @@ export function openQuests(ctx: HubCtx): void {
     const section = wrap.querySelector('.sheet-body')!;
     section.innerHTML = `
       <div class="seg">
-        <button type="button" class="${weekly ? '' : 'is-on'}" data-qt="daily">Daily</button>
-        <button type="button" class="${weekly ? 'is-on' : ''}" data-qt="weekly">Weekly</button>
+        <button type="button" class="${weekly ? '' : 'is-on'}" data-qt="daily">${t('Daily')}</button>
+        <button type="button" class="${weekly ? 'is-on' : ''}" data-qt="weekly">${t('Weekly')}</button>
       </div>
       <p class="sheet-timer">${ico('clock')}${formatCountdown(left)}</p>
       <ul class="quest-list">${rows}</ul>`;
@@ -73,7 +74,7 @@ export function openQuests(ctx: HubCtx): void {
       }),
     );
   };
-  ctx.openSheet('sheet-quests', `<h2 class="sheet-title">${ico('quests')}Quests</h2><div class="sheet-body"></div>`, render);
+  ctx.openSheet('sheet-quests', `<h2 class="sheet-title">${ico('quests')}${t('Quests')}</h2><div class="sheet-body"></div>`, render);
 }
 
 /** Claimable first, then in progress, then claimed. */
@@ -134,7 +135,7 @@ export function openRanking(ctx: HubCtx): void {
     .join('');
   ctx.openSheet(
     'sheet-ranking',
-    `<h2 class="sheet-title">${ico('trophy')}Weekly ranking</h2>
+    `<h2 class="sheet-title">${ico('trophy')}${t('Weekly ranking')}</h2>
      <div class="sheet-body">
        <div class="rank-head">
          <span>${ico('clock')}${formatCountdown(msToNextWeek())}</span>

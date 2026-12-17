@@ -21,6 +21,8 @@ const ICONS: Record<string, string> = {
   t_gold: `<ellipse cx="12" cy="17" rx="8" ry="3.5" fill="#b97a26" ${S}/><ellipse cx="12" cy="14" rx="8" ry="3.5" fill="#f0bb52" ${S}/><ellipse cx="12" cy="10" rx="8" ry="3.5" fill="#f0bb52" ${S}/><path d="M9 9.5h6" stroke="#fff3c4" stroke-width="1.4" stroke-linecap="round"/>`,
   t_apex: `<path d="M12 1.5l3 5.5 6 1-4.3 4.3 1 6.2L12 15.6 6.3 18.5l1-6.2L3 8l6-1z" fill="#ffd45e" ${S}/><circle cx="12" cy="10.5" r="3" fill="#e8574b" ${S}/><path d="M5 21h14" stroke="#ffd45e" stroke-width="2.4" stroke-linecap="round"/>`,
 
+  cog: `<path d="M10.3 2h3.4l.6 2.7 2 .9 2.4-1.5 2.4 2.4-1.5 2.4.9 2 2.7.6v3.4l-2.7.6-.9 2 1.5 2.4-2.4 2.4-2.4-1.5-2 .9-.6 2.7h-3.4l-.6-2.7-2-.9-2.4 1.5-2.4-2.4 1.5-2.4-.9-2L2 13.7v-3.4l2.7-.6.9-2-1.5-2.4 2.4-2.4 2.4 1.5 2-.9z" fill="#c9d6dc" ${S}/><circle cx="12" cy="12" r="3.6" fill="#3a4f59" ${S}/>`,
+  globe: `<circle cx="12" cy="12" r="9.5" fill="#5aa8e6" ${S}/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19M4.5 7h15M4.5 17h15" fill="none" stroke="#e0f2ff" stroke-width="1.3"/>`,
   coin: `<circle cx="12" cy="12" r="9" fill="#f0bb52" ${S}/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#b97a26" stroke-width="1.6"/><path d="M9.5 8.5l2.5-1 2.5 1" fill="none" stroke="#fff3c4" stroke-width="1.4" stroke-linecap="round"/>`,
   gem: `<path d="M6 4h12l4 6-10 11L2 10z" fill="#5fd0a8" ${S}/><path d="M2 10h20M8.5 4L12 10l3.5-6M12 10v11" fill="none" stroke="#2c7d61" stroke-width="1.2"/><path d="M6.5 6l-1.6 3" stroke="#d6fff0" stroke-width="1.4" stroke-linecap="round"/>`,
   rune: `<path d="M12 2l8 5v10l-8 5-8-5V7z" fill="#5aa8e6" ${S}/><path d="M12 6v12M8.5 9.5L12 12l3.5-2.5M9 15l3 2 3-2" fill="none" stroke="#e0f2ff" stroke-width="1.6" stroke-linecap="round"/>`,
@@ -53,7 +55,7 @@ const ICONS: Record<string, string> = {
   charm: `<path d="M12 3v3" stroke="${O}" stroke-width="1.6"/><circle cx="12" cy="4" r="1.6" fill="none" stroke="${O}" stroke-width="1.4"/><path d="M12 6l6 6-6 9-6-9z" fill="#b071e8" ${S}/><path d="M12 6v15M6 12h12" stroke="#e5ccff" stroke-width="1.2"/>`,
   magnet: `<path d="M5 4h4v8a3 3 0 006 0V4h4v8a7 7 0 01-14 0z" fill="#d95f54" ${S}/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#e8eef0" ${S}/>`,
   up: `<path d="M12 3l8 9h-5v9H9v-9H4z" fill="#72c4a0" ${S}/>`,
-  key: `<circle cx="8" cy="12" r="4.5" fill="#ffd45e" ${S}/><path d="M12 12h9v3M18 12v2.5" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="12" r="1.5" fill="${O}"/>`,
+  key: `<path d="M11 10.2h10.2v3.6h-1.6v2.6h-3v-2.6H11z" fill="#ffd45e" ${S}/><circle cx="7.5" cy="12" r="5" fill="#ffd45e" ${S}/><circle cx="7.5" cy="12" r="1.8" fill="${O}"/>`,
   clock: `<circle cx="12" cy="12" r="9" fill="#f4ead2" ${S}/><path d="M12 7v5l3.5 2" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`,
   back: `<path d="M15 4l-8 8 8 8" fill="none" stroke="#f4ead2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
   user: `<circle cx="12" cy="8.5" r="4.5" fill="#d99c43" ${S}/><path d="M3.5 21a8.5 8.5 0 0117 0z" fill="#3f6a78" ${S}/>`,

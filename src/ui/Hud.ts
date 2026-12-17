@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { MissionEvent } from '../data/missions';
 import type { RunState } from '../game/RunState';
 import { createIcon } from '../rendering/icons';
@@ -31,7 +32,7 @@ export class Hud {
       <div class="hud-row">
         <span class="hud-level">Lv <b data-l></b></span>
         <span class="hud-time" data-t></span>
-        <span class="hud-stat"><span class="hud-label">Kills</span> <b data-k></b></span>
+        <span class="hud-stat"><span class="hud-label" data-kl>Kills</span> <b data-k></b></span>
       </div>
       <div class="hud-objective" hidden><span class="hud-objective-dot" aria-hidden="true"></span><span data-o></span></div>
       <div class="hud-boss" hidden>
@@ -142,7 +143,7 @@ export class Hud {
       }
     } else {
       const cue = missionCue(upcoming, s.time);
-      if (cue.kind === 'warning') warning = cue.text;
+      if (cue.kind === 'warning') warning = t(cue.text);
       else if (cue.kind === 'countdown') objective = cue.text;
     }
     if (warning !== this.last.warning) {
@@ -161,6 +162,8 @@ export class Hud {
   }
 
   reset(): void {
+    const kl = this.killsEl.closest('.hud-stat')?.querySelector('[data-kl]');
+    if (kl) kl.textContent = t('Kills');
     this.last = { time: -1, kills: -1, level: -1, xpPct: -1, build: '', objective: '', bossPct: -1, phase: 0, warning: '' };
   }
 }

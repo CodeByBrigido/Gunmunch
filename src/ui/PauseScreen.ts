@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { AudioSettings } from '../audio/AudioService';
 import { ico } from './icons';
 
@@ -28,14 +29,14 @@ export class PauseScreen {
   show(): void {
     this.el.innerHTML = `
       <div class="panel">
-        <h2 id="pause-title">Paused</h2>
+        <h2 id="pause-title">${t('Paused')}</h2>
         <div class="pause-audio">
-          <button type="button" class="audio-toggle" data-audio="music" aria-label="Music">${ico('music')}<i class="audio-slash"></i></button>
-          <button type="button" class="audio-toggle" data-audio="sfx" aria-label="Sound effects">${ico('sound')}<i class="audio-slash"></i></button>
+          <button type="button" class="audio-toggle" data-audio="music" aria-label="${t('Music')}">${ico('music')}<i class="audio-slash"></i></button>
+          <button type="button" class="audio-toggle" data-audio="sfx" aria-label="${t('Sound effects')}">${ico('sound')}<i class="audio-slash"></i></button>
         </div>
-        <button type="button" class="btn-primary" data-resume>Resume</button>
-        <button type="button" class="btn-secondary" data-restart>Restart mission</button>
-        <button type="button" class="btn-secondary btn-danger" data-quit>Quit mission</button>
+        <button type="button" class="btn-primary" data-resume>${t('Resume')}</button>
+        <button type="button" class="btn-secondary" data-restart>${t('Restart mission')}</button>
+        <button type="button" class="btn-secondary btn-danger" data-quit>${t('Quit mission')}</button>
       </div>`;
     const sync = (): void => {
       const a = this.audio.get();

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Random } from '../core/Random';
 import type { UpgradeOption } from '../combat/upgrades/upgradePool';
 import { createIcon } from '../rendering/icons';
@@ -5,7 +6,7 @@ import type { AdService } from './AdPlayer';
 import { ico } from './icons';
 
 const SPIN_MS = 2600;
-const COLORS = ['#2a4552', '#22394a'];
+const COLORS = ['#2e4c5a', '#243d4b', '#1d3240'];
 
 /**
  * Start-of-run wheel: spins over the starting skills and lands on one.
@@ -38,7 +39,10 @@ export class RouletteScreen {
   show(options: readonly UpgradeOption[], rng: Random, onDone: (pick: UpgradeOption) => void): void {
     const n = options.length;
     const seg = 360 / n;
-    const stops = options.map((_, i) => `${COLORS[i % 2]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+    // Thin strips: alternating tones with a dark seam between each.
+    const stops = options
+      .map((_, i) => `${COLORS[i % (n % 3 === 0 ? 3 : 2)]} ${i * seg}deg ${(i + 1) * seg - 0.8}deg, #0e1a20 ${(i + 1) * seg - 0.8}deg ${(i + 1) * seg}deg`)
+      .join(',');
     this.el.innerHTML = `
       <div class="wheel-wrap">
         <div class="wheel-pointer"></div>
@@ -47,23 +51,23 @@ export class RouletteScreen {
       </div>
       <div class="wheel-result"></div>
       <div class="wheel-actions">
-        <button type="button" class="btn-respin" data-respin hidden>${ico('video')}<b>Spin again</b></button>
+        <button type="button" class="btn-respin" data-respin hidden>${ico('video')}<b>${t('Spin again')}</b></button>
         <button type="button" class="btn-go" data-go hidden>${ico('play')}</button>
       </div>`;
     const wheel = this.el.querySelector<HTMLDivElement>('.wheel')!;
+    // Each strip reads from the rim toward the hub: icon, then a two-word name.
     options.forEach((o, i) => {
       const slot = document.createElement('div');
       slot.className = 'wheel-slot';
       slot.style.transform = `rotate(${(i + 0.5) * seg}deg)`;
-      const inner = document.createElement('div');
-      inner.className = 'wheel-icon';
-      inner.style.transform = `rotate(${-(i + 0.5) * seg}deg)`;
-      inner.appendChild(createIcon(o.id, 36));
+      const strip = document.createElement('div');
+      strip.className = 'wheel-strip';
+      strip.appendChild(createIcon(o.id, 30));
       const label = document.createElement('span');
       label.className = 'wheel-label';
-      label.textContent = o.title;
-      inner.appendChild(label);
-      slot.appendChild(inner);
+      label.textContent = o.title.split(' ').slice(0, 2).join(' ');
+      strip.appendChild(label);
+      slot.appendChild(strip);
       wheel.appendChild(slot);
     });
     this.angle = 0;
