@@ -1,3 +1,4 @@
+import type { EffectKind } from '../entities/Effect';
 import type { RunState } from '../RunState';
 
 export function spawnPuff(state: RunState, x: number, y: number, size: number): void {
@@ -8,6 +9,15 @@ export function spawnPuff(state: RunState, x: number, y: number, size: number): 
 /** Expanding ring (bomb pickup). Follows nothing; purely visual. */
 export function spawnShockwave(state: RunState, x: number, y: number, size: number): void {
   state.effects.acquire()?.reset(x, y, size, 0.45, 'shockwave');
+}
+
+/** Any effect kind; line kinds pass the end point too. */
+export function spawnEffect(state: RunState, kind: EffectKind, x: number, y: number, size: number, duration: number, x2 = x, y2 = y): void {
+  const fx = state.effects.acquire();
+  if (!fx) return;
+  fx.reset(x, y, size, duration, kind);
+  fx.x2 = x2;
+  fx.y2 = y2;
 }
 
 export function updateEffects(state: RunState, dt: number): void {

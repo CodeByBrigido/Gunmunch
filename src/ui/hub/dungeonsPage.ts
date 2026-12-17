@@ -3,7 +3,6 @@ import { missionCode } from '../../data/missions';
 import { DUNGEON_RULES, DUNGEONS } from '../../meta/dungeons';
 import { addVideoKey, canWatchForKey, dungeonKeysLeft, dungeonStage, dungeonUnlocked } from '../../meta/profile';
 import { formatCountdown, msToNextDay } from '../../meta/time';
-import { formatTime } from '../format';
 import { ico } from '../icons';
 import type { HubCtx } from './Hub';
 import { bundleChips } from './sheets';
@@ -13,7 +12,6 @@ const PURPOSE: Record<string, string> = { goldVault: 'Gold farm', runeMine: 'Run
 
 export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
   const d = ctx.data;
-  const survive = formatTime(DUNGEON_RULES.surviveTime);
   const cards = DUNGEONS.map((dg, i) => {
     const open = dungeonUnlocked(d, dg);
     const keys = dungeonKeysLeft(d, dg);
@@ -22,9 +20,9 @@ export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
     const pips = Array.from({ length: total }, (_, k) => `<i class="${k < keys ? 'is-on' : ''}">${ico('key')}</i>`).join('');
     const unlockBy = findMission(dg.unlockMission);
     const action = !open
-      ? `<span class="dg-btn is-locked">${ico('lock')}<span>Clear ${unlockBy ? missionCode(unlockBy) : ''}</span></span>`
+      ? `<span class="dg-btn is-locked">${ico('lock')}<span>${unlockBy ? missionCode(unlockBy) : ''}</span></span>`
       : keys > 0
-        ? `<button type="button" class="dg-btn is-go" data-enter="${dg.id}">${ico('play')}<span>Enter</span><small>−1${ico('key')}</small></button>`
+        ? `<button type="button" class="dg-btn is-go" data-enter="${dg.id}">${ico('play')}<small>−1${ico('key')}</small></button>`
         : canWatchForKey(d, dg)
           ? `<button type="button" class="dg-btn is-video" data-key="${dg.id}">${ico('video')}<span>+1</span>${ico('key')}</button>`
           : `<span class="dg-btn is-wait">${ico('clock')}<span>${formatCountdown(msToNextDay())}</span></span>`;
@@ -39,22 +37,17 @@ export function renderDungeons(ctx: HubCtx, el: HTMLElement): void {
           ${open ? `<span class="dg-lv"><small>Lv</small><b>${stage}</b></span>` : ''}
         </div>
         <div class="dg-row">
-          <span class="dg-label">${ico('gift')}</span>
-          <span class="dg-reward">${bundleChips(dg.reward(stage))}</span>
-          ${open ? `<span class="dg-keys">${pips}</span>` : ''}
+          <span class="dg-reward">${ico('gift')}${bundleChips(dg.reward(stage))}</span>
+          ${action}
         </div>
-        ${action}
+        ${open ? `<span class="dg-keys">${pips}</span>` : ''}
       </article>`;
   }).join('');
   el.innerHTML = `
     <h2 class="page-title">${ico('door')}Dungeons<span class="page-sub">${ico('key')}${ico('clock')}${formatCountdown(msToNextDay())}</span></h2>
-    <div class="dg-how">
-      <span>${ico('key')}<small>Use a key</small></span><i>›</i>
-      <span>${ico('clock')}<small>Survive ${survive}</small></span><i>›</i>
-      <span>${ico('gift')}<small>Get loot</small></span><i>›</i>
-      <span>${ico('up')}<small>Level up</small></span>
-    </div>
-    <div class="dg-list">${cards}</div>`;
+    <div class="dg-list">${cards}
+      <article class="dg-soon" style="--i:${DUNGEONS.length}">${ico('door')}<b>More dungeons coming soon</b></article>
+    </div>`;
 
   el.querySelectorAll<HTMLButtonElement>('[data-enter]').forEach((b) =>
     b.addEventListener('click', () => {

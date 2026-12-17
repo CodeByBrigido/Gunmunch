@@ -33,7 +33,7 @@ import { RANKING_SIZE, weeklyBoard } from '../src/meta/ranking';
 import { SHOP } from '../src/meta/shop';
 import { TALENTS, talentState } from '../src/meta/talents';
 import { dayKey, weekKey } from '../src/meta/time';
-import { emptySave } from '../src/persistence/SaveRepository';
+import { emptySave, migrate } from '../src/persistence/SaveRepository';
 
 const NOW = new Date(2026, 11, 16, 12, 0, 0);
 const rng = (): Random => new Random(3);
@@ -100,7 +100,7 @@ describe('gear', () => {
     expect(gearValue({ slot: 'weapon', rarity: 'epic', level: 1 })).toBeGreaterThan(gearValue({ slot: 'weapon', rarity: 'common', level: 5 }));
     const s = emptySave();
     const mods = gearModifiers(s.gear.items, s.gear.equipped);
-    expect(mods.map((m) => m.stat).sort()).toEqual(['damage', 'maxHp']);
+    expect(mods.map((m) => m.stat).sort()).toEqual(['attack', 'damage', 'defense', 'maxHp']);
     const run = new Run(missionRunConfig(1, dungeonMission(DUNGEONS[0]!, 1), false, playerModifiers(s)));
     expect(run.state.player.maxHp).toBe(80 + 10);
   });
@@ -133,8 +133,35 @@ describe('talents', () => {
     s.wallet.gold = 100_000;
     expect(upgradeTalent(s, 'sharpRounds')).toBe(true);
     expect(talentState(t1, s.talents, 1)).toBe('locked');
-    expect(talentState(t1, s.talents, 3)).toBe('open');
+    expect(talentState(t1, s.talents, 2)).toBe('open');
     expect(playerModifiers(s).some((m) => m.source === 'talent:sharpRounds')).toBe(true);
+  });
+
+  it('converging nodes need every parent', () => {
+    const s = emptySave();
+    s.wallet.gold = 100_000;
+    s.account.level = 30;
+    const keen = TALENTS.find((t) => t.id === 'keenEye')!;
+    expect(keen.parents).toEqual(['sharpRounds', 'toughness']);
+    upgradeTalent(s, 'sharpRounds');
+    expect(talentState(keen, s.talents, 30)).toBe('locked');
+    upgradeTalent(s, 'toughness');
+    expect(talentState(keen, s.talents, 30)).toBe('open');
+  });
+
+  it('tree rows alternate 2-3-2-4 and every parent sits one row up', () => {
+    const widths = Array.from({ length: 10 }, (_, r) => TALENTS.filter((t) => t.row === r).length);
+    expect(widths.slice(0, 4)).toEqual([2, 3, 2, 4]);
+    for (const t of TALENTS) for (const p of t.parents) expect(TALENTS.find((x) => x.id === p)!.row).toBe(t.row - 1);
+  });
+
+  it('an old-tree save is reset with its gold refunded', () => {
+    const raw = { ...emptySave(), talents: { sharpRounds: 2, bulwark: 1 } } as Record<string, unknown>;
+    delete raw.talentTree;
+    const gold = (raw.wallet as { gold: number }).gold;
+    const out = migrate(raw);
+    expect(out.talents).toEqual({});
+    expect(out.wallet.gold).toBe(gold + 80 + Math.round(80 * 2 ** 1.35) + 320);
   });
 });
 
@@ -173,9 +200,11 @@ describe('dungeons', () => {
     const s = emptySave();
     refreshProfile(s, NOW);
     const d = DUNGEONS[0]!;
+    expect(d.unlockMission).toBe('city-04');
     expect(dungeonUnlocked(s, d)).toBe(false);
-    applyRun(s, report(), runRewards(s, report(), NOW), 1, rng());
+    s.missions['city-04'] = { clears: 1, challengeClears: 0, bestTime: 0, bestKills: 0 };
     expect(dungeonUnlocked(s, d)).toBe(true);
+    expect(DUNGEONS.map((x) => x.unlockMission)).toEqual(['city-04', 'swamp-05', 'desert-06']);
     expect(dungeonKeysLeft(s, d)).toBe(DUNGEON_RULES.keysPerDay);
     s.dungeons.used[d.id] = 2;
     expect(dungeonKeysLeft(s, d)).toBe(0);

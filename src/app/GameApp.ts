@@ -27,6 +27,8 @@ import { MoveHint } from '../ui/MoveHint';
 import { PauseScreen } from '../ui/PauseScreen';
 import { ResultsScreen, type ResultsInfo } from '../ui/ResultsScreen';
 import { RouletteScreen } from '../ui/RouletteScreen';
+import { heroLook } from '../meta/heroLook';
+import { AudioService } from '../audio/AudioService';
 
 /** What the last finished run paid, kept so the ×2 video can add it again. */
 interface Payout {
@@ -40,6 +42,9 @@ interface Payout {
  * the hub and in-run UI, and owns the loop. Gameplay logic lives in
  * src/game and src/combat; meta progression in src/meta.
  */
+/** Seconds of play before the start wheel opens. */
+const ROULETTE_DELAY = 3;
+
 export class GameApp {
   private readonly viewport: Viewport;
   private readonly loop: GameLoop;
@@ -51,6 +56,9 @@ export class GameApp {
   private readonly pauseScreen: PauseScreen;
   private readonly levelUp: LevelUpScreen;
   private readonly roulette: RouletteScreen;
+  readonly audio: AudioService;
+  /** True until the start wheel has opened for the current run. */
+  private rouletteDue = false;
   private readonly damageFlash: DamageFlash;
   private readonly banner: Banner;
   private readonly hub: Hub;
@@ -91,6 +99,7 @@ export class GameApp {
 
     this.renderer = new CanvasRenderer(ctx, this.viewport);
     this.uiRoot = uiRoot;
+    this.audio = new AudioService(this.save.data.settings);
     this.ads = new SimulatedAds(uiRoot, () => this.save.update((d) => countAd(d)));
 
     this.damageFlash = new DamageFlash(uiRoot);
@@ -107,6 +116,13 @@ export class GameApp {
       () => this.resume(),
       () => this.restart(true),
       () => this.showHub(),
+      {
+        get: () => this.save.data.settings,
+        toggle: (key) => {
+          this.save.update((d) => (d.settings[key] = !d.settings[key]));
+          this.audio.apply(this.save.data.settings);
+        },
+      },
     );
     this.run = this.createRun();
     this.run.paused = true;
@@ -120,6 +136,7 @@ export class GameApp {
       },
       () => this.run.debugSkip(30),
       () => this.run.debugEvolve(),
+      () => this.run.debugAddWeapon(),
     );
     this.results = new ResultsScreen(
       uiRoot,
@@ -142,6 +159,14 @@ export class GameApp {
       ENGINE_CONFIG.maxStepsPerFrame,
     );
 
+    // Android back button: keep one history entry to swallow it. In the hub it
+    // closes any sheet and returns to Battle; during a run it pauses.
+    history.pushState({ gunmunch: true }, '');
+    window.addEventListener('popstate', () => {
+      history.pushState({ gunmunch: true }, '');
+      this.onBack();
+    });
+
     document.addEventListener('visibilitychange', () => {
       // Never simulate in the background; coming back shows the pause screen
       // so the player isn't dropped straight into the action.
@@ -155,6 +180,17 @@ export class GameApp {
         this.hub.refresh();
       }
     });
+  }
+
+  private onBack(): void {
+    if (this.hub.isOpen) {
+      this.hub.closeSheet();
+      this.hub.go('battle');
+      return;
+    }
+    if (this.levelUp.isOpen || this.roulette.isOpen || this.resultsShown) return;
+    if (this.pauseScreen.isOpen) this.resume();
+    else this.pause();
   }
 
   start(): void {
@@ -203,6 +239,7 @@ export class GameApp {
     const seed = hashString(`${this.options.seed}#${this.runCount++}`);
     const challenge = this.request.kind === 'mission' && this.request.challenge;
     const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data)));
+    this.renderer.setHeroLook(heroLook(this.save.data));
     const ev = run.state.events;
     ev.on('playerDamaged', ({ amount }) => {
       const severity = amount / run.state.player.maxHp;
@@ -237,7 +274,8 @@ export class GameApp {
       this.save.update((d) => (d.dungeons.used[r.dungeon.id] = (d.dungeons.used[r.dungeon.id] ?? 0) + 1));
     }
     this.run = this.createRun();
-    this.run.paused = true;
+    this.run.paused = false;
+    this.rouletteDue = true;
     this.resultsShown = false;
     this.payout = null;
     this.hud.reset();
@@ -245,15 +283,28 @@ export class GameApp {
     this.joystick.release();
     this.syncViewSize();
     if (!document.hidden) this.loop.start();
-    // Starting skill: any new weapon or new passive.
-    const options = buildCandidates(buildSnapshot(this.run.state)).filter((o) => o.kind === 'weaponNew' || o.kind === 'passiveNew');
+    // The move hint appears on the first run only, until the first touch.
+    this.hint ??= new MoveHint(this.uiRoot);
+  }
+
+  /** Start-of-run wheel, 3 s into the run: 8 random new weapons or passives. */
+  private openRoulette(): void {
+    this.rouletteDue = false;
     const run = this.run;
-    this.roulette.show(options, run.state.rng.upgrades, (pick) => {
+    const rng = run.state.rng.upgrades;
+    const pool = buildCandidates(buildSnapshot(run.state)).filter((o) => o.kind === 'weaponNew' || o.kind === 'passiveNew');
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng.next() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    const options = pool.slice(0, 8);
+    if (options.length === 0) return;
+    this.joystick.release();
+    run.paused = true;
+    this.roulette.show(options, rng, (pick) => {
       if (this.run !== run) return;
       applyUpgrade(run.state, pick);
       run.paused = false;
-      // The move hint appears on the first run only, until the first touch.
-      this.hint ??= new MoveHint(this.uiRoot);
     });
   }
 
@@ -297,7 +348,7 @@ export class GameApp {
     const s = this.run.state;
     if (this.run.paused || s.outcome !== 'running' || s.offer) return;
     this.run.paused = true;
-    this.pauseScreen.show(s);
+    this.pauseScreen.show();
   }
 
   private resume(): void {
@@ -313,6 +364,7 @@ export class GameApp {
     this.updateMs += (performance.now() - t0 - this.updateMs) * 0.05;
 
     const s = this.run.state;
+    if (this.rouletteDue && s.time >= ROULETTE_DELAY && s.outcome === 'running' && !s.offer && !this.run.paused) this.openRoulette();
     if (s.outcome !== 'running' && !this.resultsShown) {
       this.resultsShown = true;
       this.joystick.release();

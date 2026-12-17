@@ -14,7 +14,84 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 6 — Hub and permanent progression | ✅ Done |
 | 6.1 — Maps, Hero tab, fusion, profile | ✅ Done — approved |
 | 7 — Evolutions, balance, hub clarity | ✅ Done |
-| 7.1 — Map pager, standard type scale | ✅ Done — awaiting approval |
+| 7.1 — Map pager, standard type scale | ✅ Done |
+| 8 — New skills, talent tree, gear kinds, art pass | ✅ Done — awaiting approval |
+
+---
+
+## Phase 8 — New skills, talent tree, gear kinds, art pass ✅
+
+**New combat stats** (`StatBlock`): Crit (5% base), Crit DMG (×1.5 base), Defense (damage blocked, capped at 60%), ATK (flat damage added to every hit) and XP gain. Crits and ATK are applied in `damageEnemy`, Defense in `damagePlayer`, XP gain when a crystal is collected.
+
+**10 new skills** (`src/data/weapons.ts`, behaviours in `src/combat/weapons/behaviors/extra.ts`, visuals in `src/rendering/weaponFx.ts`). Each has 5 levels:
+- **Laser Beam**: a beam that burns every enemy on a line. It stops at obstacles.
+- **Volatile Core**: killed enemies explode. Chain kills blow up on the next tick.
+- **Static Field**: a pulsing field that damages enemies around you.
+- **Attack Drones**: drones orbit you and shoot from their own position.
+- **Chain Spark**: lightning that jumps between enemies.
+- **Boomerang Disc**: flies out, then comes back to you, cutting through enemies both ways.
+- **Proximity Mines**: arm after 0.35 s and blow up when an enemy steps close.
+- **Frost Nova**: a burst that damages enemies and slows them 50% (bosses are not slowed).
+- **Missile Pod**: missiles launch sideways, home in and explode.
+- **Thunder Call**: strikes random enemies on screen.
+
+These skills needed new effect kinds (beam, bolt, blast, strike, frost) and projectile modes (boomerang, mine, missile). Shared code: an `explode()` helper and a per-tick kill queue. Every skill icon now sits on a framed badge: gold for evolved weapons, purple for weapons, blue for passives.
+
+**Run start and level-up:**
+- The start wheel opens 3 s into the run, while you already move and fight. It shows 8 random options, each with its name on the wheel.
+- The level-up cards are centred on screen.
+
+**Talent tree** (`src/meta/talents.ts`):
+- One tree of 26 nodes. Rows are 2-3-2-4-3-2-4-3-2-1 nodes wide.
+- A node with two parents opens only when both have a level.
+- Stats spread over the nodes: DMG, ATK, Crit, Crit DMG, ATK Rate, HP (flat and %), Regen, Defense, Speed, XP, Pickup and Gold. The last node, Apex, is the capstone.
+- Each row needs an account level (1 → 18).
+- On screen, links light up as paths open, and node colour shows the type: offense red, defense blue, utility green.
+- Saves from the old 3-branch tree are reset and refund every gold coin spent (`talentTree` save field).
+
+**Gear:**
+- Every slot has **6 kinds**, so 36 models in all, each with its own icon (`src/ui/gearArt.ts`). Items are named after rarity and kind, e.g. "Solar Railgun".
+- Each kind adds a small bonus stat that grows with rarity, shown in gold on the item sheet.
+- Old items get a stable kind from their uid.
+- The Gear tab dropped the stat strip and the "Bag" title.
+- A front-facing hero in the middle wears what is equipped: the weapon in hand, armour body, helmet, gloves, boots, and the charm as a glow.
+- In a run the operative sprite takes the same colours and shapes: jacket, helmet, gun shape, gloves, boots, and a charm gem.
+
+**Dungeons:**
+- The "how it works" strip is gone.
+- The play button sits on the reward row, with the keys under it.
+- Unlocks: Gold Vault after clearing 1-4, Rune Mine after 2-5, Armory after 3-6.
+- A "More dungeons coming soon" card closes the list.
+
+**Battle tab:**
+- The "Boss in N" / best-time line is removed.
+- Play is 52 px tall, so the button fits on small phones.
+
+**Android back button:**
+- In the hub it closes any open sheet and goes to the Battle tab.
+- In a run it pauses, or resumes if the game is already paused.
+- How it works: one history entry is kept to catch the back press.
+
+**Pause:**
+- The stage line and the build list are removed.
+- Two round switches turn **music** and **sound effects** on and off. Both are saved (`settings`).
+- `src/audio/AudioService.ts` is the single place future sounds will go through (one effect per skill, hits, damage taken, one track per map and one for the lobby), so the switches already cover them.
+
+**Profile icons:**
+- The 18 icons are now character portraits drawn from parts (`src/ui/portraits.ts`): skin, headgear (helmet, hood, horns, crown, goggles, top hat, halo…), eyes (visor, glowing, patch, shades), outfit and extras (scar, beard, medal, scarf).
+- They sit on a medallion with rays.
+
+**Debug:** a **W+** button (in a run, with debug on) adds the next skill you don't have, past the slot limit.
+
+**Verification:**
+- `npm run check`: tsc, lint and 179 tests. The new tests cover every new skill, chill, death blasts, converging talents, the row shape and the refund of old talents.
+- Both builds pass.
+- Playwright on Pixel 7, no console errors: Gear with hero, item sheet, talent tree, Dungeons, Icons, back button → Battle, the wheel at 3 s, pause switches, a run with 13 skills.
+
+### Known limitations
+- No sound yet. The switches are saved, but nothing plays.
+- The new skills have no evolutions yet.
+- Kind bonuses and talent values are first-pass numbers.
 
 ---
 

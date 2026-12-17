@@ -1,3 +1,4 @@
+import { oldTreeRefund, TALENT_TREE_VERSION } from '../meta/talents';
 import type { GearItem, GearSlot } from '../meta/gear';
 import type { DungeonId } from '../meta/dungeons';
 import type { QuestBook } from '../meta/quests';
@@ -53,6 +54,10 @@ export interface SaveData {
   selected: string;
   /** Debug: every mission and dungeon unlocked. */
   unlockAll: boolean;
+  /** Audio toggles (Phase 8). */
+  settings: { music: boolean; sfx: boolean };
+  /** Talent tree layout the `talents` levels belong to. */
+  talentTree: number;
 }
 
 /** Minimal storage interface (localStorage, or memory when it's blocked). */
@@ -70,8 +75,8 @@ export function emptySave(): SaveData {
     account: { level: 1, xp: 0 },
     gear: {
       items: [
-        { uid: 1, slot: 'weapon', rarity: 'common', level: 1 },
-        { uid: 2, slot: 'armor', rarity: 'common', level: 1 },
+        { uid: 1, slot: 'weapon', rarity: 'common', level: 1, kind: 0 },
+        { uid: 2, slot: 'armor', rarity: 'common', level: 1, kind: 0 },
       ],
       equipped: { weapon: 1, armor: 2 },
       nextUid: 3,
@@ -85,6 +90,8 @@ export function emptySave(): SaveData {
     profile: { name: 'Player', linked: false, claimed: {}, avatar: 'rookie', seenAvatars: [] },
     selected: '',
     unlockAll: false,
+    settings: { music: true, sfx: true },
+    talentTree: TALENT_TREE_VERSION,
   };
 }
 
@@ -136,8 +143,17 @@ export function migrate(raw: unknown): SaveData {
     profile: isObj(data.profile) ? { ...base.profile, ...data.profile } : base.profile,
     selected: typeof data.selected === 'string' ? data.selected : '',
     unlockAll: data.unlockAll === true,
+    settings: isObj(data.settings) ? { ...base.settings, ...data.settings } : base.settings,
   };
   if (data.pendingXp) out.account.xp += data.pendingXp;
+  // Phase 8: the old 3-branch talent tree is reset and its gold refunded.
+  if (data.talentTree !== TALENT_TREE_VERSION) {
+    out.wallet.gold += oldTreeRefund(out.talents);
+    out.talents = {};
+    out.talentTree = TALENT_TREE_VERSION;
+  }
+  // Phase 8: items saved before gear kinds get a stable kind from their uid.
+  out.gear.items = out.gear.items.map((i) => (typeof i.kind === 'number' ? i : { ...i, kind: (i.uid * 7) % 6 }));
   return out;
 }
 

@@ -139,8 +139,15 @@ Three weapon evolutions (max weapon + its passive), a balance pass on map diffic
 ### Phase 7.1 — Map pager and type scale
 One map per swipeable page with its own road shape, future maps fully locked, smaller results screen, a shared font/button scale.
 
+### Phase 8 — Skills, talent tree, gear kinds, art
+- 10 new skills (laser, death blasts, field, drones, chain lightning, boomerang, mines, frost nova, missiles, thunder) and new stats (crit, crit damage, defense, ATK, XP gain).
+- One branching talent tree where converging nodes need both parents.
+- 6 gear kinds per slot, shown on a hero portrait and on the in-run sprite.
+- Dungeon unlocks at 1-4 / 2-5 / 3-6; the start wheel opens 3 s in.
+- Android back button, pause audio switches, character portraits and framed skill icons.
+
 ### After that
-Roadmap Phases 8–9 (more weapons and evolutions, survivors/pets, audio) → native wrap (e.g. Capacitor).
+Audio (per-skill sounds, per-map music, lobby music), evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

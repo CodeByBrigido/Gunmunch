@@ -14,6 +14,8 @@ import { eliteWindup } from '../game/systems/eliteAI';
 import type { BossBrain } from '../game/entities/BossBrain';
 import { colorMatrix, themeSprites, type ThemeSprites } from './themeSprites';
 import type { SpriteDef } from './SpriteCache';
+import type { HeroLook } from '../meta/heroLook';
+import { drawAura, drawDrone, drawEffect, drawShot } from './weaponFx';
 import {
   ELITE_AURA_SPRITE,
   HOSTILE_SHOT_SPRITE,
@@ -27,6 +29,7 @@ import {
   PELLET_SPRITE,
   ENEMY_DIRECTIONS,
   PLAYER_SPRITE,
+  playerSprite,
   PROJECTILE_DIRECTIONS,
   XP_CRYSTAL_SPRITE,
 } from './sprites';
@@ -43,6 +46,7 @@ const GRAVITY_ORB = evo(ORB_SPRITE, 120, 1.3, 1.05);
 const SHOT_SPRITES = { dart: DART_SPRITE, pellet: PELLET_SPRITE, hunterDart: HUNTER_DART, novaPellet: NOVA_PELLET } as const;
 const SHOT_SCALE = { dart: 1, pellet: 1, hunterDart: 1.35, novaPellet: 1.25 } as const;
 const SHAKE_TIME = 0.22;
+
 
 /** Index of the prerendered direction closest to an angle. */
 function directionIndex(vx: number, vy: number, directions: number): number {
@@ -78,6 +82,8 @@ export class CanvasRenderer {
   private lastFrame = 0;
   private theme: ThemeSprites = themeSprites(CITY_LOOK);
   private lookKey = CITY_LOOK.key;
+  /** Player sprite with the equipped gear drawn on. */
+  private hero: SpriteDef = PLAYER_SPRITE;
   readonly stats: RenderStats = { enemiesDrawn: 0, chunksDrawn: 0, propsDrawn: 0, decalsDrawn: 0, spritesCached: 0 };
 
   constructor(
@@ -180,6 +186,10 @@ export class CanvasRenderer {
     // Death puffs (under the living)
     for (const fx of state.effects.active) {
       const t = fx.age / fx.duration;
+      if (fx.kind !== 'puff' && fx.kind !== 'shockwave') {
+        drawEffect(ctx, fx, t);
+        continue;
+      }
       if (fx.kind === 'shockwave') {
         ctx.globalAlpha = (1 - t) * 0.9;
         ctx.beginPath();
@@ -249,13 +259,14 @@ export class CanvasRenderer {
     // Player (rotated to face its movement direction; blinks while invulnerable)
     const px = lerp(player.prevX, player.x, alpha);
     const py = lerp(player.prevY, player.y, alpha);
-    const sprite = this.sprites.get(PLAYER_SPRITE, 0);
+    const hero = this.hero;
+    const sprite = this.sprites.get(hero, 0);
     const blink = player.invulnerable > 0 && Math.floor(player.invulnerable * 16) % 2 === 0;
     ctx.globalAlpha = blink ? 0.4 : 1;
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(player.facing);
-    ctx.drawImage(sprite, -PLAYER_SPRITE.w / 2, -PLAYER_SPRITE.h / 2, PLAYER_SPRITE.w, PLAYER_SPRITE.h);
+    ctx.drawImage(sprite, -hero.w / 2, -hero.h / 2, hero.w, hero.h);
     ctx.restore();
     ctx.globalAlpha = 1;
 
@@ -264,7 +275,10 @@ export class CanvasRenderer {
       const x = lerp(shot.prevX, shot.x, alpha);
       const y = lerp(shot.prevY, shot.y, alpha);
       if (x < cull.minX || x > cull.maxX || y < cull.minY || y > cull.maxY) continue;
-      this.sprites.draw(ctx, SHOT_SPRITES[shot.visual], directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y, SHOT_SCALE[shot.visual]);
+      const v = shot.visual;
+      if (v === 'dart' || v === 'pellet' || v === 'hunterDart' || v === 'novaPellet') {
+        this.sprites.draw(ctx, SHOT_SPRITES[v], directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y, SHOT_SCALE[v]);
+      } else drawShot(ctx, v, x, y, shot.vx, shot.vy, shot.radius, shot.age, now);
     }
 
     // Boss shots
@@ -277,6 +291,19 @@ export class CanvasRenderer {
 
     // Orbit weapons (positions derived from the interpolated angle and player position)
     for (const w of state.weapons) {
+      if (w.def.behavior === 'aura') {
+        drawAura(ctx, px, py, w.stats.area, now);
+        continue;
+      }
+      if (w.def.behavior === 'drones') {
+        const angle = lerp(w.prevOrbitAngle, w.orbitAngle, alpha);
+        const n = Math.max(1, Math.round(w.stats.count));
+        for (let i = 0; i < n; i++) {
+          orbPosition(w, angle, i, px, py, this.orb);
+          drawDrone(ctx, this.orb.x, this.orb.y + Math.sin(now * 0.006 + i) * 3, now);
+        }
+        continue;
+      }
       if (w.def.behavior !== 'orbit') continue;
       const angle = lerp(w.prevOrbitAngle, w.orbitAngle, alpha);
       const n = Math.max(1, Math.round(w.stats.count));
@@ -317,6 +344,11 @@ export class CanvasRenderer {
    * Danger areas: the charge lane and slam circles fill up as the telegraph
    * runs out (full = it lands now). The volley windup shows a pulsing ring.
    */
+  /** Redraws the player with the equipped gear (once per run). */
+  setHeroLook(look: HeroLook): void {
+    this.hero = playerSprite(look);
+  }
+
   private drawBossTelegraphs(boss: BossBrain, alpha: number): void {
     const { ctx } = this;
     const e = boss.enemy;

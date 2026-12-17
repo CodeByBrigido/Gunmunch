@@ -15,6 +15,7 @@ export class DebugOverlay {
   private readonly stressButton: HTMLButtonElement;
   private readonly skipButton: HTMLButtonElement;
   private readonly evoButton: HTMLButtonElement;
+  private readonly weaponButton: HTMLButtonElement;
 
   constructor(
     root: HTMLElement,
@@ -25,6 +26,8 @@ export class DebugOverlay {
     onSkip: () => void,
     /** Readies weapon evolutions and opens a level-up. */
     onEvolve: () => void,
+    /** Adds the next weapon the run does not have (ignores the slot limit). */
+    onAddWeapon: () => void,
   ) {
     this.unlocked = startOn;
     this.mode = startOn ? DebugMode.Readout : DebugMode.Off;
@@ -69,6 +72,14 @@ export class DebugOverlay {
     this.evoButton.setAttribute('aria-label', 'Ready weapon evolutions');
     this.evoButton.addEventListener('click', onEvolve);
     root.appendChild(this.evoButton);
+
+    this.weaponButton = document.createElement('button');
+    this.weaponButton.type = 'button';
+    this.weaponButton.className = 'debug-button debug-weapon';
+    this.weaponButton.textContent = 'W+';
+    this.weaponButton.setAttribute('aria-label', 'Add a weapon');
+    this.weaponButton.addEventListener('click', onAddWeapon);
+    root.appendChild(this.weaponButton);
     this.applyVisibility();
   }
 
@@ -105,6 +116,7 @@ export class DebugOverlay {
     this.stressButton.hidden = !this.showReadout;
     this.skipButton.hidden = !this.showReadout;
     this.evoButton.hidden = !this.showReadout;
+    this.weaponButton.hidden = !this.showReadout;
     this.button.classList.toggle('is-on', this.mode !== DebugMode.Off);
     this.button.hidden = !this.unlocked;
   }

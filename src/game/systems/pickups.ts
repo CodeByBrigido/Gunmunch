@@ -71,8 +71,9 @@ export function updatePickups(state: RunState, dt: number): void {
         triggerBomb(state);
         continue;
       }
-      state.stats.xp += c.value;
-      state.events.emit('xpCollected', { value: c.value });
+      const xp = c.value * state.playerStats.get('xpGain');
+      state.stats.xp += xp;
+      state.events.emit('xpCollected', { value: xp });
       continue;
     }
     if (d > 1e-6) {

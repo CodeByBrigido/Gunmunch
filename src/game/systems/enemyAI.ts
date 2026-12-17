@@ -34,6 +34,11 @@ export function updateEnemies(state: RunState, director: SpawnDirector, dt: numb
     e.prevX = e.x;
     e.prevY = e.y;
     if (e.flash > 0) e.flash -= dt;
+    let speed = e.speed;
+    if (e.chill > 0) {
+      e.chill -= dt;
+      speed *= 0.5;
+    }
 
     let dx = player.x - e.x;
     let dy = player.y - e.y;
@@ -47,8 +52,8 @@ export function updateEnemies(state: RunState, director: SpawnDirector, dt: numb
       dx /= dist;
       dy /= dist;
     }
-    e.vx = dx * e.speed;
-    e.vy = dy * e.speed;
+    e.vx = dx * speed;
+    e.vy = dy * speed;
     e.kx *= kbDecay;
     e.ky *= kbDecay;
     e.x += (e.vx + e.kx) * dt;

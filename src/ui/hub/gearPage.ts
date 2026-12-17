@@ -1,4 +1,3 @@
-import { PLAYER_BASE } from '../../data/player';
 import {
   canFuse,
   canUpgradeGear,
@@ -6,6 +5,7 @@ import {
   FUSE_COUNT,
   GEAR_SLOTS,
   nextRarity,
+  gearBonusText,
   gearName,
   gearStatText,
   gearUpgradeCost,
@@ -14,8 +14,9 @@ import {
   type GearItem,
   type GearSlot,
 } from '../../meta/gear';
-import { equipGear, fuseGear, playerModifiers, unequipGear, upgradeGear } from '../../meta/profile';
-import { PLAYER_SPRITE } from '../../rendering/sprites';
+import { equipGear, fuseGear, unequipGear, upgradeGear } from '../../meta/profile';
+import { heroLook } from '../../meta/heroLook';
+import { gearIco, heroSvg } from '../gearArt';
 import { fmt, replay } from '../fx';
 import { ico, SLOT_ICON } from '../icons';
 import type { HubCtx } from './Hub';
@@ -23,7 +24,7 @@ import type { HubCtx } from './Hub';
 function itemCell(item: GearItem | undefined, slot: GearSlot, i: number, equipped = false, fusable = false): string {
   if (!item) return `<button type="button" class="gear-cell is-empty" data-slot="${slot}" style="--i:${i}">${ico(SLOT_ICON[slot]!)}</button>`;
   return `<button type="button" class="gear-cell r-${item.rarity}${equipped ? ' is-equipped' : ''}${fusable ? ' can-fuse' : ''}" data-item="${item.uid}" style="--i:${i};--rc:${RARITY_RULES[item.rarity].color}">
-    ${ico(SLOT_ICON[item.slot]!)}<b class="gear-lv">${item.level}</b>${fusable ? `<i class="fuse-badge">${ico('up')}</i>` : ''}</button>`;
+    ${gearIco(item.slot, item.kind)}<b class="gear-lv">${item.level}</b>${fusable ? `<i class="fuse-badge">${ico('up')}</i>` : ''}</button>`;
 }
 
 /** Bag filter (kept while the app runs). */
@@ -32,37 +33,6 @@ let filter: GearSlot | 'all' = 'all';
 /** How many items share this one's slot and rarity (itself included). */
 function copies(items: readonly GearItem[], item: GearItem): number {
   return items.filter((i) => i.slot === item.slot && i.rarity === item.rarity).length;
-}
-
-let portrait: HTMLCanvasElement | null = null;
-function heroPortrait(): HTMLCanvasElement {
-  if (portrait) return portrait;
-  const c = document.createElement('canvas');
-  const size = 220;
-  c.width = c.height = size;
-  c.className = 'gear-hero';
-  const g = c.getContext('2d');
-  if (g) {
-    g.translate(size / 2, size / 2);
-    g.scale(2.6, 2.6);
-    g.rotate(-Math.PI / 2);
-    PLAYER_SPRITE.draw(g, 0);
-  }
-  portrait = c;
-  return c;
-}
-
-/** Totals of all permanent bonuses (gear + talents), as short chips. */
-function totals(ctx: HubCtx): string {
-  const mods = playerModifiers(ctx.data);
-  const sum = (stat: string, op: 'flat' | 'pct'): number => mods.filter((m) => m.stat === stat && m.op === op).reduce((a, m) => a + m.value, 0);
-  const hp = Math.round((PLAYER_BASE.maxHp + sum('maxHp', 'flat')) * (1 + sum('maxHp', 'pct')));
-  return [
-    `<span>${ico('heart')}${hp}</span>`,
-    `<span>${ico('sword')}+${Math.round(sum('damage', 'pct') * 100)}%</span>`,
-    `<span>${ico('bolt')}+${Math.round(sum('attackSpeed', 'pct') * 100)}%</span>`,
-    `<span>${ico('boot')}+${Math.round(sum('moveSpeed', 'pct') * 100)}%</span>`,
-  ].join('');
 }
 
 export function renderGear(ctx: HubCtx, el: HTMLElement): void {
@@ -86,11 +56,9 @@ export function renderGear(ctx: HubCtx, el: HTMLElement): void {
   el.innerHTML = `
     <div class="gear-doll">
       <div class="gear-col">${slot('weapon', 0)}${slot('helmet', 1)}${slot('gloves', 2)}</div>
-      <div class="gear-mid"></div>
+      <div class="gear-mid">${heroSvg(heroLook(d))}</div>
       <div class="gear-col">${slot('armor', 3)}${slot('boots', 4)}${slot('charm', 5)}</div>
     </div>
-    <div class="gear-totals">${totals(ctx)}</div>
-    <h3 class="sec-title">${ico('chest')}Bag <small>${all.length}</small></h3>
     <div class="bag-filters">${chips}</div>
     <div class="bag-grid">${bag.length ? bag.map((it, i) => itemCell(it, it.slot, i + 6, false, fusable(it))).join('') : `<button type="button" class="bag-empty" data-shop>${ico('chest')}${ico('shop')}</button>`}</div>`;
   el.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
@@ -99,7 +67,6 @@ export function renderGear(ctx: HubCtx, el: HTMLElement): void {
       ctx.refresh();
     }),
   );
-  el.querySelector('.gear-mid')?.appendChild(heroPortrait());
   el.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b) => b.addEventListener('click', () => openItem(ctx, Number(b.dataset.item))));
   el.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -136,13 +103,14 @@ function openItem(ctx: HubCtx, uid: number): void {
     const body = wrap.querySelector('.sheet-body')!;
     body.innerHTML = `
       <div class="item-hero r-${item.rarity}" style="--rc:${RARITY_RULES[item.rarity].color}">
-        ${ico(SLOT_ICON[item.slot]!)}
+        ${gearIco(item.slot, item.kind)}
         <span class="item-lv">Lv ${item.level}/${RARITY_RULES[item.rarity].maxLevel}</span>
       </div>
       <h2 class="item-name" style="color:${RARITY_RULES[item.rarity].color}">${gearName(item)}</h2>
       <p class="item-slot">${SLOT_DEFS[item.slot].name} · ${item.rarity}</p>
       <div class="item-stat"><b>${gearStatText(item)}</b>${can ? `<span class="arrow">→</span><b class="next">${gearStatText(next)}</b>` : ''}</div>
-      ${!equipped && current ? `<p class="item-compare">${ico(SLOT_ICON[item.slot]!)} ${gearStatText(current)}</p>` : ''}
+      <p class="item-bonus">${ico('star')}${gearBonusText(item)}</p>
+      ${!equipped && current ? `<p class="item-compare">${gearIco(current.slot, current.kind)} ${gearStatText(current)} · ${gearBonusText(current)}</p>` : ''}
       <div class="item-actions">
         ${
           can

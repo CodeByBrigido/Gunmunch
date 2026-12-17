@@ -26,15 +26,15 @@ export const DUNGEON_RULES = {
 } as const;
 
 export const DUNGEONS: readonly DungeonDef[] = [
-  { id: 'goldVault', name: 'Gold Vault', icon: 'coin', color: '#d99c43', theme: 'desert', unlockMission: 'city-01', reward: (s) => ({ gold: 400 + 160 * (s - 1) }) },
-  { id: 'runeMine', name: 'Rune Mine', icon: 'rune', color: '#5aa8e6', theme: 'caverns', unlockMission: 'city-02', reward: (s) => ({ runes: 8 + 3 * (s - 1) }) },
+  { id: 'goldVault', name: 'Gold Vault', icon: 'coin', color: '#d99c43', theme: 'desert', unlockMission: 'city-04', reward: (s) => ({ gold: 400 + 160 * (s - 1) }) },
+  { id: 'runeMine', name: 'Rune Mine', icon: 'rune', color: '#5aa8e6', theme: 'caverns', unlockMission: 'swamp-05', reward: (s) => ({ runes: 8 + 3 * (s - 1) }) },
   {
     id: 'armory',
     name: 'Armory',
     icon: 'chest',
     color: '#b071e8',
     theme: 'scrap',
-    unlockMission: 'city-03',
+    unlockMission: 'desert-06',
     reward: (s) => ({ chest: { kind: s >= 8 ? 'elite' : 'basic', count: 1 + Math.floor(s / 4) } }),
   },
 ];

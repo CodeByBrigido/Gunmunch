@@ -2,6 +2,7 @@ import type { DecalId, PropId } from '../data/biomes';
 import { Random } from '../core/Random';
 import { PALETTE } from './palette';
 import type { SpriteDef } from './SpriteCache';
+import { kindColor, type HeroLook } from '../meta/heroLook';
 
 /**
  * Original placeholder art for Gunmunch, drawn with Canvas vector commands.
@@ -82,6 +83,99 @@ export const PLAYER_SPRITE: SpriteDef = {
     ctx.stroke();
   },
 };
+
+/**
+ * The operative wearing the equipped gear (top-down): armour colours the
+ * jacket, the helmet its dome, the weapon the gun's shape, gloves the hands,
+ * boots the feet and the charm a glowing gem on the backpack.
+ */
+export function playerSprite(look: HeroLook): SpriteDef {
+  const col = (slot: keyof HeroLook, fallback: string): string => {
+    const g = look[slot];
+    return g ? kindColor(slot, g.kind) : fallback;
+  };
+  const jacket = col('armor', PALETTE.amber);
+  const helmet = col('helmet', '#2c4652');
+  const gun = col('weapon', '#2b3438');
+  const glove = col('gloves', PALETTE.cream);
+  const boot = col('boots', '#4a3a2a');
+  const wk = look.weapon?.kind ?? 0;
+  const hk = look.helmet?.kind ?? -1;
+  return {
+    w: 72,
+    h: 64,
+    draw(ctx) {
+      ctx.fillStyle = PALETTE.shadow;
+      ellipse(ctx, 2, 5, 18, 15);
+      ctx.fill();
+      // Feet poke out behind the body
+      for (const fy of [-7, 7]) {
+        rr(ctx, -15, fy - 3.5, 9, 7, 3);
+        fillStroke(ctx, boot, PALETTE.outline, 1.5);
+      }
+      // Backpack (+ charm gem)
+      rr(ctx, -22, -11, 13, 22, 4);
+      fillStroke(ctx, '#4d6b5b', PALETTE.outline, 2);
+      if (look.charm) {
+        circle(ctx, -16, 0, 3.6);
+        fillStroke(ctx, kindColor('charm', look.charm.kind), PALETTE.outline, 1.2);
+      }
+      // Gun: length and bulk depend on the weapon kind
+      if (wk === 4) {
+        ctx.save();
+        ctx.translate(9, 10);
+        rr(ctx, 0, -2, 26, 4, 2);
+        fillStroke(ctx, gun, PALETTE.outline, 1.5);
+        ctx.restore();
+      } else {
+        const len = wk === 1 || wk === 3 ? 27 : wk === 5 ? 24 : 21;
+        const h = wk === 5 ? 9 : wk === 2 ? 8 : 6;
+        rr(ctx, 6, 10 - h / 2, len, h, 2);
+        fillStroke(ctx, gun, PALETTE.outline, 1.5);
+        ctx.fillStyle = look.weapon ? look.weapon.rim : PALETTE.amber;
+        ctx.fillRect(4 + len, 8.5, 3, 3);
+      }
+      // Body / jacket
+      circle(ctx, 0, 0, 14);
+      fillStroke(ctx, jacket, PALETTE.outline, 2.5);
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -12);
+      ctx.lineTo(-2, 12);
+      ctx.stroke();
+      // Hands
+      circle(ctx, 8, 10, 3.6);
+      fillStroke(ctx, glove, PALETTE.outline, 1.2);
+      circle(ctx, 9, -9, 3.6);
+      fillStroke(ctx, glove, PALETTE.outline, 1.2);
+      // Helmet
+      circle(ctx, 1, 0, 9);
+      fillStroke(ctx, helmet, PALETTE.outline, 2);
+      if (hk === 4) {
+        // Crown points
+        ctx.fillStyle = helmet;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          circle(ctx, 1 + Math.cos(a) * 9, Math.sin(a) * 9, 2.2);
+          ctx.fill();
+        }
+      } else if (hk === 2) {
+        ctx.strokeStyle = '#d95f54';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-7, 0);
+        ctx.lineTo(8, 0);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(1, 0, 7.5, -0.9, 0.9);
+      ctx.strokeStyle = hk === 5 ? PALETTE.outline : PALETTE.xp;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    },
+  };
+}
 
 // ---------------------------------------------------------------- props
 

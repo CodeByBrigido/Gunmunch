@@ -31,7 +31,7 @@ function option(kind: UpgradeOption['kind'], id: UpgradeOption['id']): UpgradeOp
 
 describe('StatBlock', () => {
   it('applies (base + Σflat) × (1 + Σpct) and removes by source', () => {
-    const st = new StatBlock({ maxHp: 100, moveSpeed: 150, damage: 1, attackSpeed: 1, pickupRadius: 70, regen: 0 });
+    const st = new StatBlock({ maxHp: 100, moveSpeed: 150, damage: 1, attackSpeed: 1, pickupRadius: 70, regen: 0, critChance: 0, critDamage: 1.5, defense: 0, attack: 0, xpGain: 1 });
     st.add({ stat: 'maxHp', op: 'flat', value: 20, source: 'a' });
     st.add({ stat: 'maxHp', op: 'pct', value: 0.1, source: 'b' });
     st.add({ stat: 'maxHp', op: 'pct', value: 0.1, source: 'b' });
@@ -169,7 +169,7 @@ describe('applying upgrades', () => {
       for (let l = 1; l < weaponMaxLevel(def); l++) {
         const a = weaponStatsAt(def, l);
         const b = weaponStatsAt(def, l + 1);
-        const better = b.damage > a.damage || b.count > a.count || b.cooldown < a.cooldown || b.pierce > a.pierce || b.orbitRadius > a.orbitRadius;
+        const better = b.damage > a.damage || b.count > a.count || b.cooldown < a.cooldown || b.pierce > a.pierce || b.orbitRadius > a.orbitRadius || b.area > a.area || b.chains > a.chains || b.hitInterval < a.hitInterval || b.projectileRadius > a.projectileRadius;
         expect(better).toBe(true);
       }
     }

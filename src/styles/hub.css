@@ -1095,10 +1095,44 @@
   place-items: center;
 }
 
-.gear-hero {
+.hero-svg {
   width: min(150px, 38vw);
   height: auto;
+  overflow: visible;
   animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
+}
+
+.hero-aura {
+  animation: hero-aura 2.4s ease-in-out infinite;
+  transform-origin: 60px 88px;
+}
+
+@keyframes hero-aura {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.28;
+  }
+}
+
+.item-bonus {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  font-size: var(--fs-label);
+  font-weight: 800;
+  color: #ffd45e;
+}
+
+.item-bonus .ico {
+  width: 16px;
+  height: 16px;
+}
+
+.gear-doll {
+  margin-bottom: 12px;
 }
 
 .gear-cell {
@@ -1220,66 +1254,97 @@
 
 /* ---------------------------------------------------------------- talents */
 
-.tal-heads,
-.tal-row {
-  display: grid;
-  grid-template-columns: 48px repeat(3, 1fr);
+.tal-top {
+  display: flex;
   align-items: center;
-  justify-items: center;
+  gap: 6px;
+  margin: 0 4px 10px;
+  font-size: var(--fs-label);
+  color: rgb(244 234 210 / 0.6);
 }
 
-.tal-heads {
-  margin-bottom: 6px;
+.tal-top b {
+  font-size: var(--fs-body);
+  color: var(--c-cream, #f4ead2);
 }
 
-.tal-heads .ico {
-  width: 30px;
-  height: 30px;
+.tal-top .ico {
+  width: 22px;
+  height: 22px;
 }
 
-.tal-tree {
-  display: grid;
-  gap: 26px;
-  padding: 16px 0;
+.tal-top i {
+  flex: 1;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #72c4a0 calc(var(--p) * 100%), rgb(244 234 210 / 0.12) 0);
+}
+
+.tal-tree2 {
+  position: relative;
+  margin: 0 0 12px;
   border-radius: 22px;
   background:
-    linear-gradient(90deg, transparent 0 48px, transparent 48px),
+    radial-gradient(circle at 50% 0%, rgb(114 196 160 / 0.12), transparent 60%),
     linear-gradient(180deg, #1c303a, #142229);
-  position: relative;
 }
 
-.tal-row {
-  position: relative;
-}
-
-.tal-row + .tal-row::before {
-  content: '';
+.tal-links {
   position: absolute;
-  left: 48px;
-  right: 0;
-  top: -26px;
-  height: 26px;
-  background:
-    linear-gradient(rgb(244 234 210 / 0.15), rgb(244 234 210 / 0.15)) calc(16.66% - 2px) 0 / 4px 100% no-repeat,
-    linear-gradient(rgb(244 234 210 / 0.15), rgb(244 234 210 / 0.15)) calc(50% - 2px) 0 / 4px 100% no-repeat,
-    linear-gradient(rgb(244 234 210 / 0.15), rgb(244 234 210 / 0.15)) calc(83.33% - 2px) 0 / 4px 100% no-repeat;
+  inset: 0 8% 0 8%;
+  width: 84%;
+  height: 100%;
+  overflow: visible;
 }
 
-.tal-req {
+.tal-links line {
+  stroke: rgb(244 234 210 / 0.12);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.tal-links line.is-lit {
+  stroke: rgb(255 212 94 / 0.55);
+  stroke-dasharray: 6 6;
+  animation: tal-flow 0.9s linear infinite;
+}
+
+.tal-links line.is-done {
+  stroke: #ffd45e;
+}
+
+@keyframes tal-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.tal-tree2 .tal-node {
+  position: absolute;
+  width: 76px;
+  margin: -31px 0 0 -38px;
+}
+
+.tal-gate {
+  position: absolute;
+  left: 4px;
   display: grid;
   justify-items: center;
-  font-size: 11px;
-  font-weight: 900;
-  color: var(--c-amber);
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: rgb(244 234 210 / 0.5);
 }
 
-.tal-req .ico {
-  width: 18px;
-  height: 18px;
+.tal-gate .ico {
+  width: 16px;
+  height: 16px;
 }
 
-.tal-row.is-locked .tal-req {
-  color: rgb(244 234 210 / 0.45);
+.tal-need .ico {
+  width: 22px;
+  height: 22px;
 }
 
 .tal-node {
@@ -1325,6 +1390,15 @@
 
 .tal-node.b-utility {
   --bc: #72c4a0;
+}
+
+.tal-node.b-apex {
+  --bc: #ffd45e;
+}
+
+.tal-node.b-apex .tal-ico {
+  width: 72px;
+  height: 72px;
 }
 
 .tal-node.has-lv .tal-ico,
@@ -1807,6 +1881,10 @@
   --rc: #72c4a0;
 }
 
+.tal-hero.b-apex {
+  --rc: #ffd45e;
+}
+
 .item-lv {
   position: absolute;
   bottom: -12px;
@@ -1862,6 +1940,11 @@
 
 .item-stat .arrow {
   color: rgb(244 234 210 / 0.4);
+}
+
+.item-compare .ico {
+  width: 18px;
+  height: 18px;
 }
 
 .item-compare {
@@ -2247,12 +2330,24 @@
 
 .wheel-icon {
   position: absolute;
-  left: -24px;
-  top: calc(-24px - min(105px, 27vw));
-  width: 48px;
-  height: 48px;
+  left: -32px;
+  top: calc(-30px - min(98px, 25vw));
+  width: 64px;
+  height: 60px;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+}
+
+.wheel-label {
+  max-width: 64px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+  color: #f4ead2;
+  text-shadow: 0 1px 0 #0a1216, 0 0 4px #0a1216;
 }
 
 .wheel-slot {
@@ -3626,14 +3721,15 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.25), transparent 55%), linear-gradient(180deg, var(--a1), var(--a2));
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25);
 }
 
-.av-face .ico {
-  width: 58%;
-  height: 58%;
-  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+.av-face > .portrait {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
 }
 
 .avatar-face {
@@ -3813,6 +3909,8 @@ button.prof-avatar {
 .stage-card > .btn-play {
   display: flex;
   width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
 }
 
 .stage-region {
@@ -4487,43 +4585,6 @@ button.prof-avatar {
 
 /* ---------------------------------------------------------------- dungeons v2 */
 
-.dg-how {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  margin: 0 0 12px;
-  padding: 10px 8px;
-  border-radius: 16px;
-  background: rgb(0 0 0 / 0.25);
-}
-
-.dg-how span {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  flex: 1;
-}
-
-.dg-how .ico {
-  width: 26px;
-  height: 26px;
-}
-
-.dg-how small {
-  font-size: 12px;
-  font-weight: 800;
-  color: rgb(244 234 210 / 0.7);
-  text-align: center;
-}
-
-.dg-how i {
-  font-style: normal;
-  font-size: 18px;
-  font-weight: 900;
-  color: rgb(244 234 210 / 0.3);
-}
-
 .dg-card2 {
   display: grid;
   gap: 10px;
@@ -4607,7 +4668,51 @@ button.prof-avatar {
 }
 
 .dg-row .dg-reward {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dg-row .dg-reward > .ico {
+  width: 20px;
+  height: 20px;
+}
+
+.dg-row .dg-btn {
+  flex: none;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.dg-card2 > .dg-keys {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: -4px 4px 0;
+}
+
+.dg-soon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 12px;
+  border: 2px dashed rgb(244 234 210 / 0.18);
+  border-radius: 20px;
+  color: rgb(244 234 210 / 0.55);
+  font-size: var(--fs-body);
+  animation: tile-in 0.45s calc(var(--i) * 70ms) cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+.dg-soon .ico {
+  width: 26px;
+  height: 26px;
+  opacity: 0.6;
+  animation: float 3s ease-in-out infinite;
 }
 
 .dg-row .dg-keys {

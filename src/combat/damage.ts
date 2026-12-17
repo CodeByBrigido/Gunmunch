@@ -17,7 +17,12 @@ export function damageEnemy(
   knockback: number,
 ): void {
   if (!enemy.alive) return;
-  enemy.hp -= amount;
+  const st = state.playerStats;
+  let dmg = amount + st.get('attack');
+  if (state.rng.combat.next() < st.get('critChance')) {
+    dmg *= st.get('critDamage');
+  }
+  enemy.hp -= dmg;
   enemy.flash = 0.1;
   const kb = knockback / enemy.mass;
   enemy.kx += dirX * kb;
@@ -27,6 +32,8 @@ export function damageEnemy(
 
 function killEnemy(state: RunState, enemy: Enemy): void {
   enemy.alive = false;
+  // Death-blast weapons read this queue (cleared every tick).
+  if (state.killQueue.length < 32) state.killQueue.push(enemy.x, enemy.y);
   state.stats.kills++;
   if (enemy.elite) {
     state.stats.elitesKilled++;

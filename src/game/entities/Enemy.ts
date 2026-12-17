@@ -31,6 +31,8 @@ export class Enemy implements Poolable {
   mass = 1;
   /** Run time when orbit weapons may hit this enemy again. */
   orbHitReadyAt = 0;
+  /** Seconds left of Frost Nova chill (50% slower). */
+  chill = 0;
   /** False once killed; the entity is released in the cleanup pass. */
   alive = false;
 
@@ -51,6 +53,7 @@ export class Enemy implements Poolable {
     this.flash = 0;
     this.attackTimer = ELITE_ATTACK.firstDelay;
     this.orbHitReadyAt = 0;
+    this.chill = 0;
     this.alive = true;
   }
 

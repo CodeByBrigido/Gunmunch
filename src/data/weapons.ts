@@ -5,10 +5,36 @@
  */
 import type { PassiveId } from './passives';
 
-export type BaseWeaponId = 'seekerDart' | 'scattergun' | 'orbitOrbs';
+export type BaseWeaponId =
+  | 'seekerDart'
+  | 'scattergun'
+  | 'orbitOrbs'
+  | 'laserBeam'
+  | 'volatileCore'
+  | 'staticField'
+  | 'attackDrones'
+  | 'chainSpark'
+  | 'boomerangDisc'
+  | 'proximityMines'
+  | 'frostNova'
+  | 'missilePod'
+  | 'thunderCall';
 export type EvolvedWeaponId = 'hunterSwarm' | 'novaBlaster' | 'gravityRing';
 export type WeaponId = BaseWeaponId | EvolvedWeaponId;
-export type WeaponBehavior = 'homingProjectile' | 'spreadShot' | 'orbit';
+export type WeaponBehavior =
+  | 'homingProjectile'
+  | 'spreadShot'
+  | 'orbit'
+  | 'beam'
+  | 'deathBlast'
+  | 'aura'
+  | 'drones'
+  | 'chain'
+  | 'boomerang'
+  | 'mines'
+  | 'nova'
+  | 'missiles'
+  | 'strike';
 
 /** Every number a weapon behaviour may read. Unused fields stay 0. */
 export interface WeaponStats {
@@ -33,8 +59,14 @@ export interface WeaponStats {
   /** Orbit radius around the player and angular speed (rad/s). */
   orbitRadius: number;
   orbitSpeed: number;
-  /** Seconds before the same orb weapon can hit the same enemy again. */
+  /** Seconds before the same orb weapon can hit the same enemy again; aura tick. */
   hitInterval: number;
+  /** Blast / aura / nova radius, or chain jump distance. */
+  area: number;
+  /** Extra enemies a chain jumps to. */
+  chains: number;
+  /** Seconds of chill (50% slow) a frost hit applies. */
+  chill: number;
 }
 
 export interface WeaponLevel {
@@ -64,6 +96,7 @@ export interface WeaponDef {
 const ZERO: WeaponStats = {
   damage: 0, cooldown: 0, range: 0, count: 0, projectileSpeed: 0, projectileRadius: 0, lifetime: 0,
   pierce: 0, turnRate: 0, spread: 0, knockback: 0, orbitRadius: 0, orbitSpeed: 0, hitInterval: 0,
+  area: 0, chains: 0, chill: 0,
 };
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
@@ -111,6 +144,146 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     ],
     weight: 8,
     evolution: { passive: 'magnetCoil', into: 'gravityRing' },
+  },
+  laserBeam: {
+    id: 'laserBeam',
+    name: 'Laser Beam',
+    description: 'A piercing beam burns every enemy in a line.',
+    behavior: 'beam',
+    base: { ...ZERO, damage: 18, cooldown: 1.6, range: 420, count: 1, projectileRadius: 9, knockback: 40 },
+    levels: [
+      { text: '+8 damage', add: { damage: 8 } },
+      { text: '+1 beam', add: { count: 1 } },
+      { text: '20% faster firing', cooldownMul: 0.8 },
+      { text: '+1 beam, wider beams', add: { count: 1, projectileRadius: 5 } },
+    ],
+    weight: 7,
+  },
+  volatileCore: {
+    id: 'volatileCore',
+    name: 'Volatile Core',
+    description: 'Enemies you kill explode and hurt those nearby.',
+    behavior: 'deathBlast',
+    base: { ...ZERO, damage: 12, area: 56, knockback: 140 },
+    levels: [
+      { text: '+6 damage', add: { damage: 6 } },
+      { text: 'Bigger blasts', add: { area: 16 } },
+      { text: '+8 damage', add: { damage: 8 } },
+      { text: 'Bigger blasts, +6 damage', add: { area: 16, damage: 6 } },
+    ],
+    weight: 6,
+  },
+  staticField: {
+    id: 'staticField',
+    name: 'Static Field',
+    description: 'A crackling field damages enemies around you.',
+    behavior: 'aura',
+    base: { ...ZERO, damage: 6, area: 90, hitInterval: 0.6, knockback: 30 },
+    levels: [
+      { text: 'Wider field', add: { area: 20 } },
+      { text: '+4 damage', add: { damage: 4 } },
+      { text: 'Faster pulses', add: { hitInterval: -0.15 } },
+      { text: 'Wider field, +5 damage', add: { area: 24, damage: 5 } },
+    ],
+    weight: 7,
+  },
+  attackDrones: {
+    id: 'attackDrones',
+    name: 'Attack Drones',
+    description: 'Drones circle you and shoot the nearest enemies.',
+    behavior: 'drones',
+    base: { ...ZERO, damage: 9, cooldown: 0.9, range: 360, count: 1, projectileSpeed: 520, projectileRadius: 4, lifetime: 1, pierce: 1, orbitRadius: 52, orbitSpeed: 1.6, knockback: 60 },
+    levels: [
+      { text: '+1 drone', add: { count: 1 } },
+      { text: '+5 damage', add: { damage: 5 } },
+      { text: '20% faster firing', cooldownMul: 0.8 },
+      { text: '+1 drone', add: { count: 1 } },
+    ],
+    weight: 7,
+  },
+  chainSpark: {
+    id: 'chainSpark',
+    name: 'Chain Spark',
+    description: 'Lightning jumps from enemy to enemy.',
+    behavior: 'chain',
+    base: { ...ZERO, damage: 16, cooldown: 1.4, range: 380, chains: 3, area: 150, knockback: 50 },
+    levels: [
+      { text: '+2 jumps', add: { chains: 2 } },
+      { text: '+7 damage', add: { damage: 7 } },
+      { text: '20% faster firing', cooldownMul: 0.8 },
+      { text: '+2 jumps, +6 damage', add: { chains: 2, damage: 6 } },
+    ],
+    weight: 7,
+  },
+  boomerangDisc: {
+    id: 'boomerangDisc',
+    name: 'Boomerang Disc',
+    description: 'A spinning disc cuts through foes and comes back.',
+    behavior: 'boomerang',
+    base: { ...ZERO, damage: 14, cooldown: 1.8, range: 340, count: 1, projectileSpeed: 420, projectileRadius: 12, lifetime: 1.6, pierce: 999, knockback: 100 },
+    levels: [
+      { text: '+1 disc', add: { count: 1 } },
+      { text: '+7 damage', add: { damage: 7 } },
+      { text: 'Bigger discs, faster throws', add: { projectileRadius: 4 }, cooldownMul: 0.85 },
+      { text: '+1 disc', add: { count: 1 } },
+    ],
+    weight: 7,
+  },
+  proximityMines: {
+    id: 'proximityMines',
+    name: 'Proximity Mines',
+    description: 'Drops mines that blow up when enemies step close.',
+    behavior: 'mines',
+    base: { ...ZERO, damage: 30, cooldown: 2.2, range: 320, count: 1, projectileRadius: 9, lifetime: 7, area: 70, knockback: 200 },
+    levels: [
+      { text: '+1 mine', add: { count: 1 } },
+      { text: '+12 damage', add: { damage: 12 } },
+      { text: 'Bigger blasts', add: { area: 20 } },
+      { text: '+1 mine, 25% faster drops', add: { count: 1 }, cooldownMul: 0.75 },
+    ],
+    weight: 6,
+  },
+  frostNova: {
+    id: 'frostNova',
+    name: 'Frost Nova',
+    description: 'A freezing burst damages and slows enemies around you.',
+    behavior: 'nova',
+    base: { ...ZERO, damage: 10, cooldown: 3, area: 130, chill: 2, knockback: 160 },
+    levels: [
+      { text: 'Wider burst', add: { area: 30 } },
+      { text: '+6 damage', add: { damage: 6 } },
+      { text: '20% faster bursts', cooldownMul: 0.8 },
+      { text: 'Wider burst, longer chill', add: { area: 30, chill: 1 } },
+    ],
+    weight: 6,
+  },
+  missilePod: {
+    id: 'missilePod',
+    name: 'Missile Pod',
+    description: 'Homing missiles explode on impact.',
+    behavior: 'missiles',
+    base: { ...ZERO, damage: 20, cooldown: 2, range: 420, count: 2, projectileSpeed: 330, projectileRadius: 7, lifetime: 2.2, pierce: 1, turnRate: 5, area: 50, knockback: 140 },
+    levels: [
+      { text: '+1 missile', add: { count: 1 } },
+      { text: '+10 damage', add: { damage: 10 } },
+      { text: 'Bigger blasts', add: { area: 15 } },
+      { text: '+2 missiles', add: { count: 2 } },
+    ],
+    weight: 6,
+  },
+  thunderCall: {
+    id: 'thunderCall',
+    name: 'Thunder Call',
+    description: 'Lightning strikes random enemies on screen.',
+    behavior: 'strike',
+    base: { ...ZERO, damage: 26, cooldown: 2.2, range: 700, count: 2, area: 46, knockback: 120 },
+    levels: [
+      { text: '+1 strike', add: { count: 1 } },
+      { text: '+10 damage', add: { damage: 10 } },
+      { text: '20% faster strikes', cooldownMul: 0.8 },
+      { text: '+2 strikes', add: { count: 2 } },
+    ],
+    weight: 6,
   },
   hunterSwarm: {
     id: 'hunterSwarm',

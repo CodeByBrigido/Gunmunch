@@ -5,6 +5,8 @@ import { updateProjectiles } from '../combat/projectiles';
 import { applyUpgrade, buildSnapshot, syncPlayerStats } from '../combat/upgrades/applyUpgrade';
 import { rollOffer } from '../combat/upgrades/upgradePool';
 import { updateWeapons } from '../combat/weapons/WeaponSystem';
+import { WeaponInstance } from '../combat/weapons/WeaponInstance';
+import { BASE_WEAPON_IDS, WEAPONS } from '../data/weapons';
 import { xpToNextLevel } from '../data/xpCurve';
 import { RunState, type RunConfig } from './RunState';
 import { MissionDirector } from './spawn/MissionDirector';
@@ -128,6 +130,13 @@ export class Run {
     }
     s.progress.pendingLevelUps++;
     this.openOfferIfPending();
+  }
+
+  /** Debug: adds the next base weapon not owned yet, past the slot limit. */
+  debugAddWeapon(): void {
+    const s = this.state;
+    const id = BASE_WEAPON_IDS.find((w) => !s.weapons.some((x) => x.def.id === w || x.def.id === WEAPONS[w].evolution?.into));
+    if (id) s.weapons.push(new WeaponInstance(WEAPONS[id]));
   }
 
   /** Visible world size in world units; call on resize. */

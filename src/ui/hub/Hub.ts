@@ -9,12 +9,13 @@ import { claimableCount } from '../../meta/quests';
 import type { SaveData, SaveRepository } from '../../persistence/SaveRepository';
 import type { AdService } from '../AdPlayer';
 import { countUp, flyIcons, fmt, replay, toast } from '../fx';
-import { ico, SLOT_ICON } from '../icons';
+import { ico } from '../icons';
 import { BattlePage } from './BattlePage';
 import { renderDungeons } from './dungeonsPage';
 import { renderGear } from './gearPage';
 import { renderShop } from './shopPage';
 import { renderTalents } from './talentsPage';
+import { gearIco } from '../gearArt';
 import { renderMap } from './mapPage';
 import { avatarFace, openProfile } from './profileSheet';
 import { currentAvatar, newAvatars } from '../../meta/avatars';
@@ -388,5 +389,5 @@ export class Hub implements HubCtx {
 }
 
 export function gearTile(g: GearItem, i: number): string {
-  return `<div class="rw-tile gear-tile r-${g.rarity}" style="--i:${i};--rc:${RARITY_RULES[g.rarity].color}">${ico(SLOT_ICON[g.slot] ?? 'chest')}<b>${gearName(g)}</b></div>`;
+  return `<div class="rw-tile gear-tile r-${g.rarity}" style="--i:${i};--rc:${RARITY_RULES[g.rarity].color}">${gearIco(g.slot, g.kind)}<b>${gearName(g)}</b></div>`;
 }

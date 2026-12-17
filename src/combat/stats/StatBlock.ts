@@ -14,7 +14,17 @@ export type StatId =
   | 'attackSpeed'
   | 'pickupRadius'
   /** HP regenerated per second. */
-  | 'regen';
+  | 'regen'
+  /** Chance (0–1) that a hit is critical. */
+  | 'critChance'
+  /** Critical hit multiplier, base 1.5. */
+  | 'critDamage'
+  /** Share of incoming damage blocked (0–1, capped at 0.6). */
+  | 'defense'
+  /** Flat damage added to every hit. */
+  | 'attack'
+  /** XP multiplier, base 1. */
+  | 'xpGain';
 
 export interface StatModifier {
   stat: StatId;
@@ -25,6 +35,21 @@ export interface StatModifier {
 }
 
 export type StatValues = Record<StatId, number>;
+
+/** Short labels for stat lines in the hub. */
+export const STAT_LABEL: Record<StatId, string> = {
+  maxHp: 'HP',
+  moveSpeed: 'Speed',
+  damage: 'DMG',
+  attackSpeed: 'ATK Rate',
+  pickupRadius: 'Pickup',
+  regen: 'Regen/s',
+  critChance: 'Crit',
+  critDamage: 'Crit DMG',
+  defense: 'Defense',
+  attack: 'ATK',
+  xpGain: 'XP',
+};
 
 export class StatBlock {
   private readonly modifiers: StatModifier[] = [];

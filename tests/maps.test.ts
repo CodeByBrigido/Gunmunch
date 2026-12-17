@@ -72,7 +72,7 @@ describe('maps', () => {
 });
 
 describe('gear fusion and crates', () => {
-  const item = (uid: number, rarity: GearItem['rarity'], level = 1): GearItem => ({ uid, slot: 'boots', rarity, level });
+  const item = (uid: number, rarity: GearItem['rarity'], level = 1): GearItem => ({ uid, slot: 'boots', rarity, level, kind: 0 });
 
   it('4 of the same slot and rarity fuse into the next rarity at level 1', () => {
     const s = emptySave();

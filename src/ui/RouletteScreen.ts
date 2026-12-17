@@ -58,7 +58,11 @@ export class RouletteScreen {
       const inner = document.createElement('div');
       inner.className = 'wheel-icon';
       inner.style.transform = `rotate(${-(i + 0.5) * seg}deg)`;
-      inner.appendChild(createIcon(o.id, 40));
+      inner.appendChild(createIcon(o.id, 36));
+      const label = document.createElement('span');
+      label.className = 'wheel-label';
+      label.textContent = o.title;
+      inner.appendChild(label);
       slot.appendChild(inner);
       wheel.appendChild(slot);
     });

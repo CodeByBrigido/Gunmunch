@@ -93,7 +93,7 @@ export const POOL_SIZES = {
   enemies: SPAWN_RULES.hardCap,
   projectiles: 400,
   pickups: PICKUP_RULES.maxXpCrystals + 20,
-  effects: 96,
+  effects: 256,
   hostileShots: 120,
 } as const;
 
@@ -122,6 +122,11 @@ export class RunState {
     attackSpeed: 1,
     pickupRadius: PLAYER_BASE.pickupRadius,
     regen: PLAYER_BASE.regen,
+    critChance: 0.05,
+    critDamage: 1.5,
+    defense: 0,
+    attack: 0,
+    xpGain: 1,
   });
   readonly progress: RunProgress = { level: 1, xp: 0, xpToNext: xpToNextLevel(1), pendingLevelUps: 0 };
   /** Cards currently offered. While non-null the simulation is paused. */
@@ -134,6 +139,10 @@ export class RunState {
   readonly enemyMods: EnemyModifiers = { hpMul: 1, speedMul: 1, eliteChanceAdd: 0, damageMul: 1 };
   /** Supply caches already opened this run (by cache id). */
   readonly openedCaches = new Set<number>();
+  /** x, y pairs of enemies killed since the weapons last ran (death blasts). */
+  readonly killQueue: number[] = [];
+  /** Snapshot of killQueue taken at the start of the weapon update. */
+  readonly lastKills: number[] = [];
   outcome: RunOutcome = 'running';
   /** Simulated seconds since the run started (stops while paused). */
   time = 0;

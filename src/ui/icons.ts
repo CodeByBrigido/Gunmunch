@@ -6,6 +6,21 @@ const O = '#1c2a30';
 const S = `stroke="${O}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
 
 const ICONS: Record<string, string> = {
+  // Talent icons (Phase 8)
+  t_damage: `<path d="M15 3l6 0 0 6-9 9-3-3z" fill="#e8eef0" ${S}/><path d="M6 13l5 5M4 20l3-3" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><path d="M4.5 19.5l2-2" stroke="#e8574b" stroke-width="2.6" stroke-linecap="round"/><path d="M17 5l-7 7" stroke="#fff" stroke-width="1.2" opacity=".7"/>`,
+  t_hp: `<path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 12 19 16 12 21z" fill="#e8574b" ${S}/><path d="M12 9v7M8.5 12.5h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
+  t_rate: `<circle cx="12" cy="13" r="8" fill="#f4ead2" ${S}/><path d="M12 13V8.5M12 13l3 2" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/><path d="M10 3h4M19 6l1.5-1.5" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9h3M2 13h3M3 17h3" stroke="#ffd45e" stroke-width="1.8" stroke-linecap="round"/>`,
+  t_crit: `<circle cx="12" cy="12" r="9" fill="#2a1a1a" ${S}/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#e8574b" stroke-width="1.8"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke="#f4ead2" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#ffd45e"/>`,
+  t_critdmg: `<path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.6z" fill="#ff8a3d" ${S}/><path d="M12 7l1.3 3.4 3.4.2-2.6 2.2.8 3.4L12 14.3l-2.9 1.9.8-3.4-2.6-2.2 3.4-.2z" fill="#fff1b8"/>`,
+  t_regen: `<path d="M12 21c-5-2-8-6-8-11 3-1 6 0 8 3 2-3 5-4 8-3 0 5-3 9-8 11z" fill="#72c4a0" ${S}/><path d="M12 13v8" stroke="${O}" stroke-width="1.4"/><path d="M12 3v5M9.5 5.5h5" stroke="#9dffb0" stroke-width="2" stroke-linecap="round"/>`,
+  t_atk: `<rect x="5" y="9" width="14" height="10" rx="4" fill="#d9a77a" ${S}/><path d="M9 9v4M12.5 9v4M16 9v4" stroke="${O}" stroke-width="1.3"/><path d="M5 13h3" stroke="${O}" stroke-width="1.3"/><path d="M4 4l3 3M12 2v4M20 4l-3 3" stroke="#ffd45e" stroke-width="2" stroke-linecap="round"/>`,
+  t_def: `<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#5aa8e6" ${S}/><path d="M12 5.5l5 2v4c0 3.4-2.3 6-5 7.4-2.7-1.4-5-4-5-7.4v-4z" fill="#bfe3ff" opacity=".55"/><path d="M12 5.5v13.4" stroke="#fff" stroke-width="1.2" opacity=".7"/>`,
+  t_speed: `<path d="M8 4h6v8l6 3v4H5V13z" fill="#72c4a0" ${S}/><path d="M5 17h15" stroke="#fff" stroke-width="1.6"/><path d="M1 8h4M2 11h3" stroke="#f4ead2" stroke-width="1.8" stroke-linecap="round"/>`,
+  t_xp: `<path d="M12 2l6 7-6 13L6 9z" fill="#7fe3ff" ${S}/><path d="M6 9h12M12 2v20" stroke="#2b8fbf" stroke-width="1.2"/><path d="M8.5 6l-1.5 2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`,
+  t_magnet: `<path d="M5 4h5v8a2 2 0 004 0V4h5v8a7 7 0 01-14 0z" fill="#e8574b" ${S}/><path d="M5 4h5v3H5zM14 4h5v3h-5z" fill="#e8eef0" ${S}/><circle cx="6" cy="20" r="1.4" fill="#72c4a0"/><circle cx="18" cy="20" r="1.4" fill="#72c4a0"/>`,
+  t_gold: `<ellipse cx="12" cy="17" rx="8" ry="3.5" fill="#b97a26" ${S}/><ellipse cx="12" cy="14" rx="8" ry="3.5" fill="#f0bb52" ${S}/><ellipse cx="12" cy="10" rx="8" ry="3.5" fill="#f0bb52" ${S}/><path d="M9 9.5h6" stroke="#fff3c4" stroke-width="1.4" stroke-linecap="round"/>`,
+  t_apex: `<path d="M12 1.5l3 5.5 6 1-4.3 4.3 1 6.2L12 15.6 6.3 18.5l1-6.2L3 8l6-1z" fill="#ffd45e" ${S}/><circle cx="12" cy="10.5" r="3" fill="#e8574b" ${S}/><path d="M5 21h14" stroke="#ffd45e" stroke-width="2.4" stroke-linecap="round"/>`,
+
   coin: `<circle cx="12" cy="12" r="9" fill="#f0bb52" ${S}/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#b97a26" stroke-width="1.6"/><path d="M9.5 8.5l2.5-1 2.5 1" fill="none" stroke="#fff3c4" stroke-width="1.4" stroke-linecap="round"/>`,
   gem: `<path d="M6 4h12l4 6-10 11L2 10z" fill="#5fd0a8" ${S}/><path d="M2 10h20M8.5 4L12 10l3.5-6M12 10v11" fill="none" stroke="#2c7d61" stroke-width="1.2"/><path d="M6.5 6l-1.6 3" stroke="#d6fff0" stroke-width="1.4" stroke-linecap="round"/>`,
   rune: `<path d="M12 2l8 5v10l-8 5-8-5V7z" fill="#5aa8e6" ${S}/><path d="M12 6v12M8.5 9.5L12 12l3.5-2.5M9 15l3 2 3-2" fill="none" stroke="#e0f2ff" stroke-width="1.6" stroke-linecap="round"/>`,
@@ -52,6 +67,7 @@ const ICONS: Record<string, string> = {
   medal1: `<circle cx="12" cy="13" r="7.5" fill="#ffd45e" ${S}/><path d="M12 9.5v7M10.5 10.5L12 9.5" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`,
   medal2: `<circle cx="12" cy="13" r="7.5" fill="#d8e0e4" ${S}/><path d="M9.5 11a2.5 2.5 0 015 0c0 2-5 3-5 5.5h5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`,
   medal3: `<circle cx="12" cy="13" r="7.5" fill="#d9893f" ${S}/><path d="M9.5 10h5l-2.5 3a2.5 2.5 0 11-2.5 3" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`,
+  music: `<path d="M9 17V5l11-2v12" fill="none" stroke="#f4ead2" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="3" fill="#f4ead2" ${S}/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="3" fill="#f4ead2" ${S}/>`,
   sound: `<path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4ead2" ${S}/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="#f4ead2" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 

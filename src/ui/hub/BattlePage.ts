@@ -2,8 +2,6 @@ import { CHALLENGE_REWARD_MUL } from '../../data/challenges';
 import { ALL_STAGES } from '../../data/maps';
 import { challengeUnlocked, mapClears, mapOf, selectedStage, stageStatus } from '../../game/campaign';
 import { currentAvatar } from '../../meta/avatars';
-import { fmt } from '../fx';
-import { formatTime } from '../format';
 import { avatarFace } from './profileSheet';
 import { focusMap } from './mapPage';
 import { addAccountXp } from '../../meta/account';
@@ -46,11 +44,9 @@ export class BattlePage {
       .map((mm, k) => `<i class="trk-seg is-${stageStatus(mm, d)}${k === i ? ' is-here' : ''}${k === last ? ' is-boss' : ''}">${k === last ? ico('boss') : ''}${k === i ? `<span class="trk-pin">${avatarFace(currentAvatar(d))}</span>` : ''}</i>`)
       .join('');
     const cleared = mapClears(map, d);
-    const toBoss = last - i;
     const prevStage = ALL_STAGES[ALL_STAGES.indexOf(m) - 1];
     const nextStage = ALL_STAGES[ALL_STAGES.indexOf(m) + 1];
     const nextOpen = nextStage !== undefined && stageStatus(nextStage, d) !== 'locked';
-    const rec = d.missions[m.id];
     el.innerHTML = `
       <div class="battle-hero">
         <div class="hero-scene"></div>
@@ -79,13 +75,6 @@ export class BattlePage {
           <button type="button" class="stage-step is-next" data-step="1" aria-label="Next stage" ${nextOpen ? '' : 'disabled'}>${ico('back')}</button>
         </div>
         <div class="trk">${track}</div>
-        <p class="stage-hint">${
-          status === 'cleared' && rec
-            ? `${ico('check')}<span>${ico('clock')}${formatTime(rec.bestTime)}</span><span>${ico('skull')}${fmt(rec.bestKills)}</span>`
-            : boss
-              ? `${ico('boss')}${map.theme.bossName}`
-              : `${ico('boss')}<span>Boss in <b>${toBoss}</b></span>`
-        }</p>
         <button type="button" class="btn-play" data-play ${status === 'locked' ? 'disabled' : ''}>${status === 'locked' ? ico('lock') : ico('play')}<span>Play</span></button>
         ${
           canChallenge

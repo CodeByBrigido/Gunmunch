@@ -12,6 +12,7 @@ const CONTACT_SLACK = 3;
 export function damagePlayer(state: RunState, amount: number): boolean {
   const p = state.player;
   if (p.invulnerable > 0 || p.godMode || !p.alive) return false;
+  amount = Math.max(1, Math.round(amount * (1 - Math.min(0.6, state.playerStats.get('defense')))));
   p.hp = Math.max(0, p.hp - amount);
   p.invulnerable = p.invulnerableTime;
   state.stats.damageTaken += amount;

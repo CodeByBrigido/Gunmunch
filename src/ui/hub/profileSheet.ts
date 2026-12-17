@@ -1,3 +1,4 @@
+import { portraitSvg } from '../portraits';
 import { accountXpToNext } from '../../meta/account';
 import { AVATARS, GOAL_ICON, avatarUnlocked, currentAvatar, goalValue, newAvatars, selectAvatar, type AvatarDef } from '../../meta/avatars';
 import { ACHIEVEMENTS, achievementState, claimAchievement, cleanName } from '../../meta/achievements';
@@ -13,7 +14,7 @@ import type { HubCtx } from './Hub';
  */
 /** Avatar medallion (used in the top bar and the profile). */
 export function avatarFace(a: AvatarDef): string {
-  return `<span class="av-face" style="--a1:${a.colors[0]};--a2:${a.colors[1]}">${ico(a.icon)}</span>`;
+  return `<span class="av-face">${portraitSvg(a)}</span>`;
 }
 
 export function openProfile(ctx: HubCtx): void {

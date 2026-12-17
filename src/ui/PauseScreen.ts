@@ -1,8 +1,7 @@
-import type { RunState } from '../game/RunState';
-import { buildList } from './buildList';
-import { formatTime } from './format';
+import type { AudioSettings } from '../audio/AudioService';
+import { ico } from './icons';
 
-/** Pause menu: current build, resume, restart. Opened by the pause button or when the app is hidden. */
+/** Pause menu: music / effects switches, resume, restart, quit. */
 export class PauseScreen {
   private readonly el: HTMLDivElement;
 
@@ -11,6 +10,7 @@ export class PauseScreen {
     private readonly onResume: () => void,
     private readonly onRestart: () => void,
     private readonly onQuit: () => void,
+    private readonly audio: { get: () => AudioSettings; toggle: (key: keyof AudioSettings) => void },
   ) {
     this.el = document.createElement('div');
     this.el.className = 'screen pause-screen';
@@ -25,17 +25,36 @@ export class PauseScreen {
     return !this.el.hidden;
   }
 
-  show(s: RunState): void {
+  show(): void {
     this.el.innerHTML = `
       <div class="panel">
         <h2 id="pause-title">Paused</h2>
-        <p class="panel-sub">${s.config.mission?.name ?? 'Sandbox'} · ${formatTime(s.time)} · Lv ${s.progress.level}</p>
-        <div class="build-slot"></div>
+        <div class="pause-audio">
+          <button type="button" class="audio-toggle" data-audio="music" aria-label="Music">${ico('music')}<i class="audio-slash"></i></button>
+          <button type="button" class="audio-toggle" data-audio="sfx" aria-label="Sound effects">${ico('sound')}<i class="audio-slash"></i></button>
+        </div>
         <button type="button" class="btn-primary" data-resume>Resume</button>
         <button type="button" class="btn-secondary" data-restart>Restart mission</button>
         <button type="button" class="btn-secondary btn-danger" data-quit>Quit mission</button>
       </div>`;
-    this.el.querySelector('.build-slot')?.replaceWith(buildList(s));
+    const sync = (): void => {
+      const a = this.audio.get();
+      this.el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) => {
+        const on = a[b.dataset.audio as keyof AudioSettings];
+        b.classList.toggle('is-off', !on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    };
+    this.el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.audio.toggle(b.dataset.audio as keyof AudioSettings);
+        sync();
+        b.classList.remove('pop');
+        void b.offsetWidth;
+        b.classList.add('pop');
+      }),
+    );
+    sync();
     this.el.querySelector('[data-resume]')?.addEventListener('click', () => this.onResume());
     this.el.querySelector('[data-restart]')?.addEventListener('click', () => this.onRestart());
     // Ends right away, no confirmation (owner request). No rewards for a quit run.

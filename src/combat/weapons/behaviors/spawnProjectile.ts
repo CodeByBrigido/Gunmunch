@@ -9,6 +9,8 @@ export function spawnProjectile(
   s: WeaponStats,
   damage: number,
   visual: ProjectileVisual,
+  fromX?: number,
+  fromY?: number,
 ): Projectile | null {
   const shot = state.projectiles.acquire();
   if (!shot) return null;
@@ -17,8 +19,8 @@ export function spawnProjectile(
   const ux = Math.cos(angle);
   const uy = Math.sin(angle);
   shot.visual = visual;
-  shot.x = shot.prevX = p.x + ux * p.radius;
-  shot.y = shot.prevY = p.y + uy * p.radius;
+  shot.x = shot.prevX = fromX ?? p.x + ux * p.radius;
+  shot.y = shot.prevY = fromY ?? p.y + uy * p.radius;
   shot.speed = s.projectileSpeed;
   shot.vx = ux * s.projectileSpeed;
   shot.vy = uy * s.projectileSpeed;
