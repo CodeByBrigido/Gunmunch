@@ -85,6 +85,7 @@ export const STRINGS: Record<string, Row> = {
   Daily: ['Diárias', 'Diarias', 'Quotidiennes', 'Täglich', 'Giornaliere', 'Ежедневные', 'Günlük', 'Dzienne', 'Harian', 'Hằng ngày', 'デイリー', '일일', '每日', 'दैनिक'],
   Weekly: ['Semanais', 'Semanales', 'Hebdomadaires', 'Wöchentlich', 'Settimanali', 'Еженедельные', 'Haftalık', 'Tygodniowe', 'Mingguan', 'Hằng tuần', 'ウィークリー', '주간', '每周', 'साप्ताहिक'],
   Claim: ['Coletar', 'Reclamar', 'Récupérer', 'Abholen', 'Riscatta', 'Забрать', 'Al', 'Odbierz', 'Klaim', 'Nhận', '受け取る', '받기', '领取', 'लें'],
+  'Top 10': ['Top 10', 'Top 10', 'Top 10', 'Top 10', 'Top 10', 'Топ-10', 'İlk 10', 'Top 10', '10 Besar', 'Top 10', 'トップ10', '상위 10', '前10名', 'टॉप 10'],
   'Weekly ranking': ['Ranking semanal', 'Ranking semanal', 'Classement hebdo', 'Wochenrangliste', 'Classifica settimanale', 'Рейтинг недели', 'Haftalık sıralama', 'Ranking tygodnia', 'Peringkat mingguan', 'Xếp hạng tuần', '週間ランキング', '주간 랭킹', '每周排行', 'साप्ताहिक रैंकिंग'],
   Stats: ['Estatísticas', 'Estadísticas', 'Stats', 'Statistik', 'Statistiche', 'Статистика', 'İstatistik', 'Statystyki', 'Statistik', 'Thống kê', '統計', '통계', '统计', 'आँकड़े'],
   Awards: ['Conquistas', 'Logros', 'Succès', 'Erfolge', 'Trofei', 'Награды', 'Başarılar', 'Osiągnięcia', 'Prestasi', 'Thành tựu', '実績', '업적', '成就', 'उपलब्धियाँ'],

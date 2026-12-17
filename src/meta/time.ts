@@ -40,3 +40,8 @@ export function formatCountdown(ms: number): string {
   if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
   return `${m}m ${String(s % 60).padStart(2, '0')}s`;
 }
+
+/** How far through the current week (Monday 00:00 local) we are, 0..1. */
+export function weekProgress(d: Date = new Date()): number {
+  return 1 - msToNextWeek(d) / (7 * 86400000);
+}

@@ -16,7 +16,7 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 7 — Evolutions, balance, hub clarity | ✅ Done |
 | 7.1 — Map pager, standard type scale | ✅ Done |
 | 8 — New skills, talent tree, gear kinds, art pass | ✅ Done |
-| 8.1 — Languages, settings, dungeon confirm, crate odds | ✅ Done — awaiting approval |
+| 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — awaiting approval |
 
 ---
 
@@ -33,6 +33,8 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 **Roulette**: back to thin strips — 12 slices with a dark seam, each with the skill's icon at the rim and its name (up to two words) written along the strip. The 12 skills are drawn at random from all starting skills on every run.
 
 **Crates and odds**: the Legend Crate is replaced by an **Epic Crate** (800 gems: 95% epic, 5% legendary), and the Elite Crate now gives 10% epic (89% rare, 10% epic, 1% legendary). Tap a crate in the shop (small % badge) to see the drop rate of each rarity, under the same crate art as the shop. Mythic shows "Only from fusion": crates never drop Mythic.
+
+**Weekly ranking, reworked**: every run now **adds** its points to the week's total (before, only the best single run counted). Points: kill +1, elite +40, boss +400, victory +200 — shown as a row of icons at the top of the board. Rivals are still offline, but they **climb during the week**, each at their own pace (some rush early, some finish late), so the board moves every time it is opened and starts the week near zero. Their week-end totals scale with account level (at level 9: #10 ≈ 8k, about 4–5 victories; #1 ≈ 23k). A goal bar shows how many points to pass the next player (or to reach the top 10). **Only the top 10 win gems** (#1 300, #2–3 200, #4–10 100); the prize sits on each top-10 row with a line under #10. Only the list scrolls, so the legend and the goal stay in view.
 
 ---
 

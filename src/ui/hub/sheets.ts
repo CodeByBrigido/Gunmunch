@@ -3,8 +3,8 @@ import type { Bundle } from '../../meta/bundle';
 import { activeEvent, EVENTS, eventTimeLeft, nextEvent } from '../../meta/events';
 import { claimQuest } from '../../meta/profile';
 import { DAILY_QUESTS, questProgress, WEEKLY_QUESTS, type QuestDef } from '../../meta/quests';
-import { rankReward, weeklyBoard } from '../../meta/ranking';
-import { formatCountdown, msToNextDay, msToNextWeek } from '../../meta/time';
+import { POINTS, rankReward, weeklyBoard } from '../../meta/ranking';
+import { formatCountdown, msToNextDay, msToNextWeek, weekProgress } from '../../meta/time';
 import { CHESTS } from '../../meta/gear';
 import { fmt, esc } from '../fx';
 import { ico } from '../icons';
@@ -120,30 +120,42 @@ export function openEvents(ctx: HubCtx): void {
 
 export function openRanking(ctx: HubCtx): void {
   const d = ctx.data;
-  const board = weeklyBoard(d.ranking.week, d.ranking.best, d.account.level);
+  const board = weeklyBoard(d.ranking.week, d.ranking.best, d.account.level, weekProgress());
   const me = board.findIndex((e) => e.isPlayer);
+  // Next goal: the spot just above, or the top 10 line when outside it.
+  const goal = me === 0 ? -1 : me >= 10 ? 9 : me - 1;
+  const gap = goal >= 0 ? board[goal]!.score - d.ranking.best + 1 : 0;
   const rows = board
     .map((e, i) => {
       const pos = i + 1;
       const medal = pos <= 3 ? ico(`medal${pos}`) : `<b>${pos}</b>`;
-      return `<li class="rank-row${e.isPlayer ? ' is-me' : ''}" style="--i:${Math.min(i, 12)}">
+      const prize = rankReward(pos);
+      return `<li class="rank-row${e.isPlayer ? ' is-me' : ''}${pos === 10 ? ' is-cut' : ''}" style="--i:${Math.min(i, 12)}">
         <span class="rank-pos">${medal}</span>
         <span class="rank-name">${e.isPlayer ? esc(d.profile.name) : e.name}<small>Lv ${e.level}</small></span>
+        ${prize ? `<span class="rank-gem">${ico('gem')}${prize}</span>` : ''}
         <span class="rank-score">${fmt(e.score)}</span>
       </li>`;
     })
     .join('');
+  const pts = (icon: string, n: number): string => `<span>${ico(icon)}+${n}</span>`;
   ctx.openSheet(
     'sheet-ranking',
     `<h2 class="sheet-title">${ico('trophy')}${t('Weekly ranking')}</h2>
      <div class="sheet-body">
        <div class="rank-head">
          <span>${ico('clock')}${formatCountdown(msToNextWeek())}</span>
-         <span class="rank-prize">${ico('medal1')}${ico('gem')}${rankReward(1)}</span>
-         <span class="rank-prize">#${me + 1} ${ico('gem')}${rankReward(me + 1)}</span>
+         <span class="rank-prize">${t('Top 10')} ${ico('gem')}100–300</span>
        </div>
+       <div class="rank-points">${pts('skull', POINTS.kill)}${pts('crown', POINTS.elite)}${pts('boss', POINTS.boss)}${pts('star', POINTS.victory)}</div>
+       ${goal >= 0 ? `<div class="rank-goal">${ico('up')}<b>${fmt(gap)}</b> → #${goal + 1}</div>` : `<div class="rank-goal is-top">${ico('medal1')}#1</div>`}
        <ol class="rank-list">${rows}</ol>
      </div>`,
-    (wrap) => wrap.querySelector('.is-me')?.scrollIntoView({ block: 'center' }),
+    (wrap) => {
+      // Scroll the list only, so the points legend and the goal stay in view.
+      const list = wrap.querySelector<HTMLElement>('.rank-list');
+      const row = wrap.querySelector<HTMLElement>('.is-me');
+      if (list && row) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2 + row.clientHeight / 2;
+    },
   );
 }

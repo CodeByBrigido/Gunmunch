@@ -154,6 +154,7 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - Dungeon cards: one button with tries left (n/total); confirm modal with level, reward, keys and Enter.
 - Gear tab hero: static top-down sprite render.
 - Roulette: 12 thin strips, icon + two-word label, random skills each run.
+- Ranking: weekly point total (every run adds), rivals climb through the week, top 10 only win gems, goal bar.
 - Shop: crate odds modal per crate; Elite 10% epic; Epic Crate (95% epic / 5% legendary) replaces the Legend Crate; Mythic only from fusion.
 
 ### After that

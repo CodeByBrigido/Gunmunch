@@ -48,7 +48,7 @@ export function refreshProfile(save: SaveData, now: Date): RefreshNotice {
       const gems = rankReward(position);
       save.wallet.gems += gems;
       save.ranking.lastReward = save.ranking.week;
-      notice.rank = { position, gems };
+      if (gems > 0) notice.rank = { position, gems };
     }
     save.ranking.week = week;
     save.ranking.best = 0;
@@ -294,7 +294,8 @@ export function applyRun(save: SaveData, report: RunReport, rewards: RunRewards,
     ['caches', report.caches],
   ];
   for (const [m, n] of metrics) countQuest(save.quests, m, n);
-  save.ranking.best = Math.max(save.ranking.best, runScore(report));
+  // Weekly ranking: every run adds to the week's total.
+  save.ranking.best += runScore(report);
 
   let firstClear = false;
   let newBest = false;

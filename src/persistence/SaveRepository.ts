@@ -45,6 +45,7 @@ export interface SaveData {
     /** Highest stage cleared. */
     best: Partial<Record<DungeonId, number>>;
   };
+  /** `best` is the week's point total (every run adds to it). */
   ranking: { week: string; best: number; lastReward: string };
   /** Lifetime counters. */
   stats: { runs: number; ads: number; kills: number; elites: number; bosses: number; victories: number; fusions: number; playSeconds: number; gearFound: number; chestsOpened: number; chestsBought: number };

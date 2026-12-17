@@ -29,7 +29,7 @@ import {
   videosLeft,
 } from '../src/meta/profile';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../src/meta/quests';
-import { RANKING_SIZE, weeklyBoard } from '../src/meta/ranking';
+import { RANKING_SIZE, rankReward, runScore, weeklyBoard } from '../src/meta/ranking';
 import { SHOP } from '../src/meta/shop';
 import { TALENTS, talentState } from '../src/meta/talents';
 import { dayKey, weekKey } from '../src/meta/time';
@@ -267,6 +267,28 @@ describe('ranking and calendar', () => {
     expect(notice.rank?.position).toBe(1);
     expect(s.wallet.gems).toBe(gems + 300);
     expect(refreshProfile(s, new Date(2026, 11, 22, 10)).rank).toBeUndefined();
+  });
+
+  it('rivals climb during the week and only the top 10 win gems', () => {
+    const w = weekKey(NOW);
+    const sum = (p: number): number => weeklyBoard(w, 0, 9, p).reduce((a, e) => a + e.score, 0);
+    expect(sum(0)).toBe(0);
+    expect(sum(0.3)).toBeLessThan(sum(0.7));
+    expect(sum(0.7)).toBeLessThan(sum(1));
+    expect(rankReward(10)).toBe(100);
+    expect(rankReward(11)).toBe(0);
+    // About 5 good runs (~1.8k each) reach the top 10 at level 9; one run does not.
+    const pos = (pts: number): number => weeklyBoard(w, pts, 9).findIndex((e) => e.isPlayer) + 1;
+    expect(pos(9500)).toBeLessThanOrEqual(10);
+    expect(pos(1800)).toBeGreaterThan(10);
+  });
+
+  it('every run adds to the weekly total', () => {
+    const s = emptySave();
+    refreshProfile(s, NOW);
+    s.ranking.best = 500;
+    s.ranking.best += runScore({ kills: 100, elitesKilled: 1, bossDefeated: false, outcome: 'defeat' });
+    expect(s.ranking.best).toBe(640);
   });
 });
 
