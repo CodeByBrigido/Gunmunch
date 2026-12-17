@@ -27,7 +27,7 @@ function rivalName(rng: Random): string {
   const digits = (): string => String(rng.int(1, rng.chance(0.5) ? 99 : 9999));
   switch (rng.int(0, 5)) {
     case 0:
-      return `Player${rng.int(100, 99999)}`;
+      return `Player${rng.int(10000, 99999)}`;
     case 1:
       return rng.pick(FIRST);
     case 2:

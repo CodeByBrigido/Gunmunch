@@ -16,7 +16,7 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 7 — Evolutions, balance, hub clarity | ✅ Done |
 | 7.1 — Map pager, standard type scale | ✅ Done |
 | 8 — New skills, talent tree, gear kinds, art pass | ✅ Done |
-| 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — awaiting approval |
+| 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — approved |
 
 ---
 
