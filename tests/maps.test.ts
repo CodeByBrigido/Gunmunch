@@ -96,12 +96,12 @@ describe('gear fusion and crates', () => {
     expect(fuseGear(s, 20)).toBeNull();
   });
 
-  it('crate odds follow the price ladder: legend crate always legendary, elite rarely', () => {
+  it('crate odds follow the price ladder: epic crate mostly epic, elite rarely legendary', () => {
     const rng = new Random(9);
     let legendFromElite = 0;
     for (let i = 0; i < 2000; i++) if (rollGear('elite', rng, i).rarity === 'legendary') legendFromElite++;
     expect(legendFromElite / 2000).toBeLessThan(0.03);
-    for (let i = 0; i < 50; i++) expect(rollGear('legend', rng, i).rarity).toBe('legendary');
+    for (let i = 0; i < 50; i++) expect(['epic', 'legendary']).toContain(rollGear('epic', rng, i).rarity);
     expect(CHESTS.basic.weights[4]).toBe(0);
   });
 });

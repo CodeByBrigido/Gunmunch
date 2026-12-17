@@ -817,12 +817,14 @@
 }
 
 .offer-art.c-elite .ico,
-.chip-chest.c-elite .ico {
+.chip-chest.c-elite .ico,
+.odds-head.c-elite .ico {
   filter: hue-rotate(170deg) saturate(1.4) drop-shadow(0 3px 2px rgb(0 0 0 / 0.4));
 }
 
-.offer-art.c-legend .ico,
-.chip-chest.c-legend .ico {
+.offer-art.c-epic .ico,
+.chip-chest.c-epic .ico,
+.odds-head.c-epic .ico {
   filter: hue-rotate(230deg) saturate(1.6) drop-shadow(0 0 6px rgb(176 113 232 / 0.8));
 }
 
@@ -5405,7 +5407,6 @@ button.offer-art:active { transform: scale(0.92); }
 .odds-chest .ico { width: 56px; height: 56px; animation: float 2.6s ease-in-out infinite; filter: drop-shadow(0 4px 3px rgb(0 0 0 / .4)); }
 .odds-title { margin: 12px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #a9b8bf; text-align: center; }
 .odds-cols, .odds-row { display: grid; grid-template-columns: 1fr 52px; align-items: center; gap: 8px; }
-.odds-cols:has(span:nth-child(3)), .has-multi .odds-row { grid-template-columns: 1fr 52px 64px; }
 .odds-cols { font-size: 10.5px; font-weight: 800; color: #8fa2ab; text-align: right; padding: 0 4px 4px; }
 .odds-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .odds-row {
@@ -5422,7 +5423,6 @@ button.offer-art:active { transform: scale(0.92); }
 .odds-bar > i { display: block; height: 100%; background: var(--rc); border-radius: 4px; }
 .odds-row > small { font-size: 10px; font-weight: 800; color: #c8b7f5; text-align: right; }
 .odds-row > em { font-style: normal; font-weight: 900; font-size: 14px; text-align: right; color: #f4ead2; }
-.odds-row > em.odds-multi { color: #ffd45e; }
 .odds-row.is-off > b, .odds-row.is-off > em { opacity: .45; }
 .dg-enter b, .btn-dg-go span, .btn-dg-go small { color: inherit; }
 .dg-enter b { font-size: 22px; letter-spacing: .02em; }
@@ -5434,3 +5434,17 @@ button.offer-art:active { transform: scale(0.92); }
 .hub .btn-dg-go.is-video { color: #0b2219; }
 .hub .set-toggle, .hub .set-lang { color: #e4ecef; }
 .hub .set-lang.is-on { color: #241707; }
+
+/* Phase 8.1b: black text on gold dungeon buttons, language dropdown */
+.hub .dg-enter:not(.is-empty):not(.is-locked), .hub .btn-dg-go[data-enter] { color: #000; }
+.hub .dg-enter:not(.is-empty):not(.is-locked) .ico path, .hub .dg-enter:not(.is-empty):not(.is-locked) .ico circle { fill: #000; stroke: #000; }
+.hub .btn-dg-go[data-enter] .ico path { fill: #000; stroke: none; }
+.set-select { position: relative; display: block; }
+.set-select select {
+  width: 100%; appearance: none; -webkit-appearance: none;
+  padding: 12px 44px 12px 14px; border-radius: 14px;
+  border: 2px solid rgb(240 187 82 / .6); background: rgb(255 255 255 / .06);
+  color: #f4ead2; font: inherit; font-size: 16px; font-weight: 800;
+}
+.set-select select option { color: #111; background: #fff; }
+.set-select > .ico { position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%) rotate(-90deg); pointer-events: none; }

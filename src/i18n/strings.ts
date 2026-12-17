@@ -101,10 +101,8 @@ export const STRINGS: Record<string, Row> = {
   Gems: ['Gemas', 'Gemas', 'Gemmes', 'Edelsteine', 'Gemme', 'Самоцветы', 'Mücevherler', 'Klejnoty', 'Permata', 'Đá quý', 'ジェム', '보석', '宝石', 'रत्न'],
   'Supply Crate': ['Caixa de suprimentos', 'Caja de suministros', 'Caisse de ravitaillement', 'Vorratskiste', 'Cassa di rifornimenti', 'Ящик припасов', 'Erzak sandığı', 'Skrzynia zaopatrzenia', 'Peti pasokan', 'Rương tiếp tế', '補給箱', '보급 상자', '补给箱', 'आपूर्ति बक्सा'],
   'Elite Crate': ['Caixa de elite', 'Caja élite', "Caisse d'élite", 'Elitekiste', 'Cassa élite', 'Элитный ящик', 'Elit sandık', 'Skrzynia elitarna', 'Peti elite', 'Rương tinh nhuệ', 'エリート箱', '엘리트 상자', '精英箱', 'एलीट बक्सा'],
-  'Legend Crate': ['Caixa lendária', 'Caja legendaria', 'Caisse légendaire', 'Legendenkiste', 'Cassa leggendaria', 'Легендарный ящик', 'Efsane sandık', 'Skrzynia legend', 'Peti legenda', 'Rương huyền thoại', '伝説箱', '전설 상자', '传说箱', 'पौराणिक बक्सा'],
+  'Epic Crate': ['Caixa épica', 'Caja épica', 'Caisse épique', 'Epische Kiste', 'Cassa epica', 'Эпический ящик', 'Destansı sandık', 'Skrzynia epicka', 'Peti epik', 'Rương sử thi', 'エピック箱', '영웅 상자', '史诗箱', 'महाकाव्य बक्सा'],
   'Drop rates': ['Chances', 'Probabilidades', "Taux d'obtention", 'Dropchancen', 'Probabilità', 'Шансы', 'Düşme oranları', 'Szanse', 'Peluang', 'Tỉ lệ', '排出率', '획득 확률', '掉落概率', 'ड्रॉप दर'],
-  'Per crate': ['Por caixa', 'Por caja', 'Par caisse', 'Pro Kiste', 'Per cassa', 'За ящик', 'Sandık başına', 'Na skrzynię', 'Per peti', 'Mỗi rương', '1箱あたり', '상자당', '每箱', 'प्रति बक्सा'],
-  'At least one in {n}': ['Pelo menos um em {n}', 'Al menos uno en {n}', 'Au moins un sur {n}', 'Mindestens eins in {n}', 'Almeno uno su {n}', 'Хотя бы один из {n}', '{n} sandıkta en az bir', 'Co najmniej jeden z {n}', 'Minimal satu dari {n}', 'Ít nhất một trong {n}', '{n}箱で1つ以上', '{n}개 중 1개 이상', '{n}箱至少一个', '{n} में कम से कम एक'],
   'Only from fusion': ['Só por fusão', 'Solo por fusión', 'Seulement par fusion', 'Nur durch Verschmelzen', 'Solo con fusione', 'Только слиянием', 'Sadece birleştirmeyle', 'Tylko z łączenia', 'Hanya dari gabungan', 'Chỉ từ hợp nhất', '合成のみ', '합성으로만', '仅限融合', 'केवल मिलाने से'],
 
   // Settings

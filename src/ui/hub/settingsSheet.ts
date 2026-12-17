@@ -19,22 +19,22 @@ export function openSettings(ctx: HubCtx): void {
           .join('')}
       </div>
       <h3 class="set-sub">${ico('globe')}${t('Language')}</h3>
-      <div class="set-langs">
-        ${LANGS.map((l) => `<button type="button" class="set-lang${l.code === lang ? ' is-on' : ''}" data-lang="${l.code}" lang="${l.code}">${l.name}</button>`).join('')}
-      </div>`;
+      <label class="set-select">
+        <select data-langs aria-label="${t('Language')}">
+          ${LANGS.map((l) => `<option value="${l.code}"${l.code === lang ? ' selected' : ''}>${l.name}</option>`).join('')}
+        </select>
+        ${ico('back')}
+      </label>`;
     el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) =>
       b.addEventListener('click', () => {
         ctx.toggleAudio(b.dataset.audio as 'music' | 'sfx');
         render(el);
       }),
     );
-    el.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((b) =>
-      b.addEventListener('click', () => {
-        if (b.dataset.lang === getLang()) return;
-        ctx.setLanguage(b.dataset.lang!);
-        render(el);
-      }),
-    );
+    el.querySelector<HTMLSelectElement>('[data-langs]')!.addEventListener('change', (e) => {
+      ctx.setLanguage((e.target as HTMLSelectElement).value);
+      render(el);
+    });
   };
   ctx.openSheet('sheet-settings', '<div class="set-body"></div>', render);
 }

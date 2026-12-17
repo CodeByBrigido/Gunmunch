@@ -57,7 +57,7 @@ function openDungeon(ctx: HubCtx, dg: DungeonDef): void {
     const total = keysTotal(ctx, dg);
     const action =
       keys > 0
-        ? `<button type="button" class="btn-dg-go" data-enter>${ico('play')}<span>${t('Enter')}</span><small>−1${ico('key')}</small></button>`
+        ? `<button type="button" class="btn-dg-go" data-enter>${ico('play')}<span>${t('Enter')}</span></button>`
         : canWatchForKey(d, dg)
           ? `<button type="button" class="btn-dg-go is-video" data-key>${ico('video')}<span>+1</span>${ico('key')}</button>`
           : `<span class="btn-dg-go is-wait">${ico('clock')}<span>${formatCountdown(msToNextDay())}</span></span>`;

@@ -42,7 +42,6 @@ describe('i18n', () => {
     expect(getLang()).toBe('pt');
     expect(t('Play')).toBe('Jogar');
     expect(t('Not a key')).toBe('Not a key');
-    expect(t('At least one in {n}', { n: 5 })).toBe('Pelo menos um em 5');
     setLang('en');
     expect(t('Play')).toBe('Play');
   });
@@ -62,16 +61,15 @@ describe('i18n', () => {
 
 describe('crate odds', () => {
   it('never drops mythic and sums to 100%', () => {
-    for (const kind of ['basic', 'elite', 'legend'] as const) {
+    for (const kind of ['basic', 'elite', 'epic'] as const) {
       const odds = chestOdds(kind);
       expect(odds.find((o) => o.rarity === 'mythic')!.per).toBe(0);
       expect(odds.reduce((a, o) => a + o.per, 0)).toBeCloseTo(1);
     }
   });
 
-  it('5 elite crates give a legendary about 1 time in 20', () => {
-    const leg = chestOdds('elite', 5).find((o) => o.rarity === 'legendary')!;
-    expect(leg.per).toBeCloseTo(0.01);
-    expect(leg.atLeast).toBeCloseTo(0.049, 3);
+  it('elite gives 10% epic, the epic crate 5% legendary', () => {
+    expect(chestOdds('elite').find((o) => o.rarity === 'epic')!.per).toBeCloseTo(0.1);
+    expect(chestOdds('epic').find((o) => o.rarity === 'legendary')!.per).toBeCloseTo(0.05);
   });
 });

@@ -153,25 +153,25 @@ export function canUpgradeGear(item: GearItem): boolean {
 }
 
 /** Chest kinds and their rarity odds (weights in RARITIES order). */
-export type ChestKind = 'basic' | 'elite' | 'legend';
+export type ChestKind = 'basic' | 'elite' | 'epic';
 /**
- * Odds are set so the price ladder makes sense: 5 Elite Crates give five
- * rare-or-better items but a legendary only ~1 time in 20; the Legend Crate
- * costs more and always gives a legendary. Mythic only comes from fusion.
+ * Odds follow the price ladder: Supply is mostly common, Elite is rare with a
+ * 10% epic and 1% legendary, Epic is almost always epic with a 5% legendary.
+ * Mythic only comes from fusion.
  */
 export const CHESTS: Record<ChestKind, { name: string; weights: readonly [number, number, number, number, number] }> = {
   basic: { name: 'Supply Crate', weights: [80, 18, 2, 0, 0] },
-  elite: { name: 'Elite Crate', weights: [0, 84, 15, 1, 0] },
-  legend: { name: 'Legend Crate', weights: [0, 0, 0, 100, 0] },
+  elite: { name: 'Elite Crate', weights: [0, 89, 10, 1, 0] },
+  epic: { name: 'Epic Crate', weights: [0, 0, 95, 5, 0] },
 };
 
-/** Drop odds per rarity: chance per crate and chance of at least one in `count` crates. */
-export function chestOdds(kind: ChestKind, count = 1): { rarity: GearRarity; per: number; atLeast: number }[] {
+/** Drop odds per rarity for one crate (0..1). */
+export function chestOdds(kind: ChestKind): { rarity: GearRarity; per: number }[] {
   const w = CHESTS[kind].weights;
   const total = w.reduce((a, b) => a + b, 0);
   return RARITIES.map((rarity, i) => {
     const per = (w[i] ?? 0) / total;
-    return { rarity, per, atLeast: 1 - (1 - per) ** count };
+    return { rarity, per };
   });
 }
 

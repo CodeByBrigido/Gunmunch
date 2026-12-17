@@ -24,15 +24,15 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 **15 languages** (`src/i18n`): English, Português, Español, Français, Deutsch, Italiano, Русский, Türkçe, Polski, Bahasa Indonesia, Tiếng Việt, 日本語, 한국어, 简体中文 and हिन्दी. `t('English text')` looks the text up in `strings.ts` and falls back to English, so a missing translation never breaks a screen. The first start follows the phone's language when it is one of the 15. Translated: navigation, Battle, Map, Dungeons, Gear, Shop, quests, ranking, profile, pause, level-up, roulette, results, HUD, mission banners and 30-second warnings. Content names (skills, gear, maps, stages, talents, quests) stay in English for now. A test fails if any `t('…')` text in the code has no translation.
 
-**Settings** (gear icon above the ranking trophy on Battle): Music and Sound effects switches (shared with the pause screen) and the language grid. Changing the language re-renders the hub at once; the save keeps `settings.lang` ('' = follow the phone).
+**Settings** (gear icon above the ranking trophy on Battle): Music and Sound effects switches (shared with the pause screen) and a language dropdown. Changing the language re-renders the hub at once; the save keeps `settings.lang` ('' = follow the phone).
 
-**Dungeons**: the reward row, level badge and key pips are gone from the cards. Each card has one big button on the right showing the tries left today (`🔑 2/2`). Tapping it opens a confirm window: dungeon art, purpose and duration, level picker (‹ ›), reward for that level, keys, and **Enter (−1 key)** — or a video for +1 key, or the time until keys refill.
+**Dungeons**: the reward row, level badge and key pips are gone from the cards. Each card has one big gold button on the right showing the tries left today (`🔑 2/2`, in black). Tapping it opens a confirm window: dungeon art, purpose and duration, level picker (‹ ›), reward for that level, keys, and **Enter** — or a video for +1 key, or the time until keys refill.
 
 **Armory hero**: the Gear tab now shows the hero as seen in a run — top-down, facing up, drawn from the same sprite with the equipped gear colours — and it stands still.
 
 **Roulette**: back to thin strips — 12 slices with a dark seam, each with the skill's icon at the rim and its name (up to two words) written along the strip. The 12 skills are drawn at random from all starting skills on every run.
 
-**Crate odds**: tap a crate in the shop (it has a small % badge) to see the drop rate of each rarity per crate and, for ×5 offers, the chance of at least one. Mythic shows "Only from fusion": crates never drop Mythic. Five Elite Crates give a Legendary about 1 time in 20 (1% per crate).
+**Crates and odds**: the Legend Crate is replaced by an **Epic Crate** (800 gems: 95% epic, 5% legendary), and the Elite Crate now gives 10% epic (89% rare, 10% epic, 1% legendary). Tap a crate in the shop (small % badge) to see the drop rate of each rarity, under the same crate art as the shop. Mythic shows "Only from fusion": crates never drop Mythic.
 
 ---
 

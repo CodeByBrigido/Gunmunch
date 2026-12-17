@@ -11,7 +11,7 @@ function art(sec: ShopSection, o: ShopOffer): string {
   const pile = Array.from({ length: o.size }, (_, k) => `<span class="pile-${k}">${ico(icon)}</span>`).join('');
   const c = o.give.chest;
   return c
-    ? `<button type="button" class="offer-art size-${o.size} c-${c.kind}" data-odds="${c.kind}" data-count="${c.count}" aria-label="${t('Drop rates')}">${pile}<i class="odds-hint">%</i></button>`
+    ? `<button type="button" class="offer-art size-${o.size} c-${c.kind}" data-odds="${c.kind}" aria-label="${t('Drop rates')}">${pile}<i class="odds-hint">%</i></button>`
     : `<div class="offer-art size-${o.size}">${pile}</div>`;
 }
 
@@ -55,7 +55,7 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
   ).join('');
 
   el.querySelectorAll<HTMLButtonElement>('[data-odds]').forEach((b) =>
-    b.addEventListener('click', () => openOdds(ctx, b.dataset.odds as ChestKind, Number(b.dataset.count) || 1)),
+    b.addEventListener('click', () => openOdds(ctx, b.dataset.odds as ChestKind)),
   );
   el.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) =>
     b.addEventListener('click', async () => {
@@ -93,17 +93,16 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
 
 const pct = (p: number): string => (p === 0 ? '0%' : p >= 0.995 ? '100%' : p < 0.01 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`);
 
-/** Crate odds: chance per crate, plus "at least one" for multi-crate offers. */
-function openOdds(ctx: HubCtx, kind: ChestKind, count: number): void {
-  const rows = chestOdds(kind, count)
+/** Crate odds: chance of each rarity per crate, with the same crate art as the shop. */
+function openOdds(ctx: HubCtx, kind: ChestKind): void {
+  const rows = chestOdds(kind)
     .map((r) => {
       const name = t(r.rarity[0]!.toUpperCase() + r.rarity.slice(1));
-      const color = RARITY_RULES[r.rarity].color;
       const off = r.per === 0;
-      return `<li class="odds-row${off ? ' is-off' : ''}" style="--rc:${color}">
-        <i class="odds-dot"></i><b>${name}</b>
+      return `<li class="odds-row${off ? ' is-off' : ''}" style="--rc:${RARITY_RULES[r.rarity].color}">
+        <b>${name}</b>
         ${r.rarity === 'mythic' ? `<small>${t('Only from fusion')}</small>` : `<span class="odds-bar"><i style="width:${Math.max(r.per * 100, off ? 0 : 2)}%"></i></span>`}
-        <em>${pct(r.per)}</em>${count > 1 ? `<em class="odds-multi">${r.rarity === 'mythic' ? '—' : pct(r.atLeast)}</em>` : ''}
+        <em>${pct(r.per)}</em>
       </li>`;
     })
     .join('');
@@ -111,7 +110,6 @@ function openOdds(ctx: HubCtx, kind: ChestKind, count: number): void {
     'sheet-modal sheet-odds',
     `<div class="odds-head c-${kind}"><span class="odds-chest">${ico('chest')}</span><h2>${t(CHESTS[kind].name)}</h2></div>
      <h3 class="odds-title">${t('Drop rates')}</h3>
-     <div class="odds-cols"><span></span><span>${t('Per crate')}</span>${count > 1 ? `<span>${t('At least one in {n}', { n: count })}</span>` : ''}</div>
-     <ul class="odds-list${count > 1 ? ' has-multi' : ''}">${rows}</ul>`,
+     <ul class="odds-list">${rows}</ul>`,
   );
 }
