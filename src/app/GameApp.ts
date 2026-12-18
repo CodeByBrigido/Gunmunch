@@ -1,4 +1,5 @@
 import { buzz, exitApp, initNative, isNative, setHaptics } from '../platform/native';
+import { pgsAvailable, pgsFlush, pgsLoad, pgsQueueSave, pgsSignIn, pgsStatus } from '../platform/playGames';
 import { setLang, t } from '../i18n';
 import { ENGINE_CONFIG, type UrlOptions } from './config';
 import { OrientationLock } from './OrientationLock';
@@ -157,6 +158,7 @@ export class GameApp {
         this.audio.apply(this.save.data.settings);
         setHaptics(this.save.data.settings.haptics);
       },
+      signIn: () => this.signIn(),
     });
     const notice = this.refreshProfile();
     this.hub.show('battle');
@@ -185,11 +187,65 @@ export class GameApp {
     document.addEventListener('visibilitychange', () => this.setHidden(document.hidden));
     // Android app: hardware back, app switched away / back, splash hidden.
     initNative({ back: () => this.onBack(), hidden: (h) => this.setHidden(h) });
+    void this.initPlayGames();
+  }
+
+  /** Google Play sign-in: Play Games in the app, a short simulated wait on the web. */
+  private async signIn(): Promise<boolean> {
+    if (!pgsAvailable()) {
+      await new Promise((r) => window.setTimeout(r, 1200));
+      return true;
+    }
+    const p = await pgsSignIn();
+    if (p.authenticated && p.displayName && this.save.data.profile.name === 'Player') {
+      const name = p.displayName.slice(0, 16);
+      this.save.update((d) => (d.profile.name = name));
+    }
+    return p.authenticated;
+  }
+
+  /**
+   * Android app: the save is mirrored to a Play Games Saved Game. At launch the
+   * SDK signs the player in on its own; then a fresh device loads the cloud
+   * progress, a linked device takes the cloud copy only when it has played
+   * more, and an unlinked device with its own progress waits for the player
+   * to choose in the profile (Load / Keep).
+   */
+  private async initPlayGames(): Promise<void> {
+    if (!pgsAvailable()) return;
+    this.save.setCloud({
+      write: (json, d) => pgsQueueSave(json, `Lv ${d.account.level} · ${d.stats.runs} runs`),
+      read: pgsLoad,
+    });
+    const p = await pgsStatus();
+    const local = this.save.data;
+    if (!p.authenticated) {
+      if (local.profile.linked) this.save.update((d) => (d.profile.linked = false));
+      this.hub.refresh();
+      return;
+    }
+    if (p.displayName && local.profile.name === 'Player') {
+      const name = p.displayName.slice(0, 16);
+      this.save.update((d) => (d.profile.name = name));
+    }
+    const cloud = await this.save.loadCloud();
+    const cloudRuns = cloud?.stats.runs ?? 0;
+    if (cloud && cloudRuns > local.stats.runs && (local.profile.linked || local.stats.runs === 0)) {
+      if (!this.hub.isOpen) return; // never swap the save under a running mission
+      this.hub.restore({ ...cloud, profile: { ...cloud.profile, linked: true } });
+      this.hub.toast(`${ico('cloud')} ${ico('check')}`, 'good');
+    } else if (!local.profile.linked && (cloudRuns === 0 || local.stats.runs === 0)) {
+      this.save.update((d) => (d.profile.linked = true));
+    } else if (local.profile.linked) {
+      this.save.update(() => undefined); // push this device's progress
+    }
+    this.hub.refresh();
   }
 
   /** Never simulate in the background; coming back shows the pause screen so the player isn't dropped straight into the action. */
   private setHidden(hidden: boolean): void {
     if (hidden) {
+      void pgsFlush();
       this.pause();
       this.loop.stop();
     } else if (!this.hub.isOpen) {

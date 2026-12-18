@@ -44,6 +44,8 @@ export interface HubCallbacks {
   isDebug: () => boolean;
   /** Audio settings changed in the hub's settings sheet. */
   onAudio: () => void;
+  /** Google Play sign-in: true when signed in (always true in the web build's simulation). */
+  signIn: () => Promise<boolean>;
 }
 
 /** What pages get: save access, helpers for sheets, popups and ads. */
@@ -65,8 +67,9 @@ export interface HubCtx {
   toggleAudio(key: 'music' | 'sfx' | 'haptics'): void;
   /** '' follows the device language. Re-renders every label. */
   setLanguage(code: string): void;
-  /** Linked-account save (simulated cloud), and restoring it. */
-  readCloud(): SaveData | null;
+  /** Google Play sign-in, the linked account's cloud save, and restoring it. */
+  signIn(): Promise<boolean>;
+  readCloud(): Promise<SaveData | null>;
   restore(data: SaveData): void;
 }
 
@@ -149,8 +152,12 @@ export class Hub implements HubCtx {
     return this.cb.isDebug();
   }
 
-  readCloud(): SaveData | null {
-    return this.repo.readCloud();
+  signIn(): Promise<boolean> {
+    return this.cb.signIn();
+  }
+
+  readCloud(): Promise<SaveData | null> {
+    return this.repo.loadCloud();
   }
 
   toggleAudio(key: 'music' | 'sfx' | 'haptics'): void {

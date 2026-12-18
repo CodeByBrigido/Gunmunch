@@ -17,7 +17,7 @@ termos, e anúncios/compras entrando por plugins nativos no lugar das simulaçõ
 | 2 | Computador | Chave de upload (keystore) e primeiro AAB | 🔲 você |
 | 3 | Play Console | Criar o app, ficha da loja, questionários | 🔲 você |
 | 4 | Play Console | Teste interno → teste fechado (12 testadores × 14 dias) | 🔲 você |
-| 5 | Google Cloud + Play Console | Play Games Services (login, conquistas, placar, save na nuvem) | 🟡 projeto criado (ID 843363392711); falta o restante + código |
+| 5 | Google Cloud + Play Console | Play Games Services (login, conquistas, placar, save na nuvem) | 🟡 código pronto (login + save na nuvem); falta concluir a configuração na Console |
 | 6 | AdMob / Faturamento | Anúncios reais e compras reais | 🔲 fase futura de código |
 | 7 | Play Console | Produção | 🔲 você |
 
@@ -174,8 +174,10 @@ nativo entra numa fase futura.
 8. **Revisar e publicar** a configuração do PGS (é separado do lançamento do app).
 9. **ID do projeto do jogo: `843363392711`** ✅ já está no app, em
    `android/app/src/main/res/values/strings.xml` (`game_services_project_id`) e no
-   `AndroidManifest.xml` (`com.google.android.gms.games.APP_ID`). Só passa a ter efeito quando o
-   SDK do Play Games entrar, na fase de código.
+   `AndroidManifest.xml` (`com.google.android.gms.games.APP_ID`). O SDK do Play Games já está no
+   app (login automático + save na nuvem, Fase 12.1). Para funcionar no celular, os passos 3
+   (credenciais com os SHA-1), 4 (Jogos salvos ativado) e 7 (seu e-mail como testador) precisam
+   estar feitos.
 
 ## 6. Monetização (fase futura de código)
 

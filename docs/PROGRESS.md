@@ -22,8 +22,19 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 10 — Evolutions for every skill | ✅ Done — approved |
 | 11 — Companion pets | ✅ Done — approved |
 | 12 — Android app (Capacitor) + store assets | ✅ Done |
+| 12.1 — Google Play Games: sign-in + cloud save | ✅ Done (to test on the phone) |
 
 ---
+
+## Phase 12.1 — Google Play Games: sign-in + cloud save ✅
+
+In the Android app the Google Play button in the profile is now real (Play Games Services v2; project ID 843363392711).
+
+- **Sign-in**: the Play Games SDK signs the player in on its own at launch; the profile button retries by hand. A default "Player" name takes the Play Games name.
+- **Cloud save**: the whole save goes to one Play Games Saved Game, a few seconds after changes and when the app goes to the background. At launch a fresh install loads the cloud progress; a linked phone takes the cloud copy only when it has played more runs; a phone with its own progress that was never linked asks in the profile (Load / Keep), as before.
+- Native code: `PlayGamesPlugin.java` (local Capacitor plugin) + `src/platform/playGames.ts`. The web build keeps the simulated cloud.
+- Ready for later: unlock achievement, submit score and the Play Games screens, waiting for the IDs created in the Play Console.
+- App version 1.0.1 (versionCode 2) for the next upload.
 
 ## Phase 12 — Android app (Capacitor) + store assets ✅
 
