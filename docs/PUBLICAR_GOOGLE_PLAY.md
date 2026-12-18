@@ -18,7 +18,7 @@ termos, e anúncios/compras entrando por plugins nativos no lugar das simulaçõ
 | 3 | Play Console | Criar o app, ficha da loja, questionários | 🔲 você |
 | 4 | Play Console | Teste interno → teste fechado (12 testadores × 14 dias) | 🔲 você |
 | 5 | Google Cloud + Play Console | Play Games Services (login, conquistas, placar, save na nuvem) | 🟡 código pronto (login + save na nuvem); falta concluir a configuração na Console |
-| 6 | AdMob / Faturamento | Anúncios reais e compras reais | 🔲 fase futura de código |
+| 6 | AdMob / Faturamento | Anúncios reais e compras reais | 🟡 anúncios integrados (falta publicar a mensagem de consentimento); compras: fase futura |
 | 7 | Play Console | Produção | 🔲 você |
 
 ---
@@ -185,11 +185,21 @@ nativo entra numa fase futura.
 
 Hoje anúncios e compras são **simulados** no jogo. Para valer:
 
-- **AdMob**: https://admob.google.com > Apps > Adicionar app (Android, "ainda não publicado" se
-  for o caso) > crie blocos **Premiado** (respin da roleta, bônus ×2, baús em vídeo). O ID do
-  app vai no `AndroidManifest.xml`; os IDs dos blocos, no código. Use os IDs de teste do Google
-  até a versão de produção. Ative a **mensagem de consentimento** (Privacidade e mensagens >
-  GDPR e Estados dos EUA) e adicione no jogo o botão "Privacy settings" que a política cita.
+- **AdMob** ✅ integrado (Fase 12.3):
+  - App ID `ca-app-pub-1380848367835628~6367910170` (em `strings.xml` → `AndroidManifest.xml`);
+    bloco premiado `ca-app-pub-1380848367835628/3330683293` (em `src/platform/ads.ts`), usado nos
+    4 lugares: re-giro da roleta, bônus ×2, ofertas em vídeo da loja e masmorras.
+  - Consentimento (UMP): o jogo pede na primeira abertura quando a região exige; o botão
+    **Privacy settings** aparece nas Configurações só nessas regiões. **Falta você**: AdMob >
+    Privacidade e mensagens > criar e **publicar** as mensagens "GDPR" e "Regulamentações dos
+    estados dos EUA" para o app Gunmunch. Sem a mensagem publicada, quem está na Europa não recebe anúncios.
+  - **Teste sem risco à conta**: nunca clique nos seus próprios anúncios reais. Cadastre o seu
+    celular em AdMob > Configurações > Dispositivos de teste (ou gere um build com
+    `VITE_ADS_TEST=1 npm run build`, que usa o bloco de teste do Google).
+  - Anúncios novos costumam demorar algumas horas para começar a aparecer ("sem preenchimento" no
+    começo é normal). Enquanto não carregar, o jogo mostra um aviso e não dá a recompensa.
+  - Play Console: **Conteúdo do app > Anúncios = Sim** e atualize a **Segurança dos dados**
+    (ID de publicidade, informações do app e desempenho; compartilhados para publicidade).
 - **Compras no app**: perfil de pagamentos já é o da conta. Em **Monetizar > Produtos > Produtos
   no app**, crie os pacotes de gemas que a loja do jogo mostra em euro (IDs estáveis, ex.
   `gems_small`). Precisa da permissão `BILLING` e de um plugin de faturamento nativo.

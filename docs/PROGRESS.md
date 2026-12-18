@@ -24,8 +24,18 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 12 — Android app (Capacitor) + store assets | ✅ Done |
 | 12.1 — Google Play Games: sign-in + cloud save | ✅ Done (to test on the phone) |
 | 12.2 — Store listing in 10 languages | ✅ Done |
+| 12.3 — Real rewarded ads (AdMob) + consent | ✅ Done (to test on the phone) |
 
 ---
+
+## Phase 12.3 — Real rewarded ads (AdMob) + consent ✅
+
+In the Android app the four video rewards (roulette respin, ×2 bonus, shop video offers, dungeons) now play real AdMob rewarded ads (`@capacitor-community/admob` 9.1). The web build keeps the simulated ad.
+
+- Google's consent message (UMP) is asked for at launch where the law requires it; ads are only requested once it allows them. In those regions Settings shows a **Privacy settings** button (translated into the 15 languages).
+- The next ad is loaded in the background after each one; if none can load within 8 s the game shows a short "no video" toast and gives no reward. Music and effects are muted while the ad plays, and the game doesn't drop a pause screen over the roulette or the results.
+- App ID in `strings.xml` / `AndroidManifest.xml`, ad unit in `src/platform/ads.ts`; `VITE_ADS_TEST=1` builds use Google's test unit.
+- Privacy policy on the studio site updated (privacy choices are in Settings). App version 1.0.2 (versionCode 3).
 
 ## Phase 12.2 — Store listing in 10 languages ✅
 

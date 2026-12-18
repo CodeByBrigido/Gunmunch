@@ -46,6 +46,12 @@ export class AudioService {
     document.addEventListener('visibilitychange', () => (document.hidden ? this.engine.suspend() : this.engine.resume()));
   }
 
+  /** Silences everything while a full-screen video ad plays. */
+  setMuted(muted: boolean): void {
+    if (muted) this.engine.suspend();
+    else if (!document.hidden) this.engine.resume();
+  }
+
   get musicOn(): boolean {
     return this.settings.music;
   }

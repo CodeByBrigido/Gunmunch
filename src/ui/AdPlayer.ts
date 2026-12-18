@@ -1,12 +1,15 @@
 import { ico } from './icons';
 
 /**
- * Rewarded video ads. The web build shows a short simulated ad; the native
- * app will plug a real ad SDK in behind the same `play()` promise
+ * Rewarded video ads. The web build shows a short simulated ad; the Android
+ * app uses AdMob (src/platform/ads.ts) behind the same `play()` promise
  * (true = the reward is earned).
  */
 export interface AdService {
   play(): Promise<boolean>;
+  /** Consent regions (EEA, UK, some US states): the settings must offer the ad privacy choices. */
+  readonly hasPrivacyOptions?: boolean;
+  openPrivacyOptions?(): Promise<void>;
 }
 
 const SIM_MS = 1800;

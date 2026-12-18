@@ -1,4 +1,5 @@
 import { buzz, exitApp, initNative, isNative, setHaptics } from '../platform/native';
+import { NativeAds } from '../platform/ads';
 import { pgsAvailable, pgsFlush, pgsLoad, pgsQueueSave, pgsSignIn, pgsStatus } from '../platform/playGames';
 import { setLang, t } from '../i18n';
 import { ENGINE_CONFIG, type UrlOptions } from './config';
@@ -19,7 +20,7 @@ import { worldToChunk } from '../game/world/ChunkManager';
 import { TouchJoystick } from '../input/TouchJoystick';
 import { CanvasRenderer } from '../rendering/CanvasRenderer';
 import { Viewport } from '../rendering/Viewport';
-import { SimulatedAds } from '../ui/AdPlayer';
+import { SimulatedAds, type AdService } from '../ui/AdPlayer';
 import { Banner } from '../ui/Banner';
 import { DamageFlash } from '../ui/DamageFlash';
 import { DebugOverlay } from '../ui/DebugOverlay';
@@ -67,7 +68,8 @@ export class GameApp {
   private readonly damageFlash: DamageFlash;
   private readonly banner: Banner;
   private readonly hub: Hub;
-  private readonly ads: SimulatedAds;
+  private readonly ads: AdService;
+  private adShowing = false;
   private readonly save = new SaveRepository();
   private request: StartRequest = { kind: 'mission', mission: MISSION_1, challenge: false };
   private payout: Payout | null = null;
@@ -107,7 +109,21 @@ export class GameApp {
     setLang(this.save.data.settings.lang);
     this.audio = new AudioService(this.save.data.settings);
     setHaptics(this.save.data.settings.haptics);
-    this.ads = new SimulatedAds(uiRoot, () => this.save.update((d) => countAd(d)));
+    const watched = (): void => this.save.update((d) => countAd(d));
+    if (isNative()) {
+      const ads = new NativeAds({
+        watched,
+        showing: (on) => {
+          this.adShowing = on;
+          this.audio.setMuted(on);
+        },
+        unavailable: () => this.hub.toast(`${ico('video')} ${ico('close')}`, 'bad'),
+      });
+      this.ads = ads;
+      void ads.init();
+    } else {
+      this.ads = new SimulatedAds(uiRoot, watched);
+    }
 
     this.damageFlash = new DamageFlash(uiRoot);
     this.banner = new Banner(uiRoot);
@@ -246,6 +262,8 @@ export class GameApp {
   private setHidden(hidden: boolean): void {
     if (hidden) {
       void pgsFlush();
+      // A video ad covers the app: don't drop a pause screen over the roulette or results.
+      if (this.adShowing) return;
       this.pause();
       this.loop.stop();
     } else if (!this.hub.isOpen) {

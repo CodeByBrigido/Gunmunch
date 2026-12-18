@@ -36,6 +36,7 @@
         </provider>
         <!-- Read by the Play Games Services SDK once it is added (sign-in, cloud save). -->
         <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />
     </application>
 
     <!-- Permissions -->
