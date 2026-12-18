@@ -20,6 +20,32 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 9 — Audio: synthesised effects and music | ✅ Done — approved |
 | 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done |
 | 10 — Evolutions for every skill | ✅ Done — approved |
+| 11 — Companion pets | ✅ Done — awaiting approval |
+
+---
+
+## Phase 11 — Companion pets ✅
+
+A pet follows the hero in every run (missions and dungeons), trails just behind them, and uses its ability on its own. The active pet also gives a small permanent bonus that grows with its level.
+
+| Pet | Ability | Bonus per level | Unlock |
+|---|---|---|---|
+| **Sparky** (little robot) | Zaps the nearest enemy (14 → 59 damage) | +1% attack rate | Free, from the start |
+| **Mossy** (moss turtle) | Heals 6% → 13% of max HP when you're hurt | +4 max HP | 250 gems |
+| **Pip** (purple bird) | Fetches every crystal around you (260 → 485 range) | +2% pickup range | 400 gems |
+| **Ember** (fire fox) | Homing fireballs that explode (20 → 83 damage) | +1% damage | 600 gems |
+| **Frosty** (snow penguin) | Freezing burst that damages and slows | +1% defense | 800 gems |
+| **Brutus** (bulldog) | Charges through enemies and lands with a slam | +1% crit chance | 1,100 gems |
+
+Levels 1–10, upgraded with gold (200 gold for level 2 up to about 4,850 for level 10). Ability cooldowns shrink as the pet levels up. Damage scales with the hero's damage stat.
+
+**Hub**: the Hero tab now has three sub-tabs, Gear · Pets · Talents (tap or swipe). The Pets page shows the selected pet on an animated stage (it hops and blinks; tap it to see its ability pose), the ability with the next level's value, the bonus, and Upgrade / Take buttons. Below it is a grid of all six pets; locked ones are silhouettes with their gem price.
+
+**Art and sound**: six original pets drawn with canvas paths, the same art in the hub and in the run (hop, blink, a cast pose when the ability fires, faces the way it moves). New effects: fireball shot, green healing ring with rising plus signs, a purple ring that closes in while crystals fly to you. Each ability has its own short synthesised sound.
+
+**Save**: `pets: { levels, active }`; existing saves get Sparky automatically.
+
+**Tests**: 9 new (starter pet, migration, unlock, upgrade cost and cap, stats scale with level, follows the hero, attacking pets hurt enemies, Mossy heals only when hurt, Pip fetches far crystals). 209 tests in total.
 
 ---
 

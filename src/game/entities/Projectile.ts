@@ -1,7 +1,7 @@
 import type { Poolable } from '../../core/EntityPool';
 import type { Enemy } from './Enemy';
 
-export type ProjectileVisual = 'dart' | 'pellet' | 'hunterDart' | 'novaPellet' | 'disc' | 'missile' | 'mine' | 'droneShot';
+export type ProjectileVisual = 'dart' | 'pellet' | 'hunterDart' | 'novaPellet' | 'disc' | 'missile' | 'mine' | 'droneShot' | 'fireball';
 
 /** normal: flies and hits · boomerang: flies out then back to the player · mine: sits still, blows up near enemies · missile: explodes on hit. */
 export type ProjectileMode = 'normal' | 'boomerang' | 'mine' | 'missile';

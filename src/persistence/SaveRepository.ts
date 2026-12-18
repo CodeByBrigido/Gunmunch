@@ -2,6 +2,7 @@ import { oldTreeRefund, TALENT_TREE_VERSION } from '../meta/talents';
 import type { GearItem, GearSlot } from '../meta/gear';
 import type { DungeonId } from '../meta/dungeons';
 import type { QuestBook } from '../meta/quests';
+import type { PetId } from '../data/pets';
 
 /**
  * Versioned save data in localStorage. v1 (Phase 5) held campaign records
@@ -60,6 +61,8 @@ export interface SaveData {
   settings: { music: boolean; sfx: boolean; lang: string };
   /** Talent tree layout the `talents` levels belong to. */
   talentTree: number;
+  /** Pet levels (0 / missing = locked) and the pet that follows the hero ('' = none). */
+  pets: { levels: Partial<Record<PetId, number>>; active: PetId | '' };
 }
 
 /** Minimal storage interface (localStorage, or memory when it's blocked). */
@@ -94,6 +97,7 @@ export function emptySave(): SaveData {
     unlockAll: false,
     settings: { music: true, sfx: true, lang: '' },
     talentTree: TALENT_TREE_VERSION,
+    pets: { levels: { sparky: 1 }, active: 'sparky' },
   };
 }
 
@@ -146,6 +150,7 @@ export function migrate(raw: unknown): SaveData {
     selected: typeof data.selected === 'string' ? data.selected : '',
     unlockAll: data.unlockAll === true,
     settings: isObj(data.settings) ? { ...base.settings, ...data.settings } : base.settings,
+    pets: isObj(data.pets) && isObj(data.pets.levels) ? { levels: { ...base.pets.levels, ...data.pets.levels }, active: typeof data.pets.active === 'string' ? data.pets.active : '' } : base.pets,
   };
   if (data.pendingXp) out.account.xp += data.pendingXp;
   // Phase 8: the old 3-branch talent tree is reset and its gold refunded.

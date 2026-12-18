@@ -1,3 +1,4 @@
+import type { PetAbility } from '../data/pets';
 import type { WeaponBehavior } from '../data/weapons';
 import { type AudioEngine, hz } from './engine';
 
@@ -9,6 +10,8 @@ export type SfxId =
   | `shot:${WeaponBehavior}`
   /** The same shot fired by an evolved weapon: base sound + shimmer and sub. */
   | `evo:${WeaponBehavior}`
+  /** A pet used its ability: a cute chirp plus the ability's own sound. */
+  | `pet:${PetAbility}`
   | 'hit'
   | 'crit'
   | 'kill'
@@ -78,7 +81,32 @@ const EVO_LAYER: Recipe = (e, v) => {
   e.tone({ freq: 90, to: 40, dur: 0.16, vol: 0.18, type: 'sine' });
 };
 
-const RECIPES: Record<Exclude<SfxId, `shot:${string}` | `evo:${string}`>, Recipe> = {
+const PET: Record<PetAbility, Recipe> = {
+  zap: (e, v) => {
+    e.tone({ freq: hz(84 + Math.round(v * 2)), to: hz(91), dur: 0.06, vol: 0.06, type: 'square', cutoff: 4000 });
+    e.noise({ at: 0.03, dur: 0.08, vol: 0.12, filter: 'bandpass', freq: 3600, q: 5 });
+  },
+  heal: (e) => [79, 83, 86, 91].forEach((m, i) => e.tone({ at: i * 0.06, freq: hz(m), dur: 0.3, vol: 0.06, type: 'sine' })),
+  fetch: (e, v) => {
+    e.tone({ freq: hz(88), to: hz(95), dur: 0.08, vol: 0.06, type: 'triangle' });
+    e.tone({ at: 0.09, freq: hz(91 + Math.round(v * 2)), to: hz(98), dur: 0.1, vol: 0.05, type: 'triangle' });
+    e.noise({ dur: 0.35, vol: 0.06, filter: 'bandpass', freq: 3000, freqTo: 900, q: 2 });
+  },
+  fireball: (e, v) => {
+    e.tone({ freq: hz(81), to: hz(86), dur: 0.06, vol: 0.05, type: 'triangle' });
+    e.noise({ dur: 0.25, vol: 0.14, filter: 'lowpass', freq: 1400 + v * 300, freqTo: 500 });
+  },
+  chill: (e) => {
+    e.noise({ dur: 0.3, vol: 0.12, filter: 'highpass', freq: 4000, freqTo: 7000 });
+    [88, 95].forEach((m, i) => e.tone({ at: i * 0.05, freq: hz(m), dur: 0.2, vol: 0.04, type: 'sine' }));
+  },
+  charge: (e, v) => {
+    e.tone({ freq: 220 + v * 30, to: 120, dur: 0.18, vol: 0.12, type: 'sawtooth', cutoff: 900 });
+    e.noise({ dur: 0.25, vol: 0.12, filter: 'bandpass', freq: 600, freqTo: 1500, q: 1.5 });
+  },
+};
+
+const RECIPES: Record<Exclude<SfxId, `shot:${string}` | `evo:${string}` | `pet:${string}`>, Recipe> = {
   hit: (e, v) => e.noise({ dur: 0.04, vol: 0.12, filter: 'bandpass', freq: 1400 + v * 900, q: 2 }),
   crit: (e, v) => {
     e.noise({ dur: 0.05, vol: 0.18, filter: 'bandpass', freq: 2600 + v * 600, q: 3 });
@@ -150,6 +178,7 @@ const RECIPES: Record<Exclude<SfxId, `shot:${string}` | `evo:${string}`>, Recipe
 
 export function playSfx(e: AudioEngine, id: SfxId, v: number, n: number): void {
   if (id.startsWith('shot:')) SHOTS[id.slice(5) as WeaponBehavior]?.(e, v, n);
+  else if (id.startsWith('pet:')) PET[id.slice(4) as PetAbility]?.(e, v, n);
   else if (id.startsWith('evo:')) {
     SHOTS[id.slice(4) as WeaponBehavior]?.(e, v, n);
     EVO_LAYER(e, v, n);

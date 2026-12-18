@@ -3,9 +3,9 @@ import type { Poolable } from '../../core/EntityPool';
 /**
  * puff: death puff · shockwave: bomb ring · beam: laser line (x,y → x2,y2) ·
  * bolt: lightning segment · blast: explosion · strike: sky lightning ·
- * frost: icy ring.
+ * frost: icy ring · heal: green plus signs rising · fetch: inward ring.
  */
-export type EffectKind = 'puff' | 'shockwave' | 'beam' | 'bolt' | 'blast' | 'strike' | 'frost';
+export type EffectKind = 'puff' | 'shockwave' | 'beam' | 'bolt' | 'blast' | 'strike' | 'frost' | 'heal' | 'fetch';
 
 /** Short-lived visual effect. Pure visuals: never affects gameplay. */
 export class Effect implements Poolable {

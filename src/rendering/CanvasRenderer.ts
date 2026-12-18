@@ -16,6 +16,7 @@ import { colorMatrix, themeSprites, type ThemeSprites } from './themeSprites';
 import type { SpriteDef } from './SpriteCache';
 import type { HeroLook } from '../meta/heroLook';
 import { drawAura, drawDrone, drawEffect, drawShot } from './weaponFx';
+import { drawPet } from './petArt';
 import {
   ELITE_AURA_SPRITE,
   HOSTILE_SHOT_SPRITE,
@@ -254,6 +255,16 @@ export class CanvasRenderer {
       const dir = directionIndex(e.vx, e.vy, ENEMY_DIRECTIONS);
       this.sprites.draw(ctx, theme.enemies.gorgemaw, dir * 2 + (e.flash > 0 ? 1 : 0), x, y);
       enemies++;
+    }
+
+    // Pet (behind the hero)
+    const pet = state.pet;
+    if (pet) {
+      ctx.save();
+      ctx.translate(lerp(pet.prevX, pet.x, alpha), lerp(pet.prevY, pet.y, alpha));
+      ctx.scale(1.25, 1.25);
+      drawPet(ctx, pet.id, now / 1000, pet.cast, pet.face);
+      ctx.restore();
     }
 
     // Player (rotated to face its movement direction; blinks while invulnerable)

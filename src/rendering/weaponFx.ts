@@ -142,6 +142,24 @@ export function drawShot(ctx: CanvasRenderingContext2D, v: ProjectileVisual, x: 
       ctx.fill();
       break;
     }
+    case 'fireball': {
+      const flick = Math.sin(now * 0.04) * 1.5;
+      ctx.rotate(Math.atan2(vy, vx));
+      ctx.beginPath();
+      ctx.moveTo(r, -r * 0.8);
+      ctx.quadraticCurveTo(-r * 3 - flick * 2, 0, r, r * 0.8);
+      ctx.fillStyle = 'rgba(255, 106, 42, 0.7)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, r + flick * 0.3, 0, TAU);
+      ctx.fillStyle = '#ff8a3d';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(1, 0, r * 0.55, 0, TAU);
+      ctx.fillStyle = '#fff1b8';
+      ctx.fill();
+      break;
+    }
     default:
       break;
   }
@@ -361,6 +379,38 @@ export function drawEffect(ctx: CanvasRenderingContext2D, fx: Effect, t: number)
         ctx.arc(fx.x, fx.y, fx.size * (0.5 + t * 0.6), 0, TAU);
         ctx.stroke();
       }
+      break;
+    }
+    case 'heal': {
+      // Green ring hugging the hero and plus signs floating up.
+      ctx.globalAlpha = fade;
+      ctx.beginPath();
+      ctx.arc(fx.x, fx.y, fx.size * (0.7 + t * 0.4), 0, TAU);
+      ctx.lineWidth = 4 * fade + 1;
+      ctx.strokeStyle = '#7ddc7a';
+      ctx.stroke();
+      ctx.fillStyle = '#b8ffb0';
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU + fx.seed;
+        const px = fx.x + Math.cos(a) * fx.size * 0.7;
+        const py = fx.y + Math.sin(a) * fx.size * 0.5 - t * 40 - (i % 2) * 8;
+        ctx.fillRect(px - 1.5, py - 5, 3, 10);
+        ctx.fillRect(px - 5, py - 1.5, 10, 3);
+      }
+      break;
+    }
+    case 'fetch': {
+      // Ring that closes in on the hero (crystals come with it).
+      const r = fx.size * (1 - t * 0.85);
+      ctx.globalAlpha = fade * 0.8;
+      ctx.beginPath();
+      ctx.arc(fx.x, fx.y, r, 0, TAU);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#c9a0ff';
+      ctx.setLineDash([12, 10]);
+      ctx.lineDashOffset = t * 60;
+      ctx.stroke();
+      ctx.setLineDash([]);
       break;
     }
     case 'frost': {

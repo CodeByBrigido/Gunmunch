@@ -30,6 +30,7 @@ import { PauseScreen } from '../ui/PauseScreen';
 import { ResultsScreen, type ResultsInfo } from '../ui/ResultsScreen';
 import { RouletteScreen } from '../ui/RouletteScreen';
 import { heroLook } from '../meta/heroLook';
+import { activePet } from '../meta/pets';
 import { AudioService } from '../audio/AudioService';
 
 /** What the last finished run paid, kept so the ×2 video can add it again. */
@@ -248,12 +249,13 @@ export class GameApp {
     // Each retry gets a fresh world and spawn sequence derived from the seed.
     const seed = hashString(`${this.options.seed}#${this.runCount++}`);
     const challenge = this.request.kind === 'mission' && this.request.challenge;
-    const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data)));
+    const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data), activePet(this.save.data)));
     this.renderer.setHeroLook(heroLook(this.save.data));
     const ev = run.state.events;
     const a = this.audio;
     ev.on('weaponFired', (e) => a.sfx(e.evolved ? `evo:${e.behavior}` : `shot:${e.behavior}`));
     ev.on('enemyHit', (e) => a.sfx(e.crit ? 'crit' : 'hit'));
+    ev.on('petAbility', (e) => a.sfx(`pet:${e.ability}`));
     ev.on('enemyKilled', (e) => a.sfx(e.elite ? 'eliteKill' : 'kill'));
     ev.on('xpCollected', () => a.sfx('pickup'));
     ev.on('levelUp', () => a.sfx('levelUp'));

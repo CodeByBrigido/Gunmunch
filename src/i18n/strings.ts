@@ -32,6 +32,10 @@ export const STRINGS: Record<string, Row> = {
 
   // Gear
   Equip: ['Equipar', 'Equipar', 'Équiper', 'Anlegen', 'Equipaggia', 'Надеть', 'Kuşan', 'Załóż', 'Pakai', 'Trang bị', '装備する', '장착', '装备', 'पहनें'],
+  Pets: ['Pets', 'Mascotas', 'Familiers', 'Begleiter', 'Cuccioli', 'Питомцы', 'Evcil', 'Zwierzaki', 'Peliharaan', 'Thú cưng', 'ペット', '펫', '宠物', 'पालतू'],
+  Unlock: ['Desbloquear', 'Desbloquear', 'Débloquer', 'Freischalten', 'Sblocca', 'Открыть', 'Aç', 'Odblokuj', 'Buka', 'Mở khóa', '解放', '잠금 해제', '解锁', 'अनलॉक'],
+  Take: ['Levar', 'Llevar', 'Emmener', 'Mitnehmen', 'Porta', 'Взять', 'Al', 'Zabierz', 'Bawa', 'Mang theo', '連れていく', '데려가기', '携带', 'साथ लें'],
+  'With you': ['Com você', 'Contigo', 'Avec toi', 'Dabei', 'Con te', 'С вами', 'Yanında', 'Z tobą', 'Bersamamu', 'Đi cùng', '同行中', '동행 중', '同行中', 'साथ में'],
   Equipped: ['Equipado', 'Equipado', 'Équipé', 'Angelegt', 'Equipaggiato', 'Надето', 'Kuşanıldı', 'Założone', 'Dipakai', 'Đã trang bị', '装備中', '장착됨', '已装备', 'पहना हुआ'],
   Fuse: ['Fundir', 'Fusionar', 'Fusionner', 'Verschmelzen', 'Fondi', 'Слить', 'Birleştir', 'Połącz', 'Gabung', 'Hợp nhất', '合成', '합성', '融合', 'मिलाएँ'],
   Common: ['Comum', 'Común', 'Commun', 'Gewöhnlich', 'Comune', 'Обычный', 'Sıradan', 'Zwykły', 'Biasa', 'Thường', 'コモン', '일반', '普通', 'सामान्य'],

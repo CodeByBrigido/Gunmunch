@@ -15,6 +15,7 @@ import { ico } from '../icons';
 import { BattlePage } from './BattlePage';
 import { renderDungeons } from './dungeonsPage';
 import { renderGear } from './gearPage';
+import { renderPets } from './petsPage';
 import { renderShop } from './shopPage';
 import { renderTalents } from './talentsPage';
 import { gearIco } from '../gearArt';
@@ -24,7 +25,8 @@ import { currentAvatar, newAvatars } from '../../meta/avatars';
 import { readyAchievements } from '../../meta/achievements';
 
 export type TabId = 'dungeons' | 'hero' | 'battle' | 'map' | 'shop';
-export type HeroTab = 'gear' | 'talents';
+export type HeroTab = 'gear' | 'pets' | 'talents';
+const HERO_TABS: readonly HeroTab[] = ['gear', 'pets', 'talents'];
 
 const TABS: readonly { id: TabId; icon: string; label: string }[] = [
   { id: 'dungeons', icon: 'door', label: 'Dungeons' },
@@ -315,24 +317,27 @@ export class Hub implements HubCtx {
     }
   }
 
-  /** Gear and Talents share one tab: a two-way switch docked above the nav, swipe to flip. */
+  /** Gear, Pets and Talents share one tab: a switch docked above the nav, swipe to flip. */
   private renderHero(el: HTMLElement): void {
     const t = this.heroTab;
+    const idx = HERO_TABS.indexOf(t);
     const dots = tabDots(this.data);
     this.dock.innerHTML = `
-      <div class="seg dock-seg" style="--seg:${t === 'gear' ? 0 : 1}">
+      <div class="seg dock-seg is-3" style="--seg:${idx}">
         <i class="seg-pill"></i>
         <button type="button" class="seg-btn${t === 'gear' ? ' is-on' : ''}" data-hero="gear">${ico('armor')}<span>${tr('Gear')}</span>${dots.hero && t !== 'gear' ? '<i class="dot"></i>' : ''}</button>
+        <button type="button" class="seg-btn${t === 'pets' ? ' is-on' : ''}" data-hero="pets">${ico('paw')}<span>${tr('Pets')}</span></button>
         <button type="button" class="seg-btn${t === 'talents' ? ' is-on' : ''}" data-hero="talents">${ico('tree')}<span>${tr('Talents')}</span>${dots.talents ? '<i class="dot"></i>' : ''}</button>
       </div>`;
     el.innerHTML = `<div class="hero-body is-${t}"></div>`;
     const body = el.querySelector<HTMLElement>('.hero-body')!;
     if (t === 'gear') renderGear(this, body);
+    else if (t === 'pets') renderPets(this, body);
     else renderTalents(this, body);
     const flip = (to: HeroTab): void => {
       if (to === this.heroTab) return;
+      this.page.dataset.dir = HERO_TABS.indexOf(to) > HERO_TABS.indexOf(this.heroTab) ? 'right' : 'left';
       this.heroTab = to;
-      this.page.dataset.dir = to === 'talents' ? 'right' : 'left';
       this.renderPage();
     };
     this.dock.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => flip(b.dataset.hero as HeroTab)));
@@ -345,7 +350,7 @@ export class Hub implements HubCtx {
     body.addEventListener('touchend', (e) => {
       const dx = (e.changedTouches[0]?.clientX ?? 0) - x0;
       const dy = (e.changedTouches[0]?.clientY ?? 0) - y0;
-      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) flip(dx < 0 ? 'talents' : 'gear');
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) flip(HERO_TABS[Math.max(0, Math.min(2, idx + (dx < 0 ? 1 : -1)))]!);
     }, { passive: true });
   }
 

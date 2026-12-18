@@ -174,8 +174,13 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - 10 new evolved forms (one per Phase 8 skill), each with a recipe passive.
 - Evolved look per skill (gold / prismatic / violet variants) and an evolved shot sound layer.
 
+### Phase 11 — Companion pets
+
+- 6 pets with an in-run ability and a permanent stat bonus; unlock with gems, level 1–10 with gold.
+- Hero tab gets a Pets sub-tab; pets follow the hero in every run with their own art, effects and sounds.
+
 ### After that
-Survivors/pets → native wrap (e.g. Capacitor).
+Native wrap (e.g. Capacitor), balance pass for evolutions and pets.
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.
