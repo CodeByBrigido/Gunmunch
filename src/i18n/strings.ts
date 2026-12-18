@@ -32,6 +32,8 @@ export const STRINGS: Record<string, Row> = {
 
   // Gear
   Equip: ['Equipar', 'Equipar', 'Équiper', 'Anlegen', 'Equipaggia', 'Надеть', 'Kuşan', 'Załóż', 'Pakai', 'Trang bị', '装備する', '장착', '装备', 'पहनें'],
+  Vibration: ['Vibração', 'Vibración', 'Vibration', 'Vibration', 'Vibrazione', 'Вибрация', 'Titreşim', 'Wibracje', 'Getaran', 'Rung', 'バイブ', '진동', '振动', 'कंपन'],
+  'Press back again to exit': ['Toque em voltar de novo para sair', 'Pulsa atrás otra vez para salir', 'Appuyez encore sur retour pour quitter', 'Zum Beenden erneut zurück drücken', 'Premi di nuovo indietro per uscire', 'Нажмите «назад» ещё раз для выхода', 'Çıkmak için tekrar geri basın', 'Naciśnij wstecz ponownie, aby wyjść', 'Tekan kembali sekali lagi untuk keluar', 'Nhấn quay lại lần nữa để thoát', 'もう一度戻るで終了', '한 번 더 누르면 종료됩니다', '再按一次返回退出', 'बाहर निकलने के लिए फिर से वापस दबाएं'],
   Pets: ['Pets', 'Mascotas', 'Familiers', 'Begleiter', 'Cuccioli', 'Питомцы', 'Evcil', 'Zwierzaki', 'Peliharaan', 'Thú cưng', 'ペット', '펫', '宠物', 'पालतू'],
   Unlock: ['Desbloquear', 'Desbloquear', 'Débloquer', 'Freischalten', 'Sblocca', 'Открыть', 'Aç', 'Odblokuj', 'Buka', 'Mở khóa', '解放', '잠금 해제', '解锁', 'अनलॉक'],
   Take: ['Levar', 'Llevar', 'Emmener', 'Mitnehmen', 'Porta', 'Взять', 'Al', 'Zabierz', 'Bawa', 'Mang theo', '連れていく', '데려가기', '携带', 'साथ लें'],

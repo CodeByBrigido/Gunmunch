@@ -62,7 +62,7 @@ export interface HubCtx {
   start(req: StartRequest): void;
   isDebug(): boolean;
   secretTap(): void;
-  toggleAudio(key: 'music' | 'sfx'): void;
+  toggleAudio(key: 'music' | 'sfx' | 'haptics'): void;
   /** '' follows the device language. Re-renders every label. */
   setLanguage(code: string): void;
   /** Linked-account save (simulated cloud), and restoring it. */
@@ -120,6 +120,11 @@ export class Hub implements HubCtx {
     return this.repo.data;
   }
 
+  /** On the Battle tab with no sheet open (where the app's back button exits). */
+  atHome(): boolean {
+    return this.tab === 'battle' && !this.sheetHost.querySelector(':scope > :not(.is-closing)');
+  }
+
   get isOpen(): boolean {
     return !this.el.hidden;
   }
@@ -148,7 +153,7 @@ export class Hub implements HubCtx {
     return this.repo.readCloud();
   }
 
-  toggleAudio(key: 'music' | 'sfx'): void {
+  toggleAudio(key: 'music' | 'sfx' | 'haptics'): void {
     this.repo.update((d) => (d.settings[key] = !d.settings[key]));
     this.cb.onAudio();
   }

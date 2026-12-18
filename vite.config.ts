@@ -51,6 +51,8 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: single ? Number.MAX_SAFE_INTEGER : 4096,
       cssCodeSplit: !single,
       modulePreload: single ? false : { polyfill: true },
+      // Capacitor plugins load their (unused on the web) fallbacks lazily: keep the single file truly single.
+      rollupOptions: single ? { output: { codeSplitting: false } } : {},
     },
     test: {
       include: ['tests/**/*.test.ts'],

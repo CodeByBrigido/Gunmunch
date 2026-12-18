@@ -58,7 +58,7 @@ export interface SaveData {
   unlockAll: boolean;
   /** Audio toggles (Phase 8). */
   /** lang '' follows the device language. */
-  settings: { music: boolean; sfx: boolean; lang: string };
+  settings: { music: boolean; sfx: boolean; lang: string; haptics: boolean };
   /** Talent tree layout the `talents` levels belong to. */
   talentTree: number;
   /** Pet levels (0 / missing = locked) and the pet that follows the hero ('' = none). */
@@ -95,7 +95,7 @@ export function emptySave(): SaveData {
     profile: { name: 'Player', linked: false, claimed: {}, avatar: 'rookie', seenAvatars: [] },
     selected: '',
     unlockAll: false,
-    settings: { music: true, sfx: true, lang: '' },
+    settings: { music: true, sfx: true, lang: '', haptics: true },
     talentTree: TALENT_TREE_VERSION,
     pets: { levels: { sparky: 1 }, active: 'sparky' },
   };

@@ -21,8 +21,21 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done |
 | 10 — Evolutions for every skill | ✅ Done — approved |
 | 11 — Companion pets | ✅ Done — approved |
+| 12 — Android app (Capacitor) + store assets | ✅ Done |
 
 ---
+
+## Phase 12 — Android app (Capacitor) + store assets ✅
+
+The web game is now also an Android app project (`android/`, Capacitor 9), ready to build an AAB for Google Play.
+
+- **App**: package `com.codebybrigido.gunmunch` (permanent once published), portrait only, full screen (system bars hidden, swipe to peek), screen kept on, Android 12+ splash with the mascot, adaptive launcher icon. Back button: closes sheets/pauses as before; on the hub home, press back twice within 2 s to exit.
+- **Haptics**: short vibrations on level-up, bomb, smashing a prop, evolution, boss defeated and taking damage (native Haptics in the app, `navigator.vibrate` on the web). New **Vibration** toggle in Settings.
+- **Store art** (`store/`): 8 portrait posters (1080×1920) in English and Portuguese, in a promo style — big art plus a diagonal amber band with a two-line headline — drawn with the game's own art (mascot, sprites, bosses, pets, skill and gear icons, the 10 worlds) and real screenshots; feature graphic 1024×500 and icon 512×512. Store texts in `store/LISTING.md`. Regenerate with `node scripts/store-art/render.cjs` and `node scripts/android-assets.cjs`.
+- **Publishing guide**: `docs/PUBLICAR_GOOGLE_PLAY.md`, step by step for the Play Console and Google Cloud (Play Games Services), with sources.
+- **Website**: `gunmunch/` page, privacy policy and terms on the studio site (`codebybrigido.github.io`, same model as Eternal Assault), on a branch waiting for merge.
+- **CI**: `.github/workflows/android.yml` builds a debug APK on every push and a signed release AAB when the signing secrets exist. Release signing reads `android/keystore.properties` (never committed).
+- Ads, purchases and Play Games are still simulated; their native plugins are a later phase.
 
 ## Phase 11 — Companion pets ✅
 

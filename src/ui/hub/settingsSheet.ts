@@ -10,10 +10,10 @@ export function openSettings(ctx: HubCtx): void {
     el.querySelector('.set-body')!.innerHTML = `
       <h2 class="sheet-title">${ico('cog')}${t('Settings')}</h2>
       <div class="set-audio">
-        ${(['music', 'sfx'] as const)
+        ${(['music', 'sfx', 'haptics'] as const)
           .map(
             (k) => `<button type="button" class="set-toggle${s[k] ? ' is-on' : ''}" data-audio="${k}" aria-pressed="${s[k]}">
-              ${ico(k === 'music' ? 'music' : 'sound')}<span>${t(k === 'music' ? 'Music' : 'Sound effects')}</span><i class="set-switch"><i></i></i>
+              ${ico(k === 'music' ? 'music' : k === 'sfx' ? 'sound' : 'vibrate')}<span>${t(k === 'music' ? 'Music' : k === 'sfx' ? 'Sound effects' : 'Vibration')}</span><i class="set-switch"><i></i></i>
             </button>`,
           )
           .join('')}
@@ -27,7 +27,7 @@ export function openSettings(ctx: HubCtx): void {
       </label>`;
     el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) =>
       b.addEventListener('click', () => {
-        ctx.toggleAudio(b.dataset.audio as 'music' | 'sfx');
+        ctx.toggleAudio(b.dataset.audio as 'music' | 'sfx' | 'haptics');
         render(el);
       }),
     );

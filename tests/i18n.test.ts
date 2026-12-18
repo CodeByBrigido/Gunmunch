@@ -55,7 +55,7 @@ describe('i18n', () => {
   it('old saves get the device-language setting', () => {
     const old = JSON.stringify({ version: 2, settings: { music: false, sfx: true } });
     const repo = new SaveRepository({ getItem: () => old, setItem: () => {} });
-    expect(repo.data.settings).toEqual({ music: false, sfx: true, lang: '' });
+    expect(repo.data.settings).toEqual({ music: false, sfx: true, lang: '', haptics: true });
   });
 });
 
