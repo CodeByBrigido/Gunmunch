@@ -1,0 +1,40 @@
+import { getLang, LANGS, t } from '../../i18n';
+import { ico } from '../icons';
+import type { HubCtx } from './Hub';
+
+/** Settings: music / sound effects toggles and the language picker. */
+export function openSettings(ctx: HubCtx): void {
+  const render = (el: HTMLElement): void => {
+    const s = ctx.data.settings;
+    const lang = getLang();
+    el.querySelector('.set-body')!.innerHTML = `
+      <h2 class="sheet-title">${ico('cog')}${t('Settings')}</h2>
+      <div class="set-audio">
+        ${(['music', 'sfx'] as const)
+          .map(
+            (k) => `<button type="button" class="set-toggle${s[k] ? ' is-on' : ''}" data-audio="${k}" aria-pressed="${s[k]}">
+              ${ico(k === 'music' ? 'music' : 'sound')}<span>${t(k === 'music' ? 'Music' : 'Sound effects')}</span><i class="set-switch"><i></i></i>
+            </button>`,
+          )
+          .join('')}
+      </div>
+      <h3 class="set-sub">${ico('globe')}${t('Language')}</h3>
+      <label class="set-select">
+        <select data-langs aria-label="${t('Language')}">
+          ${LANGS.map((l) => `<option value="${l.code}"${l.code === lang ? ' selected' : ''}>${l.name}</option>`).join('')}
+        </select>
+        ${ico('back')}
+      </label>`;
+    el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) =>
+      b.addEventListener('click', () => {
+        ctx.toggleAudio(b.dataset.audio as 'music' | 'sfx');
+        render(el);
+      }),
+    );
+    el.querySelector<HTMLSelectElement>('[data-langs]')!.addEventListener('change', (e) => {
+      ctx.setLanguage((e.target as HTMLSelectElement).value);
+      render(el);
+    });
+  };
+  ctx.openSheet('sheet-settings', '<div class="set-body"></div>', render);
+}
