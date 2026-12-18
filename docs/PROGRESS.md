@@ -19,7 +19,7 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — approved |
 | 9 — Audio: synthesised effects and music | ✅ Done — approved |
 | 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done |
-| 10 — Evolutions for every skill | ✅ Done — awaiting approval |
+| 10 — Evolutions for every skill | ✅ Done — approved |
 
 ---
 
