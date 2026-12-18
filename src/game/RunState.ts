@@ -1,3 +1,5 @@
+import type { PetAbility, PetId } from '../data/pets';
+import { PetState } from './systems/pet';
 import type { WeaponBehavior } from '../data/weapons';
 import type { BiomeDef } from '../data/biomes';
 import { CHALLENGES, type ChallengeId } from '../data/challenges';
@@ -40,6 +42,8 @@ export interface RunConfig {
   mission?: MissionDef;
   /** Challenge mode modifiers (empty or absent = normal mode). */
   challenges?: readonly ChallengeId[];
+  /** Companion pet that follows the hero. */
+  pet?: { id: PetId; level: number } | null;
 }
 
 /** Enemy-side multipliers from challenge modifiers. */
@@ -78,6 +82,8 @@ export interface RunEvents {
   bombUsed: { x: number; y: number };
   /** A boss walked through an obstacle and broke it. */
   obstacleSmashed: { x: number; y: number };
+  /** The pet used its ability (sound hook). */
+  petAbility: { ability: PetAbility };
   weaponEvolved: { id: string; name: string };
 }
 
@@ -150,6 +156,8 @@ export class RunState {
   readonly killQueue: number[] = [];
   /** Snapshot of killQueue taken at the start of the weapon update. */
   readonly lastKills: number[] = [];
+  /** The companion, if one came along. */
+  readonly pet: PetState | null;
   outcome: RunOutcome = 'running';
   /** Simulated seconds since the run started (stops while paused). */
   time = 0;
@@ -162,6 +170,7 @@ export class RunState {
     this.rng = { spawn: root.fork(), combat: root.fork(), upgrades: root.fork() };
     this.weapons = config.startingWeapons.map((id) => new WeaponInstance(WEAPONS[id]));
     for (const mod of config.modifiers ?? []) this.playerStats.add(mod);
+    this.pet = config.pet ? new PetState(config.pet.id, config.pet.level) : null;
     this.enemyMods.damageMul = config.mission?.enemyDamageMul ?? 1;
     for (const id of config.challenges ?? []) {
       const c = CHALLENGES[id];

@@ -70,6 +70,8 @@ const ICONS: Record<string, string> = {
   medal2: `<circle cx="12" cy="13" r="7.5" fill="#d8e0e4" ${S}/><path d="M9.5 11a2.5 2.5 0 015 0c0 2-5 3-5 5.5h5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`,
   medal3: `<circle cx="12" cy="13" r="7.5" fill="#d9893f" ${S}/><path d="M9.5 10h5l-2.5 3a2.5 2.5 0 11-2.5 3" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`,
   music: `<path d="M9 17V5l11-2v12" fill="none" stroke="#f4ead2" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="3" fill="#f4ead2" ${S}/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="3" fill="#f4ead2" ${S}/>`,
+  paw: `<ellipse cx="12" cy="16" rx="5" ry="4.2" fill="#f0bb52" ${S}/><circle cx="5.5" cy="10.5" r="2.2" fill="#f0bb52" ${S}/><circle cx="9.5" cy="6.5" r="2.2" fill="#f0bb52" ${S}/><circle cx="14.5" cy="6.5" r="2.2" fill="#f0bb52" ${S}/><circle cx="18.5" cy="10.5" r="2.2" fill="#f0bb52" ${S}/>`,
+  vibrate: `<rect x="7.5" y="3" width="9" height="18" rx="2" fill="#f4ead2" ${S}/><path d="M10.5 18h3" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/><path d="M4.5 8.5l-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5M19.5 8.5l1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5" fill="none" stroke="#f4ead2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   sound: `<path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4ead2" ${S}/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="#f4ead2" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 

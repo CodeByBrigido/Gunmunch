@@ -1,3 +1,4 @@
+import { buzz, exitApp, initNative, isNative, setHaptics } from '../platform/native';
 import { setLang, t } from '../i18n';
 import { ENGINE_CONFIG, type UrlOptions } from './config';
 import { OrientationLock } from './OrientationLock';
@@ -30,6 +31,7 @@ import { PauseScreen } from '../ui/PauseScreen';
 import { ResultsScreen, type ResultsInfo } from '../ui/ResultsScreen';
 import { RouletteScreen } from '../ui/RouletteScreen';
 import { heroLook } from '../meta/heroLook';
+import { activePet } from '../meta/pets';
 import { AudioService } from '../audio/AudioService';
 
 /** What the last finished run paid, kept so the ×2 video can add it again. */
@@ -103,6 +105,7 @@ export class GameApp {
     this.uiRoot = uiRoot;
     setLang(this.save.data.settings.lang);
     this.audio = new AudioService(this.save.data.settings);
+    setHaptics(this.save.data.settings.haptics);
     this.ads = new SimulatedAds(uiRoot, () => this.save.update((d) => countAd(d)));
 
     this.damageFlash = new DamageFlash(uiRoot);
@@ -150,7 +153,10 @@ export class GameApp {
       onStart: (req) => this.startRun(req),
       onSecretTap: () => this.debug.toggleUnlocked(),
       isDebug: () => this.debug.isUnlocked,
-      onAudio: () => this.audio.apply(this.save.data.settings),
+      onAudio: () => {
+        this.audio.apply(this.save.data.settings);
+        setHaptics(this.save.data.settings.haptics);
+      },
     });
     const notice = this.refreshProfile();
     this.hub.show('battle');
@@ -176,23 +182,35 @@ export class GameApp {
       this.onBack();
     });
 
-    document.addEventListener('visibilitychange', () => {
-      // Never simulate in the background; coming back shows the pause screen
-      // so the player isn't dropped straight into the action.
-      if (document.hidden) {
-        this.pause();
-        this.loop.stop();
-      } else if (!this.hub.isOpen) {
-        this.loop.start();
-      } else {
-        this.refreshProfile();
-        this.hub.refresh();
-      }
-    });
+    document.addEventListener('visibilitychange', () => this.setHidden(document.hidden));
+    // Android app: hardware back, app switched away / back, splash hidden.
+    initNative({ back: () => this.onBack(), hidden: (h) => this.setHidden(h) });
   }
+
+  /** Never simulate in the background; coming back shows the pause screen so the player isn't dropped straight into the action. */
+  private setHidden(hidden: boolean): void {
+    if (hidden) {
+      this.pause();
+      this.loop.stop();
+    } else if (!this.hub.isOpen) {
+      this.loop.start();
+    } else {
+      this.refreshProfile();
+      this.hub.refresh();
+    }
+  }
+
+  /** Last back press on the hub home (app: a second press within 2 s exits). */
+  private backAt = 0;
 
   private onBack(): void {
     if (this.hub.isOpen) {
+      if (isNative() && this.hub.atHome()) {
+        if (performance.now() - this.backAt < 2000) exitApp();
+        else this.hub.toast(t('Press back again to exit'));
+        this.backAt = performance.now();
+        return;
+      }
       this.hub.closeSheet();
       this.hub.go('battle');
       return;
@@ -248,25 +266,37 @@ export class GameApp {
     // Each retry gets a fresh world and spawn sequence derived from the seed.
     const seed = hashString(`${this.options.seed}#${this.runCount++}`);
     const challenge = this.request.kind === 'mission' && this.request.challenge;
-    const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data)));
+    const run = new Run(missionRunConfig(seed, this.mission, challenge, playerModifiers(this.save.data), activePet(this.save.data)));
     this.renderer.setHeroLook(heroLook(this.save.data));
     const ev = run.state.events;
     const a = this.audio;
     ev.on('weaponFired', (e) => a.sfx(e.evolved ? `evo:${e.behavior}` : `shot:${e.behavior}`));
     ev.on('enemyHit', (e) => a.sfx(e.crit ? 'crit' : 'hit'));
+    ev.on('petAbility', (e) => a.sfx(`pet:${e.ability}`));
     ev.on('enemyKilled', (e) => a.sfx(e.elite ? 'eliteKill' : 'kill'));
     ev.on('xpCollected', () => a.sfx('pickup'));
-    ev.on('levelUp', () => a.sfx('levelUp'));
+    ev.on('levelUp', () => {
+      a.sfx('levelUp');
+      buzz('medium');
+    });
     ev.on('cacheOpened', () => a.sfx('chest'));
-    ev.on('bombUsed', () => a.sfx('boom'));
+    ev.on('bombUsed', () => {
+      a.sfx('boom');
+      buzz('heavy');
+    });
     ev.on('obstacleSmashed', () => {
       a.sfx('smash');
+      buzz('medium');
       this.renderer.shake(7);
     });
-    ev.on('weaponEvolved', () => a.sfx('evolve'));
+    ev.on('weaponEvolved', () => {
+      a.sfx('evolve');
+      buzz('heavy');
+    });
     ev.on('bossPhase', () => a.sfx('bossHorn'));
     ev.on('bossDefeated', () => {
       a.sfx('bossDown');
+      buzz('success');
       a.intensity(0);
     });
     ev.on('missionEvent', (e) => {
@@ -275,6 +305,7 @@ export class GameApp {
     });
     ev.on('playerDamaged', ({ amount }) => {
       a.sfx('hurt');
+      buzz(amount / run.state.player.maxHp > 0.12 ? 'medium' : 'light');
       const severity = amount / run.state.player.maxHp;
       this.damageFlash.flash(severity * 5);
       this.renderer.shake(4 + Math.min(1, severity * 5) * 5);

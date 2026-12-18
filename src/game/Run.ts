@@ -19,16 +19,18 @@ import { updateContactDamage } from './systems/contactDamage';
 import { updateEffects } from './systems/effects';
 import { updateEnemies } from './systems/enemyAI';
 import { updatePickups } from './systems/pickups';
+import { placePet, updatePet } from './systems/pet';
 import { updatePlayerMovement } from './systems/playerMovement';
 import type { MoveIntent } from './types';
 
 const isDead = (e: { alive: boolean }): boolean => !e.alive;
 
 /** Run setup for a mission (normal or Challenge mode) with the starting weapon (loadouts arrive with the hub). */
-export function missionRunConfig(seed: number, mission: MissionDef, challenge = false, modifiers: readonly StatModifier[] = []): RunConfig {
+export function missionRunConfig(seed: number, mission: MissionDef, challenge = false, modifiers: readonly StatModifier[] = [], pet: RunConfig['pet'] = null): RunConfig {
   return {
     seed,
     modifiers,
+    pet,
     biome: mission.biome,
     timeline: mission.segments,
     mission,
@@ -58,6 +60,7 @@ export class Run {
     this.state = new RunState(config);
     syncPlayerStats(this.state);
     this.state.player.hp = this.state.player.maxHp;
+    placePet(this.state);
     this.director = new SpawnDirector(this.state, config.timeline);
     this.mission = new MissionDirector(this.state, this.director, config.mission);
     this.state.events.on('xpCollected', ({ value }) => this.gainXp(value));
@@ -177,6 +180,7 @@ export class Run {
     updateContactDamage(s, dt);
     // 8. Weapons fire, 9. projectiles move and hit
     updateWeapons(s, dt);
+    updatePet(s, dt);
     updateProjectiles(s, dt);
     updateHostileShots(s, dt);
     // 10. XP pickups, 11. visual effects

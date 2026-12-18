@@ -13,6 +13,7 @@ import { rankReward, runScore, weeklyBoard } from './ranking';
 import { findOffer, SHOP, type ShopSectionId } from './shop';
 import { findTalent, talentCost, talentMetaBonus, talentModifiers, talentState } from './talents';
 import { dayKey, weekKey } from './time';
+import { petModifiers } from './pets';
 
 /**
  * Everything the hub can do to the save, as plain functions over SaveData
@@ -203,7 +204,7 @@ export function upgradeTalent(save: SaveData, id: string): boolean {
 
 /** Permanent bonuses a new run starts with. */
 export function playerModifiers(save: Readonly<SaveData>): StatModifier[] {
-  return [...gearModifiers(save.gear.items, save.gear.equipped), ...talentModifiers(save.talents)];
+  return [...gearModifiers(save.gear.items, save.gear.equipped), ...talentModifiers(save.talents), ...petModifiers(save)];
 }
 
 // ---------------------------------------------------------------- dungeons
