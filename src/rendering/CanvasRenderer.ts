@@ -278,7 +278,7 @@ export class CanvasRenderer {
       const v = shot.visual;
       if (v === 'dart' || v === 'pellet' || v === 'hunterDart' || v === 'novaPellet') {
         this.sprites.draw(ctx, SHOT_SPRITES[v], directionIndex(shot.vx, shot.vy, PROJECTILE_DIRECTIONS), x, y, SHOT_SCALE[v]);
-      } else drawShot(ctx, v, x, y, shot.vx, shot.vy, shot.radius, shot.age, now);
+      } else drawShot(ctx, v, x, y, shot.vx, shot.vy, shot.radius, shot.age, now, shot.evo);
     }
 
     // Boss shots
@@ -292,7 +292,7 @@ export class CanvasRenderer {
     // Orbit weapons (positions derived from the interpolated angle and player position)
     for (const w of state.weapons) {
       if (w.def.behavior === 'aura') {
-        drawAura(ctx, px, py, w.stats.area, now);
+        drawAura(ctx, px, py, w.stats.area, now, w.def.evolved === true);
         continue;
       }
       if (w.def.behavior === 'drones') {
@@ -300,7 +300,7 @@ export class CanvasRenderer {
         const n = Math.max(1, Math.round(w.stats.count));
         for (let i = 0; i < n; i++) {
           orbPosition(w, angle, i, px, py, this.orb);
-          drawDrone(ctx, this.orb.x, this.orb.y + Math.sin(now * 0.006 + i) * 3, now);
+          drawDrone(ctx, this.orb.x, this.orb.y + Math.sin(now * 0.006 + i) * 3, now, w.def.evolved === true);
         }
         continue;
       }

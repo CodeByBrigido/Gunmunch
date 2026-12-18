@@ -64,7 +64,7 @@ export class AudioService {
     if (!this.settings.sfx || !this.engine.ready) return;
     const t = this.engine.now;
     if (t - (this.last.get(id) ?? -1) < minGap(id)) return;
-    if (!this.engine.claimVoice(0.25, id === 'hit' || id === 'pickup' || id.startsWith('shot:') ? 20 : 30)) return;
+    if (!this.engine.claimVoice(0.25, id === 'hit' || id === 'pickup' || id.startsWith('shot:') || id.startsWith('evo:') ? 20 : 30)) return;
     this.last.set(id, t);
     if (id === 'pickup') {
       this.pickupStreak = t - this.lastPickup < 0.6 ? this.pickupStreak + 1 : 0;

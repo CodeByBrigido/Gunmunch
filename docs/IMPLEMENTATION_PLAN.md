@@ -169,8 +169,13 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 - Bosses break obstacles on contact (persist for the run).
 - Victory drops a surprise crate (84/12/4, hidden).
 
+### Phase 10 — Evolutions for every skill
+
+- 10 new evolved forms (one per Phase 8 skill), each with a recipe passive.
+- Evolved look per skill (gold / prismatic / violet variants) and an evolved shot sound layer.
+
 ### After that
-Evolutions for the new skills, survivors/pets → native wrap (e.g. Capacitor).
+Survivors/pets → native wrap (e.g. Capacitor).
 
 ## 5. MVP definition
 - **Map:** one unbounded procedural "Abandoned City lite" world with props and obstacles.

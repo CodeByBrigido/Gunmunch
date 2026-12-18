@@ -18,7 +18,33 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 8 — New skills, talent tree, gear kinds, art pass | ✅ Done |
 | 8.1 — Languages, settings, dungeon confirm, crate odds, ranking | ✅ Done — approved |
 | 9 — Audio: synthesised effects and music | ✅ Done — approved |
-| 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done — awaiting approval |
+| 9.1 — Living ranking, boss smashes props, victory crate | ✅ Done |
+| 10 — Evolutions for every skill | ✅ Done — awaiting approval |
+
+---
+
+## Phase 10 — Evolutions for every skill ✅
+
+All 13 skills now evolve (before: only Seeker Dart, Scattergun and Orbit Orbs). Same rule as before: take the skill to max level, own its paired passive, and the evolve card shows up first at the next level-up.
+
+| Skill | + Passive | Evolves into | What changes |
+|---|---|---|---|
+| Laser Beam | Power Core | **Prism Lance** | 6 wide rainbow lances, faster |
+| Volatile Core | Armor Plating | **Cataclysm Core** | Much bigger violet death blasts |
+| Static Field | Nano Repair | **Storm Shroud** | Huge storm field, fast pulses, crackling arcs |
+| Attack Drones | Rapid Trigger | **Drone Legion** | 5 golden drones, piercing rounds |
+| Chain Spark | Magnet Coil | **Storm Web** | 3 violet chains at once, 9 jumps each |
+| Boomerang Disc | Sprint Boots | **Razor Halo** | 6 golden saw discs thrown in a full circle |
+| Proximity Mines | Armor Plating | **Carpet Mines** | 5 gold mines scattered wide, big blasts |
+| Frost Nova | Nano Repair | **Absolute Zero** | Double-size deep-blue wave, 4 s chill |
+| Missile Pod | Power Core | **Missile Storm** | 8 dark-gold missiles, violet blasts |
+| Thunder Call | Sprint Boots | **Skyfall** | 8 double violet bolts per volley |
+
+**Look**: every evolved form has its own icon (gold badge with halo) and its own in-game look: projectiles, drones, mines and the field switch to a gold palette; beams turn prismatic; blasts, bolts and strikes turn violet with a gold ring; the frost wave gets deeper blue with more shards. Effects and shots carry an `evo` flag, so the base skills look exactly as before.
+
+**Sound**: `weaponFired` now says whether the weapon is evolved; evolved shots play the base sound plus a bright rising fifth and a deep thump (`evo:<behavior>`).
+
+**Tests**: 2 new (every base skill has a unique evolution with the same behaviour and more damage; every evolved skill damages enemies in a real run and fires evolved shots). 200 tests in total.
 
 ---
 

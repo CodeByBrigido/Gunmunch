@@ -1,5 +1,5 @@
 import type { PassiveId } from '../data/passives';
-import type { WeaponId } from '../data/weapons';
+import { BASE_WEAPON_IDS, WEAPONS, type EvolvedWeaponId, type WeaponId } from '../data/weapons';
 import { PALETTE } from './palette';
 
 /**
@@ -370,6 +370,221 @@ const ICONS: Record<WeaponId | PassiveId | 'heal', IconDraw> = {
       ctx.stroke();
     }
   },
+  prismLance(ctx) {
+    evoGlow(ctx, '#ff7ad9');
+    ctx.lineCap = 'round';
+    const colors = ['#ff4a6a', '#ffd45e', '#5dffb0', '#5ac8ff', '#c77bff'];
+    colors.forEach((c, i) => {
+      const a = -0.95 + i * 0.22;
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 5;
+      line(ctx, [[-12, 12], [-12 + Math.cos(a) * 34, 12 + Math.sin(a) * 34]]);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    line(ctx, [[-12, 12], [12, -12]]);
+    ctx.stroke();
+    line(ctx, [[-12, 3], [-4, 12], [-12, 21], [-20, 12]], true);
+    ctx.lineWidth = 2;
+    ctx.fillStyle = '#e8f4ff';
+    ctx.fill();
+    ctx.strokeStyle = '#5a3a90';
+    ctx.stroke();
+  },
+  cataclysmCore(ctx) {
+    evoGlow(ctx, '#c77bff');
+    ctx.fillStyle = '#b05cff';
+    line(ctx, Array.from({ length: 20 }, (_, i) => {
+      const a = (i / 20) * Math.PI * 2;
+      const r = i % 2 === 0 ? 21 : 12;
+      return [Math.cos(a) * r, Math.sin(a) * r] as const;
+    }), true);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd45e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff8ae0';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  },
+  stormShroud(ctx) {
+    evoGlow(ctx, '#b57bff');
+    ctx.strokeStyle = '#ffd45e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#4b2a80';
+    ctx.fill();
+    ctx.strokeStyle = '#d6b8ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    line(ctx, [[3, -10], [-5, 1], [1, 1], [-3, 10], [6, -2], [0, -2]], true);
+    ctx.fillStyle = '#fff4c2';
+    ctx.fill();
+  },
+  droneLegion(ctx) {
+    evoGlow(ctx, '#ffc23d');
+    for (const [dx, dy, k] of [[-11, -10, 0.6], [11, -10, 0.6], [0, 6, 0.95]] as const) {
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.scale(k, k);
+      ctx.strokeStyle = 'rgba(255,244,194,0.85)';
+      ctx.lineWidth = 2.5;
+      for (const [x, y] of [[-12, -9], [12, -9], [-12, 9], [12, 9]] as const) {
+        line(ctx, [[x - 7, y], [x + 7, y]]);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.roundRect(-11, -8, 22, 16, 5);
+      ctx.fillStyle = '#ffc23d';
+      ctx.fill();
+      ctx.strokeStyle = '#5a3008';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff5a2a';
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+  stormWeb(ctx) {
+    evoGlow(ctx, '#c77bff');
+    const nodes = [[-16, -13], [14, -15], [0, 0], [-15, 14], [16, 12]] as const;
+    ctx.lineJoin = 'round';
+    for (const [a, b] of [[0, 2], [1, 2], [2, 3], [2, 4], [0, 1], [3, 4]] as const) {
+      const p = nodes[a];
+      const q = nodes[b];
+      const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * 0.15;
+      const my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * 0.15;
+      line(ctx, [[p[0], p[1]], [mx, my], [q[0], q[1]]]);
+      ctx.strokeStyle = '#c77bff';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    for (const [x, y] of nodes) {
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd45e';
+      ctx.fill();
+    }
+  },
+  razorHalo(ctx) {
+    evoGlow(ctx, '#ffc23d');
+    line(ctx, Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      const r = i % 2 === 0 ? 20 : 15;
+      return [Math.cos(a) * r, Math.sin(a) * r] as const;
+    }), true);
+    ctx.fillStyle = '#ffc23d';
+    ctx.fill();
+    ctx.strokeStyle = '#a0520f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff4c2';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff5a2a';
+    ctx.fill();
+  },
+  carpetMines(ctx) {
+    evoGlow(ctx, '#ffc23d');
+    for (const [x, y, r] of [[-10, -9, 8], [10, -9, 8], [0, 8, 11]] as const) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#6b4a12';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd45e';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff6a2a';
+      ctx.fill();
+    }
+  },
+  absoluteZero(ctx) {
+    evoGlow(ctx, '#5a9bff');
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.strokeStyle = '#7fb0ff';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const cx = Math.cos(a);
+      const cy = Math.sin(a);
+      line(ctx, [[0, 0], [cx * 16, cy * 16]]);
+      ctx.stroke();
+      line(ctx, [[cx * 9 - cy * 4, cy * 9 + cx * 4], [cx * 12, cy * 12], [cx * 9 + cy * 4, cy * 9 - cx * 4]]);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a5ad0';
+    ctx.fill();
+  },
+  missileStorm(ctx) {
+    evoGlow(ctx, '#ff6a2a');
+    for (const [dx, dy, k] of [[-6, -12, 0.65], [8, -2, 0.65], [-4, 10, 0.85]] as const) {
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(-0.5);
+      ctx.scale(k, k);
+      line(ctx, [[-14, -4], [-26, 0], [-14, 4]], true);
+      ctx.fillStyle = '#ff6a2a';
+      ctx.fill();
+      line(ctx, [[16, 0], [10, -5], [-14, -5], [-14, 5], [10, 5]], true);
+      ctx.fillStyle = '#3a2430';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd45e';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffc23d';
+      ctx.fillRect(5, -5, 4, 10);
+      ctx.restore();
+    }
+  },
+  skyfall(ctx) {
+    evoGlow(ctx, '#c77bff');
+    ctx.fillStyle = '#3a2a5a';
+    ctx.beginPath();
+    ctx.arc(-9, -12, 8, 0, Math.PI * 2);
+    ctx.arc(3, -14, 10, 0, Math.PI * 2);
+    ctx.arc(13, -10, 7, 0, Math.PI * 2);
+    ctx.fill();
+    for (const dx of [-9, 7]) {
+      ctx.save();
+      ctx.translate(dx, 0);
+      line(ctx, [[3, -6], [-5, 6], [0, 6], [-3, 18], [8, 2], [3, 2], [6, -6]], true);
+      ctx.fillStyle = '#d6b8ff';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd45e';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
   heal(ctx) {
     ctx.fillStyle = PALETTE.cream;
     ctx.fillRect(-16, -12, 32, 26);
@@ -381,7 +596,7 @@ const ICONS: Record<WeaponId | PassiveId | 'heal', IconDraw> = {
 
 /** Badge colours: evolved gold, weapons warm, passives cool. */
 const PASSIVES = new Set<string>(['powerCore', 'rapidTrigger', 'armorPlating', 'sprintBoots', 'magnetCoil', 'nanoRepair']);
-const EVOLVED = new Set<string>(['hunterSwarm', 'novaBlaster', 'gravityRing']);
+const EVOLVED = new Set<string>(BASE_WEAPON_IDS.map((id) => WEAPONS[id].evolution?.into).filter((id): id is EvolvedWeaponId => !!id));
 
 /** Rounded badge behind the glyph: gradient body, rim light, dark outline. */
 function badge(ctx: CanvasRenderingContext2D, id: string): void {

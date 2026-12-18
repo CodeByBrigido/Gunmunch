@@ -12,6 +12,8 @@ export class Projectile implements Poolable {
   mode: ProjectileMode = 'normal';
   /** Blast radius for mines and missiles. */
   explodeRadius = 0;
+  /** Fired by an evolved weapon (golden look, evolved blasts). */
+  evo = false;
   /** Seconds alive (boomerang turn, mine arming). */
   age = 0;
   /** Boomerang: seconds before it turns back. */
@@ -42,6 +44,7 @@ export class Projectile implements Poolable {
     this.mode = 'normal';
     this.explodeRadius = this.age = this.turnAt = 0;
     this.returning = false;
+    this.evo = false;
     this.x = this.y = this.prevX = this.prevY = 0;
     this.vx = this.vy = this.speed = this.radius = this.damage = 0;
     this.knockback = this.turnRate = this.lifetime = this.pierceLeft = 0;

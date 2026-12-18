@@ -19,7 +19,20 @@ export type BaseWeaponId =
   | 'frostNova'
   | 'missilePod'
   | 'thunderCall';
-export type EvolvedWeaponId = 'hunterSwarm' | 'novaBlaster' | 'gravityRing';
+export type EvolvedWeaponId =
+  | 'hunterSwarm'
+  | 'novaBlaster'
+  | 'gravityRing'
+  | 'prismLance'
+  | 'cataclysmCore'
+  | 'stormShroud'
+  | 'droneLegion'
+  | 'stormWeb'
+  | 'razorHalo'
+  | 'carpetMines'
+  | 'absoluteZero'
+  | 'missileStorm'
+  | 'skyfall';
 export type WeaponId = BaseWeaponId | EvolvedWeaponId;
 export type WeaponBehavior =
   | 'homingProjectile'
@@ -158,6 +171,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 beam, wider beams', add: { count: 1, projectileRadius: 5 } },
     ],
     weight: 7,
+    evolution: { passive: 'powerCore', into: 'prismLance' },
   },
   volatileCore: {
     id: 'volatileCore',
@@ -172,6 +186,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: 'Bigger blasts, +6 damage', add: { area: 16, damage: 6 } },
     ],
     weight: 6,
+    evolution: { passive: 'armorPlating', into: 'cataclysmCore' },
   },
   staticField: {
     id: 'staticField',
@@ -186,6 +201,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: 'Wider field, +5 damage', add: { area: 24, damage: 5 } },
     ],
     weight: 7,
+    evolution: { passive: 'nanoRepair', into: 'stormShroud' },
   },
   attackDrones: {
     id: 'attackDrones',
@@ -200,6 +216,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 drone', add: { count: 1 } },
     ],
     weight: 7,
+    evolution: { passive: 'rapidTrigger', into: 'droneLegion' },
   },
   chainSpark: {
     id: 'chainSpark',
@@ -214,6 +231,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+2 jumps, +6 damage', add: { chains: 2, damage: 6 } },
     ],
     weight: 7,
+    evolution: { passive: 'magnetCoil', into: 'stormWeb' },
   },
   boomerangDisc: {
     id: 'boomerangDisc',
@@ -228,6 +246,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 disc', add: { count: 1 } },
     ],
     weight: 7,
+    evolution: { passive: 'sprintBoots', into: 'razorHalo' },
   },
   proximityMines: {
     id: 'proximityMines',
@@ -242,6 +261,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+1 mine, 25% faster drops', add: { count: 1 }, cooldownMul: 0.75 },
     ],
     weight: 6,
+    evolution: { passive: 'armorPlating', into: 'carpetMines' },
   },
   frostNova: {
     id: 'frostNova',
@@ -256,6 +276,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: 'Wider burst, longer chill', add: { area: 30, chill: 1 } },
     ],
     weight: 6,
+    evolution: { passive: 'nanoRepair', into: 'absoluteZero' },
   },
   missilePod: {
     id: 'missilePod',
@@ -270,6 +291,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+2 missiles', add: { count: 2 } },
     ],
     weight: 6,
+    evolution: { passive: 'powerCore', into: 'missileStorm' },
   },
   thunderCall: {
     id: 'thunderCall',
@@ -284,6 +306,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       { text: '+2 strikes', add: { count: 2 } },
     ],
     weight: 6,
+    evolution: { passive: 'sprintBoots', into: 'skyfall' },
   },
   hunterSwarm: {
     id: 'hunterSwarm',
@@ -311,6 +334,106 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     description: 'Six heavy orbs in a wide, fast ring.',
     behavior: 'orbit',
     base: { ...ZERO, damage: 26, count: 6, projectileRadius: 15, orbitRadius: 104, orbitSpeed: 4.4, hitInterval: 0.32, knockback: 170 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  prismLance: {
+    id: 'prismLance',
+    name: 'Prism Lance',
+    description: 'Six prismatic lances that melt everything in their path.',
+    behavior: 'beam',
+    base: { ...ZERO, damage: 46, cooldown: 0.95, range: 500, count: 6, projectileRadius: 16, knockback: 70 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  cataclysmCore: {
+    id: 'cataclysmCore',
+    name: 'Cataclysm Core',
+    description: 'Every kill erupts in a huge violet blast.',
+    behavior: 'deathBlast',
+    base: { ...ZERO, damage: 40, area: 110, knockback: 220 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  stormShroud: {
+    id: 'stormShroud',
+    name: 'Storm Shroud',
+    description: 'A wide storm field that shreds anything close.',
+    behavior: 'aura',
+    base: { ...ZERO, damage: 18, area: 175, hitInterval: 0.32, knockback: 60 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  droneLegion: {
+    id: 'droneLegion',
+    name: 'Drone Legion',
+    description: 'Five golden drones fire piercing rounds.',
+    behavior: 'drones',
+    base: { ...ZERO, damage: 22, cooldown: 0.42, range: 420, count: 5, projectileSpeed: 640, projectileRadius: 5, lifetime: 1, pierce: 3, orbitRadius: 64, orbitSpeed: 2.2, knockback: 80 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  stormWeb: {
+    id: 'stormWeb',
+    name: 'Storm Web',
+    description: 'Three lightning webs jump across the whole horde.',
+    behavior: 'chain',
+    base: { ...ZERO, damage: 34, cooldown: 0.8, range: 420, count: 3, chains: 9, area: 190, knockback: 70 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  razorHalo: {
+    id: 'razorHalo',
+    name: 'Razor Halo',
+    description: 'Six razor discs fly out in a full circle and return.',
+    behavior: 'boomerang',
+    base: { ...ZERO, damage: 34, cooldown: 1.15, range: 380, count: 6, projectileSpeed: 470, projectileRadius: 18, lifetime: 1.7, pierce: 999, spread: Math.PI * 2, knockback: 130 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  carpetMines: {
+    id: 'carpetMines',
+    name: 'Carpet Mines',
+    description: 'Scatters a field of heavy mines around you.',
+    behavior: 'mines',
+    base: { ...ZERO, damage: 70, cooldown: 1.3, range: 360, count: 5, projectileRadius: 11, lifetime: 8, area: 110, knockback: 260 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  absoluteZero: {
+    id: 'absoluteZero',
+    name: 'Absolute Zero',
+    description: 'A huge freezing wave that nearly stops enemies.',
+    behavior: 'nova',
+    base: { ...ZERO, damage: 30, cooldown: 1.9, area: 270, chill: 4, knockback: 220 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  missileStorm: {
+    id: 'missileStorm',
+    name: 'Missile Storm',
+    description: 'Volleys of eight homing missiles with big blasts.',
+    behavior: 'missiles',
+    base: { ...ZERO, damage: 38, cooldown: 1.3, range: 480, count: 8, projectileSpeed: 380, projectileRadius: 8, lifetime: 2.4, pierce: 1, turnRate: 7, area: 80, knockback: 180 },
+    levels: [],
+    weight: 0,
+    evolved: true,
+  },
+  skyfall: {
+    id: 'skyfall',
+    name: 'Skyfall',
+    description: 'Violet thunder rains on every enemy on screen.',
+    behavior: 'strike',
+    base: { ...ZERO, damage: 60, cooldown: 1.3, range: 760, count: 8, area: 80, knockback: 170 },
     levels: [],
     weight: 0,
     evolved: true,

@@ -252,7 +252,7 @@ export class GameApp {
     this.renderer.setHeroLook(heroLook(this.save.data));
     const ev = run.state.events;
     const a = this.audio;
-    ev.on('weaponFired', (e) => a.sfx(`shot:${e.behavior}`));
+    ev.on('weaponFired', (e) => a.sfx(e.evolved ? `evo:${e.behavior}` : `shot:${e.behavior}`));
     ev.on('enemyHit', (e) => a.sfx(e.crit ? 'crit' : 'hit'));
     ev.on('enemyKilled', (e) => a.sfx(e.elite ? 'eliteKill' : 'kill'));
     ev.on('xpCollected', () => a.sfx('pickup'));

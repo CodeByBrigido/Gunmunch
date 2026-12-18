@@ -21,6 +21,8 @@ export class Effect implements Poolable {
   size = 0;
   /** Random-looking but deterministic per effect (bolt zig-zag). */
   seed = 0;
+  /** Drawn in the evolved weapon style. */
+  evo = false;
   alive = false;
 
   reset(x: number, y: number, size: number, duration: number, kind: EffectKind = 'puff'): void {
@@ -31,6 +33,7 @@ export class Effect implements Poolable {
     this.age = 0;
     this.duration = duration;
     this.seed = (x * 7 + y * 13) | 0;
+    this.evo = false;
     this.alive = true;
   }
 }

@@ -15,9 +15,11 @@ import { spawnProjectile } from './spawnProjectile';
 const candidates = new Int32Array(512);
 const targets: Enemy[] = [];
 const struck: Enemy[] = [];
+const starts: Enemy[] = [];
 const pos = { x: 0, y: 0 };
 
 const dmgOf = (state: RunState, w: WeaponInstance): number => w.stats.damage * state.playerStats.get('damage');
+const evo = (w: WeaponInstance): boolean => w.def.evolved === true;
 
 /** Distance a line from (x, y) along (ux, uy) travels before an obstacle, up to `max`. */
 function clearDistance(state: RunState, x: number, y: number, ux: number, uy: number, max: number): number {
@@ -57,7 +59,7 @@ export function fireBeam(state: RunState, w: WeaponInstance): boolean {
       if (side <= s.projectileRadius + e.radius) struck.push(e);
     }
     for (const e of struck) damageEnemy(state, e, damage, ux, uy, s.knockback);
-    spawnEffect(state, 'beam', p.x, p.y, s.projectileRadius, 0.22, p.x + ux * len, p.y + uy * len);
+    spawnEffect(state, 'beam', p.x, p.y, s.projectileRadius, evo(w) ? 0.3 : 0.22, p.x + ux * len, p.y + uy * len, evo(w));
   }
   return true;
 }
@@ -69,7 +71,7 @@ export function updateDeathBlast(state: RunState, w: WeaponInstance): void {
   const q = state.lastKills;
   if (q.length === 0) return;
   const damage = dmgOf(state, w);
-  for (let i = 0; i + 1 < q.length; i += 2) explode(state, q[i]!, q[i + 1]!, w.stats.area, damage, w.stats.knockback);
+  for (let i = 0; i + 1 < q.length; i += 2) explode(state, q[i]!, q[i + 1]!, w.stats.area, damage, w.stats.knockback, 'blast', 0, evo(w));
 }
 
 // ---------------------------------------------------------------- static field
@@ -102,6 +104,7 @@ export function updateDrones(state: RunState, w: WeaponInstance, dt: number): vo
     if (!t) continue;
     const shot = spawnProjectile(state, Math.atan2(t.y - pos.y, t.x - pos.x), s, damage, 'droneShot', pos.x, pos.y);
     if (!shot) break;
+    shot.evo = evo(w);
     fired = true;
   }
   w.cooldown = fired ? s.cooldown / state.playerStats.get('attackSpeed') : 0.1;
@@ -113,18 +116,27 @@ export function updateDrones(state: RunState, w: WeaponInstance, dt: number): vo
 export function fireChain(state: RunState, w: WeaponInstance): boolean {
   const s = w.stats;
   const p = state.player;
-  let cur = nearestEnemy(state, p.x, p.y, s.range);
-  if (!cur) return false;
+  // Evolved: several webs, each starting from a different nearby enemy.
+  nearestEnemies(state, p.x, p.y, s.range, Math.max(1, Math.round(s.count)), starts);
+  if (starts.length === 0) return false;
+  struck.length = 0;
+  for (const start of starts) if (!struck.includes(start)) chainFrom(state, w, start);
+  return true;
+}
+
+function chainFrom(state: RunState, w: WeaponInstance, first: Enemy): void {
+  const s = w.stats;
+  const p = state.player;
+  let cur: Enemy | null = first;
   const damage = dmgOf(state, w);
   const list = state.enemies.active;
-  struck.length = 0;
   let fromX = p.x;
   let fromY = p.y;
   for (let jump = 0; jump <= s.chains && cur; jump++) {
     struck.push(cur);
     const tx = cur.x;
     const ty = cur.y;
-    spawnEffect(state, 'bolt', fromX, fromY, 1, 0.25, tx, ty);
+    spawnEffect(state, 'bolt', fromX, fromY, 1, 0.25, tx, ty, evo(w));
     const d = Math.hypot(tx - fromX, ty - fromY) || 1;
     damageEnemy(state, cur, damage, (tx - fromX) / d, (ty - fromY) / d, s.knockback);
     fromX = tx;
@@ -144,7 +156,6 @@ export function fireChain(state: RunState, w: WeaponInstance): boolean {
     }
     cur = best;
   }
-  return true;
 }
 
 // ---------------------------------------------------------------- boomerang disc
@@ -158,8 +169,11 @@ export function fireBoomerang(state: RunState, w: WeaponInstance): boolean {
   const damage = dmgOf(state, w);
   const n = Math.max(1, Math.round(s.count));
   for (let i = 0; i < n; i++) {
-    const shot = spawnProjectile(state, aim + (i - (n - 1) / 2) * 0.45, s, damage, 'disc');
+    // Evolved discs (spread = full turn) fly out in a ring.
+    const a = s.spread >= Math.PI * 2 ? aim + (i / n) * Math.PI * 2 : aim + (i - (n - 1) / 2) * 0.45;
+    const shot = spawnProjectile(state, a, s, damage, 'disc');
     if (!shot) break;
+    shot.evo = evo(w);
     shot.mode = 'boomerang';
     shot.turnAt = s.lifetime * 0.42;
   }
@@ -177,10 +191,11 @@ export function fireMines(state: RunState, w: WeaponInstance): boolean {
   const n = Math.max(1, Math.round(s.count));
   for (let i = 0; i < n; i++) {
     const a = state.rng.combat.next() * Math.PI * 2;
-    const r = n === 1 ? 0 : 26 + state.rng.combat.next() * 20;
+    const r = n === 1 ? 0 : evo(w) ? 40 + state.rng.combat.next() * 80 : 26 + state.rng.combat.next() * 20;
     const shot = spawnProjectile(state, a, { ...s, projectileSpeed: 0 }, damage, 'mine', p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
     if (!shot) break;
     shot.mode = 'mine';
+    shot.evo = evo(w);
     shot.explodeRadius = s.area;
   }
   return true;
@@ -192,7 +207,7 @@ export function fireNova(state: RunState, w: WeaponInstance): boolean {
   const s = w.stats;
   const p = state.player;
   if (!nearestEnemy(state, p.x, p.y, s.area)) return false;
-  explode(state, p.x, p.y, s.area, dmgOf(state, w), s.knockback, 'frost', s.chill);
+  explode(state, p.x, p.y, s.area, dmgOf(state, w), s.knockback, 'frost', s.chill, evo(w));
   return true;
 }
 
@@ -212,6 +227,7 @@ export function fireMissiles(state: RunState, w: WeaponInstance): boolean {
     const shot = spawnProjectile(state, a, s, damage, 'missile');
     if (!shot) break;
     shot.mode = 'missile';
+    shot.evo = evo(w);
     shot.explodeRadius = s.area;
     shot.target = t;
     shot.targetUid = t.uid;
@@ -239,7 +255,7 @@ export function fireStrike(state: RunState, w: WeaponInstance): boolean {
     const t = targets[idx]!;
     targets[idx] = targets[targets.length - 1]!;
     targets.length--;
-    explode(state, t.x, t.y, s.area, damage, s.knockback, 'strike');
+    explode(state, t.x, t.y, s.area, damage, s.knockback, 'strike', 0, evo(w));
   }
   return true;
 }

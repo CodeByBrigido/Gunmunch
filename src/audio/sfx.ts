@@ -7,6 +7,8 @@ import { type AudioEngine, hz } from './engine';
  */
 export type SfxId =
   | `shot:${WeaponBehavior}`
+  /** The same shot fired by an evolved weapon: base sound + shimmer and sub. */
+  | `evo:${WeaponBehavior}`
   | 'hit'
   | 'crit'
   | 'kill'
@@ -68,7 +70,15 @@ const SHOTS: Record<WeaponBehavior, Recipe> = {
   },
 };
 
-const RECIPES: Record<Exclude<SfxId, `shot:${string}`>, Recipe> = {
+/** Layer on top of every evolved shot: a bright fifth that sparkles and a deep thump. */
+const EVO_LAYER: Recipe = (e, v) => {
+  const root = 88 + Math.round(v * 3);
+  e.tone({ freq: hz(root), to: hz(root + 12), dur: 0.14, vol: 0.05, type: 'sine' });
+  e.tone({ at: 0.03, freq: hz(root + 7), to: hz(root + 19), dur: 0.14, vol: 0.04, type: 'sine' });
+  e.tone({ freq: 90, to: 40, dur: 0.16, vol: 0.18, type: 'sine' });
+};
+
+const RECIPES: Record<Exclude<SfxId, `shot:${string}` | `evo:${string}`>, Recipe> = {
   hit: (e, v) => e.noise({ dur: 0.04, vol: 0.12, filter: 'bandpass', freq: 1400 + v * 900, q: 2 }),
   crit: (e, v) => {
     e.noise({ dur: 0.05, vol: 0.18, filter: 'bandpass', freq: 2600 + v * 600, q: 3 });
@@ -140,12 +150,16 @@ const RECIPES: Record<Exclude<SfxId, `shot:${string}`>, Recipe> = {
 
 export function playSfx(e: AudioEngine, id: SfxId, v: number, n: number): void {
   if (id.startsWith('shot:')) SHOTS[id.slice(5) as WeaponBehavior]?.(e, v, n);
+  else if (id.startsWith('evo:')) {
+    SHOTS[id.slice(4) as WeaponBehavior]?.(e, v, n);
+    EVO_LAYER(e, v, n);
+  }
   else RECIPES[id as keyof typeof RECIPES](e, v, n);
 }
 
 /** Minimum gap between two plays of the same effect (seconds). */
 export function minGap(id: SfxId): number {
-  if (id.startsWith('shot:')) return 0.07;
+  if (id.startsWith('shot:') || id.startsWith('evo:')) return 0.07;
   switch (id) {
     case 'hit':
       return 0.05;

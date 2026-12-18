@@ -50,7 +50,7 @@ export function updateWeapons(state: RunState, dt: number): void {
     w.cooldown -= dt;
     if (w.cooldown > 0) continue;
     const fired = b.fire(state, w);
-    if (fired) state.events.emit('weaponFired', { behavior: w.def.behavior });
+    if (fired) state.events.emit('weaponFired', { behavior: w.def.behavior, evolved: w.def.evolved === true });
     w.cooldown = fired ? w.cooldown + w.stats.cooldown / attackSpeed : RETRY_DELAY;
     if (w.cooldown < 0) w.cooldown = 0;
   }

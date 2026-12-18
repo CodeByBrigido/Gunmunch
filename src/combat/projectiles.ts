@@ -25,7 +25,7 @@ export function updateProjectiles(state: RunState, dt: number): void {
 
     if (shot.mode === 'mine') {
       if (shot.age >= MINE_ARM && enemyNear(state, shot.x, shot.y, shot.radius + 16)) {
-        explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback);
+        explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback, 'blast', 0, shot.evo);
         shot.alive = false;
       }
       continue;
@@ -52,7 +52,7 @@ export function updateProjectiles(state: RunState, dt: number): void {
     shot.y += shot.vy * dt;
     // Shots never pass through obstacles (cars, walls, trunks...).
     if (state.world.blocksCircle(shot.x, shot.y, shot.radius * 0.6)) {
-      if (shot.mode === 'missile') explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback);
+      if (shot.mode === 'missile') explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback, 'blast', 0, shot.evo);
       shot.alive = false;
       continue;
     }
@@ -66,7 +66,7 @@ export function updateProjectiles(state: RunState, dt: number): void {
       const dy = e.y - shot.y;
       if (dx * dx + dy * dy > reach * reach) continue;
       if (shot.mode === 'missile') {
-        explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback);
+        explode(state, shot.x, shot.y, shot.explodeRadius, shot.damage, shot.knockback, 'blast', 0, shot.evo);
         shot.alive = false;
         break;
       }

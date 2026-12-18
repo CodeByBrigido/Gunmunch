@@ -12,12 +12,13 @@ export function spawnShockwave(state: RunState, x: number, y: number, size: numb
 }
 
 /** Any effect kind; line kinds pass the end point too. */
-export function spawnEffect(state: RunState, kind: EffectKind, x: number, y: number, size: number, duration: number, x2 = x, y2 = y): void {
+export function spawnEffect(state: RunState, kind: EffectKind, x: number, y: number, size: number, duration: number, x2 = x, y2 = y, evo = false): void {
   const fx = state.effects.acquire();
   if (!fx) return;
   fx.reset(x, y, size, duration, kind);
   fx.x2 = x2;
   fx.y2 = y2;
+  fx.evo = evo;
 }
 
 export function updateEffects(state: RunState, dt: number): void {

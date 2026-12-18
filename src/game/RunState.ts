@@ -64,7 +64,7 @@ export interface RunProgress {
 export interface RunEvents {
   enemyKilled: Enemy;
   /** A cooldown weapon fired (sound hook). */
-  weaponFired: { behavior: WeaponBehavior };
+  weaponFired: { behavior: WeaponBehavior; evolved: boolean };
   /** Any damage dealt to an enemy (sound hook; listeners must be cheap). */
   enemyHit: { crit: boolean };
   playerDamaged: { amount: number };

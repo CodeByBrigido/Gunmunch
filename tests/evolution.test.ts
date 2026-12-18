@@ -66,6 +66,38 @@ describe('weapon evolutions', () => {
     expect(announced).toBe('hunterSwarm');
   });
 
+  it('every base weapon has its own evolution', () => {
+    const into = BASE_WEAPON_IDS.map((id) => WEAPONS[id].evolution?.into);
+    expect(into.every(Boolean)).toBe(true);
+    expect(new Set(into).size).toBe(BASE_WEAPON_IDS.length);
+    for (const id of BASE_WEAPON_IDS) {
+      const evo = WEAPONS[WEAPONS[id].evolution!.into];
+      expect(evo.behavior).toBe(WEAPONS[id].behavior);
+      expect(evo.base.damage).toBeGreaterThan(WEAPONS[id].base.damage);
+    }
+  });
+
+  it('every evolved weapon fights in a run and fires evolved shots', () => {
+    // Volatile Core only reacts to kills made by other weapons.
+    for (const id of BASE_WEAPON_IDS.filter((b) => WEAPONS[b].behavior !== 'deathBlast')) {
+      const evoId = WEAPONS[id].evolution!.into;
+      const run = new Run({ seed: 7, biome: ABANDONED_CITY, timeline: [], startingWeapons: [evoId] });
+      run.setViewSize(480, 960);
+      const s = run.state;
+      let evolvedShots = 0;
+      s.events.on('weaponFired', (e) => (e.evolved ? evolvedShots++ : 0));
+      for (let k = 0; k < 6; k++) s.enemies.acquire()!.reset(ENEMIES.husk, s.nextUid(), 90 + k * 25, k * 18 - 45, 50);
+      let hurt = false;
+      for (let i = 0; i < 300 && !hurt; i++) {
+        run.tick(1 / 60, { x: 0, y: 0 });
+        hurt = s.enemies.active.some((e) => e.alive && e.hp < e.maxHp) || s.enemies.count < 6;
+      }
+      expect(hurt, evoId).toBe(true);
+      const cooldown = !['aura', 'drones', 'orbit'].includes(WEAPONS[evoId].behavior);
+      if (cooldown) expect(evolvedShots, evoId).toBeGreaterThan(0);
+    }
+  });
+
   it('Nova Blaster fires a full ring', () => {
     const run = new Run({ seed: 4, biome: ABANDONED_CITY, timeline: [], startingWeapons: ['novaBlaster'] });
     run.setViewSize(480, 960);

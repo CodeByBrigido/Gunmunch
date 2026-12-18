@@ -10,7 +10,7 @@ const hit: Enemy[] = [];
  * Damages every enemy whose body touches the circle and knocks it outward.
  * Victims are collected first so kills during the loop can't skip anyone.
  */
-export function explode(state: RunState, x: number, y: number, radius: number, damage: number, knockback: number, fx: 'blast' | 'frost' | 'strike' | null = 'blast', chill = 0): number {
+export function explode(state: RunState, x: number, y: number, radius: number, damage: number, knockback: number, fx: 'blast' | 'frost' | 'strike' | null = 'blast', chill = 0, evo = false): number {
   const list = state.enemies.active;
   const n = state.enemyGrid.query(x, y, radius + state.maxEnemyRadius, candidates);
   hit.length = 0;
@@ -27,6 +27,6 @@ export function explode(state: RunState, x: number, y: number, radius: number, d
     if (chill > 0 && e.def.archetype !== 'boss') e.chill = Math.max(e.chill, chill);
     damageEnemy(state, e, damage, dx / d, dy / d, knockback);
   }
-  if (fx) spawnEffect(state, fx, x, y, radius, fx === 'strike' ? 0.4 : 0.32);
+  if (fx) spawnEffect(state, fx, x, y, radius, fx === 'strike' ? 0.4 : 0.32, x, y, evo);
   return hit.length;
 }
