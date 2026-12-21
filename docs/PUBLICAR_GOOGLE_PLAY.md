@@ -5,6 +5,8 @@ Roteiro completo, da conta de desenvolvedor até a produção, incluindo o Googl
 app Capacitor, site do estúdio em `codebybrigido.github.io` com política de privacidade e
 termos, e anúncios/compras entrando por plugins nativos no lugar das simulações atuais.
 
+> Recriando o app com o pacote `com.gunmunch.game`? Siga o [roteiro curto](RECRIAR_APP_PLAY.md).
+
 > Os nomes de menus da Play Console e do Google Cloud mudam com frequência. Quando algo não
 > bater, procure pelo nome da seção na busca da própria Console. Links oficiais no fim.
 
@@ -74,8 +76,8 @@ para pedir troca ao suporte; mesmo assim guarde-a com cuidado.
 **Sem computador com Android Studio?** O workflow `.github/workflows/android.yml` gera um APK de
 debug em todo push e, se você cadastrar os secrets do repositório (Settings > Secrets and
 variables > Actions) `KEYSTORE_BASE64` (`base64 -w0 gunmunch-upload.jks`), `KEYSTORE_PASSWORD`,
-`KEY_ALIAS` e `KEY_PASSWORD`, também o AAB de release assinado. Baixe em Actions > execução >
-Artifacts.
+`KEY_ALIAS` e `KEY_PASSWORD`, também o AAB de release assinado. Ele fica em **Releases** do repositório (`v<versionName>-<versionCode>`,
+arquivo `gunmunch-<versão>-<code>.aab`) e também em Actions > execução > Artifacts.
 
 **Pegue os SHA-1** (vai precisar no passo 5):
 ```bash
@@ -90,7 +92,7 @@ Conta: a mesma de desenvolvedor do estúdio (Brigido's Studio).
 
 1. **Criar app**: nome `Gunmunch`, idioma padrão **Inglês (Estados Unidos)**, tipo **Jogo**,
    **Gratuito**, aceite as declarações.
-   - O ID do pacote é definido pelo primeiro AAB enviado: `com.codebybrigido.gunmunch`.
+   - O ID do pacote é definido pelo primeiro AAB enviado: `com.gunmunch.game`.
      **É permanente**: confirme antes do primeiro envio.
 2. **Painel > Configurar o app** — complete cada item:
    - **Política de privacidade**: URL do passo 1.
@@ -162,10 +164,13 @@ nativo entra numa fase futura.
 2. **Usar projeto do Cloud existente** e escolha o projeto do passo 5.1.
 3. **Credenciais > Adicionar credencial > Android**: autorização **OAuth**, clique em
    **Criar cliente OAuth** (abre o Cloud) e crie **dois** clientes do tipo Android com o pacote
-   `com.codebybrigido.gunmunch`:
+   `com.gunmunch.game`:
    - SHA-1 da **chave de assinatura do app** (Integridade do app) — usado pela versão da loja;
    - SHA-1 da **chave de upload** — usado nos testes de builds locais.
    (Opcional: um terceiro com o SHA-1 da chave de debug, `~/.android/debug.keystore`.)
+   SHA-1 já informado (21/12/2026): `64:EB:C7:1F:83:A6:9C:F3:69:B3:D0:F8:95:1E:5B:1D:58:55:09:19`.
+   Confira em Integridade do app se é o da chave de assinatura ou o da de upload, e cadastre o outro também.
+   **Atenção:** o pacote do cliente OAuth tem que ser exatamente `com.gunmunch.game`, o mesmo do app na Play Console. Com outro pacote, o login do Play Games falha.
    Volte à Play Console, atualize a lista e selecione o cliente.
 4. **Propriedades**: ative **Jogos salvos** (save na nuvem).
 5. **Conquistas**: crie pelo menos **5** (exigência para publicar conquistas). Sugestão a
@@ -210,7 +215,7 @@ Hoje anúncios e compras são **simulados** no jogo. Para valer:
 ## 7. Checklist final
 
 - [ ] Merge do branch do site em `main` e URLs abrindo.
-- [ ] `appId` `com.codebybrigido.gunmunch` confirmado.
+- [ ] `appId` `com.gunmunch.game` confirmado.
 - [ ] Keystore criada e com backup (2 lugares).
 - [ ] AAB enviado no teste interno e jogado no celular.
 - [ ] Ficha en-US + pt-BR com imagens.

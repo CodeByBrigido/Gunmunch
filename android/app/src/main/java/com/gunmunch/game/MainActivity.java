@@ -1,4 +1,4 @@
-package com.codebybrigido.gunmunch;
+package com.gunmunch.game;
 
 import android.os.Bundle;
 import android.view.WindowManager;

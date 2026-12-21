@@ -1,6 +1,8 @@
 # Builds the Android app on every push to a claude/ branch or main, and on demand.
-# Debug APK always; a signed release AAB when the signing secrets exist
-# (see docs/PUBLICAR_GOOGLE_PLAY.md, "Assinatura no GitHub Actions").
+# Debug APK always; a signed release AAB when the signing secrets exist, also attached to a
+# GitHub Release named after the app version (v<versionName>-<versionCode>)
+# (see docs/PUBLICAR_GOOGLE_PLAY.md). Secret names: KEYSTORE_BASE64, KEYSTORE_PASSWORD,
+# KEY_ALIAS, KEY_PASSWORD, or the same with an ANDROID_ prefix (as in Eternal Assault).
 name: Android
 
 on:
@@ -8,18 +10,37 @@ on:
     branches: [main, 'claude/**']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
+      HAS_STORE_PASSWORD: ${{ (secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD) != '' }}
+      HAS_KEY_ALIAS: ${{ (secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS) != '' }}
+      HAS_KEY_PASSWORD: ${{ (secrets.KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD) != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Shows in the run which signing secrets are missing (never their values).
+      - name: Missing secret KEYSTORE_BASE64
+        if: ${{ env.KEYSTORE_BASE64 == '' }}
+        run: echo "KEYSTORE_BASE64 is not set as a repository secret"
+      - name: Missing secret KEYSTORE_PASSWORD
+        if: ${{ env.HAS_STORE_PASSWORD != 'true' }}
+        run: echo "KEYSTORE_PASSWORD is not set"
+      - name: Missing secret KEY_ALIAS
+        if: ${{ env.HAS_KEY_ALIAS != 'true' }}
+        run: echo "KEY_ALIAS is not set"
+      - name: Missing secret KEY_PASSWORD
+        if: ${{ env.HAS_KEY_PASSWORD != 'true' }}
+        run: echo "KEY_PASSWORD is not set"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -30,24 +51,44 @@ jobs:
       - name: Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: gunmunch-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
       - name: Release AAB (only with signing secrets)
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD }}
         working-directory: android
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
           printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           ./gradlew bundleRelease --no-daemon
           rm -f upload.jks keystore.properties
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         with:
           name: gunmunch-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
+      # Attaches the AAB (and the debug APK) to the GitHub Release of this version;
+      # the same version built again replaces the files.
+      - name: GitHub Release
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$(sed -n 's/^ *versionCode \([0-9]*\).*/\1/p' android/app/build.gradle)
+          NAME=$(sed -n 's/^ *versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          TAG="v${NAME}-${CODE}"
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/gunmunch-${NAME}-${CODE}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/gunmunch-${NAME}-${CODE}-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" \
+              --title "Gunmunch ${NAME} (versionCode ${CODE})" \
+              --notes "Signed AAB for Google Play (package com.gunmunch.game) and a debug APK. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}."
+          fi
