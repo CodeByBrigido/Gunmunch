@@ -111,11 +111,12 @@ Conta: a mesma de desenvolvedor do estúdio (Brigido's Studio).
      "não coleta nem compartilha dados".
    - **Categoria e contatos**: Jogo > **Ação**; e-mail de contato; site
      `https://codebybrigido.github.io/`.
-3. **Presença na loja > Página principal**: cole os textos de `store/LISTING.md` e envie as
-   imagens de `store/` (ícone, gráfico de recursos, 8 capturas de `store/en/`). Depois, em
+3. **Presença na loja > Página principal**: cole os textos de `store/listings/en-US/listing.md` e
+   envie as imagens (ícone, gráfico de recursos e as 8 capturas de `store/listings/en-US/posters/`). Depois, em
    **Gerenciar traduções > Adicionar suas próprias traduções**, adicione os outros 9 idiomas
    (pt-BR, es-419/es-ES, fr-FR, de-DE, ru-RU, id, ja-JP, zh-CN, hi-IN), cada um com seus textos
-   e as capturas da pasta do idioma (`store/pt/`, `store/es/`…).
+   usando o `listing.md` e os `posters/` da pasta do idioma (`store/listings/pt-BR/`…;
+   índice em `store/LISTING.md`).
 4. **Países**: comece com todos, ou com o Brasil, e amplie depois.
 
 ## 4. Testes até a produção

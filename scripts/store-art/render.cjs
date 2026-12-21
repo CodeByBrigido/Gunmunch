@@ -23,12 +23,16 @@ const PORT = 5199;
     await p.goto(`http://localhost:${PORT}/scripts/store-art/index.html`);
     await p.waitForFunction(() => typeof window.renderArt === 'function', null, { timeout: 30000 });
     const only = process.argv[2];
-    for (const lang of ['en', 'pt', 'es', 'fr', 'de', 'ru', 'id', 'ja', 'zh', 'hi']) {
-      fs.mkdirSync(path.join(OUT, lang), { recursive: true });
+    // Game language → Play Console locale folder (store/listings/<locale>/posters).
+    const LOCALE = { en: 'en-US', pt: 'pt-BR', es: 'es-419', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', id: 'id', ja: 'ja-JP', zh: 'zh-CN', hi: 'hi-IN' };
+    const NAMES = ['1-horde', '2-bosses', '3-evolve', '4-gear', '5-pets', '6-worlds', '7-one-thumb', '8-daily'];
+    for (const lang of Object.keys(LOCALE)) {
+      const dir = path.join(OUT, 'listings', LOCALE[lang], 'posters');
+      fs.mkdirSync(dir, { recursive: true });
       for (let i = 0; i < 8; i++) {
         if (only && only !== String(i)) continue;
         const data = await p.evaluate(([k, l]) => window.renderArt(k, l), [String(i), lang]);
-        fs.writeFileSync(path.join(OUT, lang, `screenshot-${i + 1}.jpg`), Buffer.from(data, 'base64'));
+        fs.writeFileSync(path.join(dir, `${NAMES[i]}.jpg`), Buffer.from(data, 'base64'));
       }
     }
     if (!only || only === 'feature') {
