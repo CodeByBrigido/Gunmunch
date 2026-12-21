@@ -1,5 +1,6 @@
 # Builds the Android app on every push to a claude/ branch or main, and on demand.
-# Debug APK always; a signed release AAB when the signing secrets exist
+# Debug APK always; a signed release AAB when the signing secrets exist, also attached to a
+# GitHub Release named after the app version (v<versionName>-<versionCode>)
 # (see docs/PUBLICAR_GOOGLE_PLAY.md). Secret names: KEYSTORE_BASE64, KEYSTORE_PASSWORD,
 # KEY_ALIAS, KEY_PASSWORD, or the same with an ANDROID_ prefix (as in Eternal Assault).
 name: Android
@@ -8,6 +9,9 @@ on:
   push:
     branches: [main, 'claude/**']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -68,3 +72,23 @@ jobs:
         with:
           name: gunmunch-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
+      # Attaches the AAB (and the debug APK) to the GitHub Release of this version;
+      # the same version built again replaces the files.
+      - name: GitHub Release
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$(sed -n 's/^ *versionCode \([0-9]*\).*/\1/p' android/app/build.gradle)
+          NAME=$(sed -n 's/^ *versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          TAG="v${NAME}-${CODE}"
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/gunmunch-${NAME}-${CODE}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/gunmunch-${NAME}-${CODE}-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" \
+              --title "Gunmunch ${NAME} (versionCode ${CODE})" \
+              --notes "Signed AAB for Google Play (package com.gunmunch.game) and a debug APK. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}."
+          fi
