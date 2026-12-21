@@ -1,6 +1,7 @@
 # Builds the Android app on every push to a claude/ branch or main, and on demand.
 # Debug APK always; a signed release AAB when the signing secrets exist
-# (see docs/PUBLICAR_GOOGLE_PLAY.md, "Assinatura no GitHub Actions").
+# (see docs/PUBLICAR_GOOGLE_PLAY.md). Secret names: KEYSTORE_BASE64, KEYSTORE_PASSWORD,
+# KEY_ALIAS, KEY_PASSWORD, or the same with an ANDROID_ prefix (as in Eternal Assault).
 name: Android
 
 on:
@@ -12,10 +13,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      HAS_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' }}
-      HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
-      HAS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
+      HAS_STORE_PASSWORD: ${{ (secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD) != '' }}
+      HAS_KEY_ALIAS: ${{ (secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS) != '' }}
+      HAS_KEY_PASSWORD: ${{ (secrets.KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD) != '' }}
     steps:
       # Shows in the run which signing secrets are missing (never their values).
       - name: Missing secret KEYSTORE_BASE64
@@ -53,9 +54,9 @@ jobs:
       - name: Release AAB (only with signing secrets)
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD }}
         working-directory: android
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
