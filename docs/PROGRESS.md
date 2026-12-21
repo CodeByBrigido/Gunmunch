@@ -41,8 +41,8 @@ In the Android app the four video rewards (roulette respin, ×2 bonus, shop vide
 
 Google Play listing for the 10 most spoken languages the game supports: English, Portuguese, Spanish, French, German, Russian, Indonesian, Japanese, Chinese (Simplified) and Hindi.
 
-- 8 posters per language (`store/<lang>/`), headlines translated, with rounded fonts for Cyrillic, Japanese, Chinese and Devanagari (OFL font subsets in `store/fonts/`); the real screenshots inside the posters show the game in that language.
-- Short and full descriptions for each language in `store/LISTING.md` (lengths checked against Play's 80 / 4,000 limits).
+- One folder per Play locale, as in Eternal Assault: `store/listings/<locale>/listing.md` (name, short and full description) and `posters/` (8 posters), headlines translated, with rounded fonts for Cyrillic, Japanese, Chinese and Devanagari (OFL font subsets in `store/fonts/`); the real screenshots inside the posters show the game in that language.
+- Descriptions checked against Play's 80 / 4,000 limits; `store/LISTING.md` is the index.
 
 ## Phase 12.1 — Google Play Games: sign-in + cloud save ✅
 
