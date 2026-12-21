@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Gunmunch</string>
     <string name="title_activity_main">Gunmunch</string>
-    <string name="package_name">com.gunmunch.game</string>
-    <string name="custom_url_scheme">com.gunmunch.game</string>
+    <string name="package_name">com.codebybrigido.gunmunch</string>
+    <string name="custom_url_scheme">com.codebybrigido.gunmunch</string>
     <!-- Play Games Services: project ID from Play Console > Play Games Services > Configuration. -->
     <string translatable="false" name="game_services_project_id">843363392711</string>
     <!-- AdMob app ID (AdMob > Apps > Gunmunch > App settings). -->

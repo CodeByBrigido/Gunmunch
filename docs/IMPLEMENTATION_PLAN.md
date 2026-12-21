@@ -183,7 +183,7 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 
 - Capacitor 9 Android project: portrait, full screen, splash, adaptive icon, double-back exit, haptics with a settings toggle.
 - Google Play store art (8 posters en/pt-BR, feature graphic, icon), store texts, publishing guide (`docs/PUBLICAR_GOOGLE_PLAY.md`), studio website pages, CI build of APK/AAB.
-- Package `com.gunmunch.game`; every signed CI build attaches the AAB to a GitHub Release `v<versionName>-<versionCode>`.
+- Package `com.codebybrigido.gunmunch`; every signed CI build attaches the AAB to a GitHub Release `v<versionName>-<versionCode>`.
 
 ### After that
 Native Play Games Services (sign-in, cloud save, achievements, leaderboard), AdMob rewarded ads and Play Billing replacing the simulations; balance pass for evolutions and pets.

@@ -25,15 +25,15 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 12.1 — Google Play Games: sign-in + cloud save | ✅ Done (to test on the phone) |
 | 12.2 — Store listing in 10 languages | ✅ Done |
 | 12.3 — Real rewarded ads (AdMob) + consent | ✅ Done (to test on the phone) |
-| 12.4 — Package `com.gunmunch.game` + AAB on GitHub Releases | ✅ Done |
+| 12.4 — Signed AAB on GitHub Releases | ✅ Done |
 
 ---
 
-## Phase 12.4 — Package `com.gunmunch.game` + AAB on GitHub Releases ✅
+## Phase 12.4 — Signed AAB on GitHub Releases ✅
 
-- The Android package is now `com.gunmunch.game` (the ID the app has in the Play Console): `capacitor.config.json`, `applicationId`/`namespace`, Java package, `strings.xml`.
 - The Android workflow also creates a GitHub Release `v<versionName>-<versionCode>` with the signed AAB and the debug APK (the same version built again replaces the files). Needs the signing secrets.
-- App version 1.0.3 (versionCode 4).
+- The package stays `com.codebybrigido.gunmunch`: the Play Console app is locked to it since the first upload. A build with `com.gunmunch.game` (1.0.3, versionCode 4) was rejected for that reason and its Release was removed; the Google Cloud OAuth client for Play Games must use `com.codebybrigido.gunmunch` too.
+- App version 1.0.4 (versionCode 5).
 
 ## Phase 12.3 — Real rewarded ads (AdMob) + consent ✅
 
@@ -65,7 +65,7 @@ In the Android app the Google Play button in the profile is now real (Play Games
 
 The web game is now also an Android app project (`android/`, Capacitor 9), ready to build an AAB for Google Play.
 
-- **App**: package `com.gunmunch.game` (permanent once published), portrait only, full screen (system bars hidden, swipe to peek), screen kept on, Android 12+ splash with the mascot, adaptive launcher icon. Back button: closes sheets/pauses as before; on the hub home, press back twice within 2 s to exit.
+- **App**: package `com.codebybrigido.gunmunch` (permanent once published), portrait only, full screen (system bars hidden, swipe to peek), screen kept on, Android 12+ splash with the mascot, adaptive launcher icon. Back button: closes sheets/pauses as before; on the hub home, press back twice within 2 s to exit.
 - **Haptics**: short vibrations on level-up, bomb, smashing a prop, evolution, boss defeated and taking damage (native Haptics in the app, `navigator.vibrate` on the web). New **Vibration** toggle in Settings.
 - **Store art** (`store/`): 8 portrait posters (1080×1920) in English and Portuguese, in a promo style — big art plus a diagonal amber band with a two-line headline — drawn with the game's own art (mascot, sprites, bosses, pets, skill and gear icons, the 10 worlds) and real screenshots; feature graphic 1024×500 and icon 512×512. Store texts in `store/LISTING.md`. Regenerate with `node scripts/store-art/render.cjs` and `node scripts/android-assets.cjs`.
 - **Publishing guide**: `docs/PUBLICAR_GOOGLE_PLAY.md`, step by step for the Play Console and Google Cloud (Play Games Services), with sources.

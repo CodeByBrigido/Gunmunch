@@ -90,7 +90,7 @@ Conta: a mesma de desenvolvedor do estúdio (Brigido's Studio).
 
 1. **Criar app**: nome `Gunmunch`, idioma padrão **Inglês (Estados Unidos)**, tipo **Jogo**,
    **Gratuito**, aceite as declarações.
-   - O ID do pacote é definido pelo primeiro AAB enviado: `com.gunmunch.game`.
+   - O ID do pacote é definido pelo primeiro AAB enviado: `com.codebybrigido.gunmunch`.
      **É permanente**: confirme antes do primeiro envio.
 2. **Painel > Configurar o app** — complete cada item:
    - **Política de privacidade**: URL do passo 1.
@@ -162,12 +162,13 @@ nativo entra numa fase futura.
 2. **Usar projeto do Cloud existente** e escolha o projeto do passo 5.1.
 3. **Credenciais > Adicionar credencial > Android**: autorização **OAuth**, clique em
    **Criar cliente OAuth** (abre o Cloud) e crie **dois** clientes do tipo Android com o pacote
-   `com.gunmunch.game`:
+   `com.codebybrigido.gunmunch`:
    - SHA-1 da **chave de assinatura do app** (Integridade do app) — usado pela versão da loja;
    - SHA-1 da **chave de upload** — usado nos testes de builds locais.
    (Opcional: um terceiro com o SHA-1 da chave de debug, `~/.android/debug.keystore`.)
    SHA-1 já informado (21/12/2026): `64:EB:C7:1F:83:A6:9C:F3:69:B3:D0:F8:95:1E:5B:1D:58:55:09:19`.
    Confira em Integridade do app se é o da chave de assinatura ou o da de upload, e cadastre o outro também.
+   **Atenção:** o pacote do cliente OAuth tem que ser exatamente `com.codebybrigido.gunmunch` (o mesmo do app na Play Console); um cliente com outro pacote faz o login do Play Games falhar.
    Volte à Play Console, atualize a lista e selecione o cliente.
 4. **Propriedades**: ative **Jogos salvos** (save na nuvem).
 5. **Conquistas**: crie pelo menos **5** (exigência para publicar conquistas). Sugestão a
@@ -212,7 +213,7 @@ Hoje anúncios e compras são **simulados** no jogo. Para valer:
 ## 7. Checklist final
 
 - [ ] Merge do branch do site em `main` e URLs abrindo.
-- [ ] `appId` `com.gunmunch.game` confirmado.
+- [ ] `appId` `com.codebybrigido.gunmunch` confirmado.
 - [ ] Keystore criada e com backup (2 lugares).
 - [ ] AAB enviado no teste interno e jogado no celular.
 - [ ] Ficha en-US + pt-BR com imagens.
