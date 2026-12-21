@@ -17,6 +17,11 @@ Uma pasta por idioma, no mesmo formato do Eternal Assault: `store/listings/<cód
 | `zh-CN` | 中文（简体） |
 | `hi-IN` | हिन्दी |
 
+**Importar de uma vez**: `store/listings/translations.csv` tem os 9 idiomas além do inglês (colunas
+`language`, `title`, `short_description`, `full_description`). Na Play Console, em Presença na loja >
+Página principal > Gerenciar traduções > importar arquivo, ele traz só os textos; as imagens de
+cada idioma continuam sendo enviadas à mão, da pasta `posters/` de cada um.
+
 Iguais em todos os idiomas: ícone `store/icon-512.png` (512×512) e gráfico de recursos
 `store/feature-1024x500.jpg` (1024×500, só o nome do jogo).
 
