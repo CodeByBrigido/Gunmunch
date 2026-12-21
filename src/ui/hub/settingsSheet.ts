@@ -2,7 +2,7 @@ import { getLang, LANGS, t } from '../../i18n';
 import { ico } from '../icons';
 import type { HubCtx } from './Hub';
 
-/** Settings: music / sound effects toggles and the language picker. */
+/** Settings: music / sound effects / vibration toggles, the language picker and (in consent regions) the ad privacy choices. */
 export function openSettings(ctx: HubCtx): void {
   const render = (el: HTMLElement): void => {
     const s = ctx.data.settings;
@@ -24,7 +24,9 @@ export function openSettings(ctx: HubCtx): void {
           ${LANGS.map((l) => `<option value="${l.code}"${l.code === lang ? ' selected' : ''}>${l.name}</option>`).join('')}
         </select>
         ${ico('back')}
-      </label>`;
+      </label>
+      ${ctx.ads.hasPrivacyOptions ? `<button type="button" class="set-privacy" data-privacy>${ico('lock')}<span>${t('Privacy settings')}</span></button>` : ''}`;
+    el.querySelector('[data-privacy]')?.addEventListener('click', () => void ctx.ads.openPrivacyOptions?.());
     el.querySelectorAll<HTMLButtonElement>('[data-audio]').forEach((b) =>
       b.addEventListener('click', () => {
         ctx.toggleAudio(b.dataset.audio as 'music' | 'sfx' | 'haptics');

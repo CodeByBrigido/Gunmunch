@@ -22,8 +22,37 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 10 — Evolutions for every skill | ✅ Done — approved |
 | 11 — Companion pets | ✅ Done — approved |
 | 12 — Android app (Capacitor) + store assets | ✅ Done |
+| 12.1 — Google Play Games: sign-in + cloud save | ✅ Done (to test on the phone) |
+| 12.2 — Store listing in 10 languages | ✅ Done |
+| 12.3 — Real rewarded ads (AdMob) + consent | ✅ Done (to test on the phone) |
 
 ---
+
+## Phase 12.3 — Real rewarded ads (AdMob) + consent ✅
+
+In the Android app the four video rewards (roulette respin, ×2 bonus, shop video offers, dungeons) now play real AdMob rewarded ads (`@capacitor-community/admob` 9.1). The web build keeps the simulated ad.
+
+- Google's consent message (UMP) is asked for at launch where the law requires it; ads are only requested once it allows them. In those regions Settings shows a **Privacy settings** button (translated into the 15 languages).
+- The next ad is loaded in the background after each one; if none can load within 8 s the game shows a short "no video" toast and gives no reward. Music and effects are muted while the ad plays, and the game doesn't drop a pause screen over the roulette or the results.
+- App ID in `strings.xml` / `AndroidManifest.xml`, ad unit in `src/platform/ads.ts`; `VITE_ADS_TEST=1` builds use Google's test unit.
+- Privacy policy on the studio site updated (privacy choices are in Settings). App version 1.0.2 (versionCode 3).
+
+## Phase 12.2 — Store listing in 10 languages ✅
+
+Google Play listing for the 10 most spoken languages the game supports: English, Portuguese, Spanish, French, German, Russian, Indonesian, Japanese, Chinese (Simplified) and Hindi.
+
+- 8 posters per language (`store/<lang>/`), headlines translated, with rounded fonts for Cyrillic, Japanese, Chinese and Devanagari (OFL font subsets in `store/fonts/`); the real screenshots inside the posters show the game in that language.
+- Short and full descriptions for each language in `store/LISTING.md` (lengths checked against Play's 80 / 4,000 limits).
+
+## Phase 12.1 — Google Play Games: sign-in + cloud save ✅
+
+In the Android app the Google Play button in the profile is now real (Play Games Services v2; project ID 843363392711).
+
+- **Sign-in**: the Play Games SDK signs the player in on its own at launch; the profile button retries by hand. A default "Player" name takes the Play Games name.
+- **Cloud save**: the whole save goes to one Play Games Saved Game, a few seconds after changes and when the app goes to the background. At launch a fresh install loads the cloud progress; a linked phone takes the cloud copy only when it has played more runs; a phone with its own progress that was never linked asks in the profile (Load / Keep), as before.
+- Native code: `PlayGamesPlugin.java` (local Capacitor plugin) + `src/platform/playGames.ts`. The web build keeps the simulated cloud.
+- Ready for later: unlock achievement, submit score and the Play Games screens, waiting for the IDs created in the Play Console.
+- App version 1.0.1 (versionCode 2) for the next upload.
 
 ## Phase 12 — Android app (Capacitor) + store assets ✅
 

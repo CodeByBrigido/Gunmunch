@@ -17,8 +17,8 @@ termos, e anúncios/compras entrando por plugins nativos no lugar das simulaçõ
 | 2 | Computador | Chave de upload (keystore) e primeiro AAB | 🔲 você |
 | 3 | Play Console | Criar o app, ficha da loja, questionários | 🔲 você |
 | 4 | Play Console | Teste interno → teste fechado (12 testadores × 14 dias) | 🔲 você |
-| 5 | Google Cloud + Play Console | Play Games Services (login, conquistas, placar, save na nuvem) | 🔲 você + fase futura de código |
-| 6 | AdMob / Faturamento | Anúncios reais e compras reais | 🔲 fase futura de código |
+| 5 | Google Cloud + Play Console | Play Games Services (login, conquistas, placar, save na nuvem) | 🟡 código pronto (login + save na nuvem); falta concluir a configuração na Console |
+| 6 | AdMob / Faturamento | Anúncios reais e compras reais | 🟡 anúncios integrados (falta publicar a mensagem de consentimento); compras: fase futura |
 | 7 | Play Console | Produção | 🔲 você |
 
 ---
@@ -112,8 +112,10 @@ Conta: a mesma de desenvolvedor do estúdio (Brigido's Studio).
    - **Categoria e contatos**: Jogo > **Ação**; e-mail de contato; site
      `https://codebybrigido.github.io/`.
 3. **Presença na loja > Página principal**: cole os textos de `store/LISTING.md` e envie as
-   imagens de `store/` (ícone, gráfico de recursos, 8 capturas). Adicione a tradução **pt-BR**
-   com as imagens de `store/pt/`.
+   imagens de `store/` (ícone, gráfico de recursos, 8 capturas de `store/en/`). Depois, em
+   **Gerenciar traduções > Adicionar suas próprias traduções**, adicione os outros 9 idiomas
+   (pt-BR, es-419/es-ES, fr-FR, de-DE, ru-RU, id, ja-JP, zh-CN, hi-IN), cada um com seus textos
+   e as capturas da pasta do idioma (`store/pt/`, `store/es/`…).
 4. **Países**: comece com todos, ou com o Brasil, e amplie depois.
 
 ## 4. Testes até a produção
@@ -172,18 +174,32 @@ nativo entra numa fase futura.
 6. **Placares**: "Maior número de abates numa missão" e/ou "Fase mais alta".
 7. **Testadores**: adicione os e-mails (só eles veem o PGS antes da publicação).
 8. **Revisar e publicar** a configuração do PGS (é separado do lançamento do app).
-9. Anote o **ID do projeto do jogo** (número em "Configuração"): vai no `strings.xml` como
-   `game_services_project_id` na fase de código.
+9. **ID do projeto do jogo: `843363392711`** ✅ já está no app, em
+   `android/app/src/main/res/values/strings.xml` (`game_services_project_id`) e no
+   `AndroidManifest.xml` (`com.google.android.gms.games.APP_ID`). O SDK do Play Games já está no
+   app (login automático + save na nuvem, Fase 12.1). Para funcionar no celular, os passos 3
+   (credenciais com os SHA-1), 4 (Jogos salvos ativado) e 7 (seu e-mail como testador) precisam
+   estar feitos.
 
 ## 6. Monetização (fase futura de código)
 
 Hoje anúncios e compras são **simulados** no jogo. Para valer:
 
-- **AdMob**: https://admob.google.com > Apps > Adicionar app (Android, "ainda não publicado" se
-  for o caso) > crie blocos **Premiado** (respin da roleta, bônus ×2, baús em vídeo). O ID do
-  app vai no `AndroidManifest.xml`; os IDs dos blocos, no código. Use os IDs de teste do Google
-  até a versão de produção. Ative a **mensagem de consentimento** (Privacidade e mensagens >
-  GDPR e Estados dos EUA) e adicione no jogo o botão "Privacy settings" que a política cita.
+- **AdMob** ✅ integrado (Fase 12.3):
+  - App ID `ca-app-pub-1380848367835628~6367910170` (em `strings.xml` → `AndroidManifest.xml`);
+    bloco premiado `ca-app-pub-1380848367835628/3330683293` (em `src/platform/ads.ts`), usado nos
+    4 lugares: re-giro da roleta, bônus ×2, ofertas em vídeo da loja e masmorras.
+  - Consentimento (UMP): o jogo pede na primeira abertura quando a região exige; o botão
+    **Privacy settings** aparece nas Configurações só nessas regiões. **Falta você**: AdMob >
+    Privacidade e mensagens > criar e **publicar** as mensagens "GDPR" e "Regulamentações dos
+    estados dos EUA" para o app Gunmunch. Sem a mensagem publicada, quem está na Europa não recebe anúncios.
+  - **Teste sem risco à conta**: nunca clique nos seus próprios anúncios reais. Cadastre o seu
+    celular em AdMob > Configurações > Dispositivos de teste (ou gere um build com
+    `VITE_ADS_TEST=1 npm run build`, que usa o bloco de teste do Google).
+  - Anúncios novos costumam demorar algumas horas para começar a aparecer ("sem preenchimento" no
+    começo é normal). Enquanto não carregar, o jogo mostra um aviso e não dá a recompensa.
+  - Play Console: **Conteúdo do app > Anúncios = Sim** e atualize a **Segurança dos dados**
+    (ID de publicidade, informações do app e desempenho; compartilhados para publicidade).
 - **Compras no app**: perfil de pagamentos já é o da conta. Em **Monetizar > Produtos > Produtos
   no app**, crie os pacotes de gemas que a loja do jogo mostra em euro (IDs estáveis, ex.
   `gems_small`). Precisa da permissão `BILLING` e de um plugin de faturamento nativo.

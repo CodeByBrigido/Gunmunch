@@ -15,38 +15,16 @@ import type { PetId } from '../../src/data/pets';
 import type { HeroLook } from '../../src/meta/heroLook';
 import type { EnemyId } from '../../src/data/enemies';
 import type { WeaponId, PassiveId } from '../../src/data/weapons';
+import { AUTO_AIM, COPY, LANG_FONT, SPACING, type Lang } from './copy';
 
-type Lang = 'en' | 'pt';
 const W = 1080;
 const H = 1920;
 const TAU = Math.PI * 2;
 const INK = '#14202a';
 const FONT = 'Fredoka, system-ui, sans-serif';
-
-// ------------------------------------------------------------------ copy
-
-const COPY: Record<Lang, readonly (readonly [string, string])[]> = {
-  en: [
-    ['SURVIVE', 'THE HORDE!'],
-    ['DEFEAT', 'GIANT BOSSES'],
-    ['EVOLVE', '13 SKILLS'],
-    ['COLLECT', 'EPIC GEAR'],
-    ['PETS FIGHT', 'BY YOUR SIDE'],
-    ['EXPLORE', '10 WORLDS'],
-    ['ONE THUMB', 'NONSTOP ACTION'],
-    ['DAILY QUESTS', '& LOOT CRATES'],
-  ],
-  pt: [
-    ['SOBREVIVA', 'À HORDA!'],
-    ['DERROTE', 'CHEFES GIGANTES'],
-    ['EVOLUA', '13 HABILIDADES'],
-    ['COLECIONE', 'EQUIPAMENTOS ÉPICOS'],
-    ['PETS LUTAM', 'AO SEU LADO'],
-    ['EXPLORE', '10 MUNDOS'],
-    ['UM DEDO SÓ', 'AÇÃO SEM PARAR'],
-    ['MISSÕES DIÁRIAS', 'E BAÚS DE PRÊMIOS'],
-  ],
-};
+/** Headline font and letter spacing of the language being drawn. */
+let headFont = FONT;
+let headSpacing = 0.05;
 
 // ------------------------------------------------------------------ utils
 
@@ -214,12 +192,12 @@ function burst(c: CanvasRenderingContext2D, x: number, y: number, r: number, col
 
 // ------------------------------------------------------------------ type
 
-function outlined(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, maxW: number, fill: string | CanvasGradient, outline = '#3a1806'): void {
+function outlined(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, maxW: number, fill: string | CanvasGradient, outline = '#3a1806', font = FONT, spacing = 0.05): void {
   c.save();
-  c.font = `700 ${size}px ${FONT}`;
+  c.font = `700 ${size}px ${font}`;
   // the thick outline would swallow thin letters (the I in VIVA) without some air
-  c.letterSpacing = `${Math.round(size * 0.05)}px`;
-  c.fontKerning = 'none';
+  c.letterSpacing = `${Math.round(size * spacing)}px`;
+  if (spacing > 0) c.fontKerning = 'none';
   const w = c.measureText(text).width;
   const k = Math.min(1, maxW / w);
   c.translate(x, y);
@@ -314,11 +292,11 @@ function band(c: CanvasRenderingContext2D, lines: readonly [string, string], w =
   // headline
   c.translate(w / 2, h - 300);
   c.rotate(BAND_A);
-  outlined(c, lines[0], 0, -100, 150, w - 110, '#ffffff');
+  outlined(c, lines[0], 0, -100, 150, w - 110, '#ffffff', '#3a1806', headFont, headSpacing);
   const g2 = c.createLinearGradient(0, 20, 0, 180);
   g2.addColorStop(0, '#ffffff');
   g2.addColorStop(1, '#fff0b8');
-  outlined(c, lines[1], 0, 80, 150, w - 90, g2);
+  outlined(c, lines[1], 0, 80, 150, w - 90, g2, '#3a1806', headFont, headSpacing);
   c.restore();
 }
 
@@ -737,7 +715,7 @@ async function poster7(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   ground(c, theme('desert'), W, H, 3, 0.5, 0.4);
   rays(c, 540, 700, '#ffd45e', 0.07, 16);
   glow(c, 540, 700, 600, 'rgba(255,190,80,0.4)');
-  const shot = await img('../../store/raw/run0.png');
+  const shot = await img(`../../store/raw/${lang}/run0.png`);
   phone(c, shot, 520, 690, 540, -0.08);
   // big joystick + thumb hint
   const jx = 830;
@@ -805,7 +783,7 @@ async function poster7(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   c.arc(0, 0, 14, 0, TAU);
   c.fill();
   c.restore();
-  outlined(c, lang === 'en' ? 'AUTO AIM' : 'MIRA AUTOMÁTICA', 190, 480, 50, 330, '#fff', INK);
+  outlined(c, AUTO_AIM[lang], 190, 480, 50, 330, '#fff', INK, headFont, headSpacing);
   band(c, COPY[lang][6]!);
 }
 
@@ -813,8 +791,8 @@ async function poster8(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   gradientBg(c, W, H, '#3a2a12', '#120c06');
   rays(c, 540, 700, '#ffd45e', 0.09, 20);
   glow(c, 540, 700, 640, 'rgba(255,190,60,0.45)');
-  const hub = await img('../../store/raw/hub.png');
-  const shop = await img('../../store/raw/shop.png');
+  const hub = await img(`../../store/raw/${lang}/hub.png`);
+  const shop = await img(`../../store/raw/${lang}/shop.png`);
   phone(c, hub, 330, 700, 470, -0.1);
   phone(c, shop, 750, 760, 470, 0.09);
   // coins + gems raining
@@ -901,7 +879,9 @@ declare global {
 }
 
 window.renderArt = async (kind, lang) => {
-  await document.fonts.load(`700 100px Fredoka`);
+  headFont = `${LANG_FONT[lang]}, ${FONT}`;
+  headSpacing = SPACING[lang];
+  await Promise.all(['Fredoka', 'RoundedJP', 'NotoSC', 'Baloo'].map((f) => document.fonts.load(`700 100px ${f}`)));
   const isFeature = kind === 'feature';
   const [cv, c] = canvas(isFeature ? 1024 : W, isFeature ? 500 : H);
   if (isFeature) await feature(c);

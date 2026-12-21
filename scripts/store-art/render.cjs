@@ -23,7 +23,7 @@ const PORT = 5199;
     await p.goto(`http://localhost:${PORT}/scripts/store-art/index.html`);
     await p.waitForFunction(() => typeof window.renderArt === 'function', null, { timeout: 30000 });
     const only = process.argv[2];
-    for (const lang of ['en', 'pt']) {
+    for (const lang of ['en', 'pt', 'es', 'fr', 'de', 'ru', 'id', 'ja', 'zh', 'hi']) {
       fs.mkdirSync(path.join(OUT, lang), { recursive: true });
       for (let i = 0; i < 8; i++) {
         if (only && only !== String(i)) continue;

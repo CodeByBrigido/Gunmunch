@@ -10,8 +10,8 @@ import type { HubCtx } from './Hub';
 
 /**
  * Profile: name (editable), level, lifetime stats, achievements and the
- * Google Play link. Linking is simulated in this web build: progress is
- * mirrored to a "cloud" slot and can be restored when linking again.
+ * Google Play link. In the Android app this is Play Games (cloud save in a
+ * Saved Game); in the web build it is simulated with a local "cloud" slot.
  */
 /** Avatar medallion (used in the top bar and the profile). */
 export function avatarFace(a: AvatarDef): string {
@@ -156,12 +156,22 @@ function editName(ctx: HubCtx, wrap: HTMLElement, render: (w: HTMLElement) => vo
   });
 }
 
-/** Simulated Google Play sign-in: a short wait, then link (and offer the saved progress if there is one). */
+/**
+ * Google Play sign-in (Play Games in the app, a short simulated wait on the
+ * web), then link; when the account already has saved progress, offer to load
+ * it or keep this device's.
+ */
 function link(ctx: HubCtx, wrap: HTMLElement, render: (w: HTMLElement) => void, btn: HTMLButtonElement): void {
   btn.disabled = true;
   btn.classList.add('is-busy');
-  window.setTimeout(() => {
-    const cloud = ctx.readCloud();
+  void (async () => {
+    if (!(await ctx.signIn())) {
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      ctx.toast(`${ico('playstore')} ${ico('close')}`, 'bad');
+      return;
+    }
+    const cloud = await ctx.readCloud();
     const finish = (): void => {
       ctx.update((s) => (s.profile.linked = true));
       ctx.toast(`${ico('cloud')} ${ico('check')}`, 'good');
@@ -187,5 +197,5 @@ function link(ctx: HubCtx, wrap: HTMLElement, render: (w: HTMLElement) => void, 
       render(wrap);
     });
     box.querySelector('[data-keep]')?.addEventListener('click', finish);
-  }, 1200);
+  })();
 }

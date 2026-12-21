@@ -182,8 +182,15 @@ export function defaultStorage(): StorageLike {
   }
 }
 
+/** The real cloud save (Play Games in the Android app). Without one, the simulated CLOUD_KEY slot is used. */
+export interface CloudBackend {
+  write(json: string, data: Readonly<SaveData>): void;
+  read(): Promise<string | null>;
+}
+
 export class SaveRepository {
   private cache: SaveData;
+  private cloud: CloudBackend | null = null;
 
   constructor(private readonly storage: StorageLike = defaultStorage()) {
     this.cache = this.read();
@@ -199,7 +206,10 @@ export class SaveRepository {
     try {
       const json = JSON.stringify(this.cache);
       this.storage.setItem(SAVE_KEY, json);
-      if (this.cache.profile.linked) this.storage.setItem(CLOUD_KEY, json);
+      if (this.cache.profile.linked) {
+        if (this.cloud) this.cloud.write(json, this.cache);
+        else this.storage.setItem(CLOUD_KEY, json);
+      }
     } catch {
       // Storage full or blocked: progress stays for this session.
     }
@@ -209,6 +219,21 @@ export class SaveRepository {
   readCloud(): SaveData | null {
     try {
       const text = this.storage.getItem(CLOUD_KEY);
+      return text ? migrate(JSON.parse(text)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setCloud(backend: CloudBackend | null): void {
+    this.cloud = backend;
+  }
+
+  /** The cloud save from the real backend when there is one, else the simulated slot. Null when empty or unreadable. */
+  async loadCloud(): Promise<SaveData | null> {
+    if (!this.cloud) return this.readCloud();
+    try {
+      const text = await this.cloud.read();
       return text ? migrate(JSON.parse(text)) : null;
     } catch {
       return null;
