@@ -13,7 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      HAS_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' }}
+      HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
+      HAS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' }}
     steps:
+      # Shows in the run which signing secrets are missing (never their values).
+      - name: Missing secret KEYSTORE_BASE64
+        if: ${{ env.KEYSTORE_BASE64 == '' }}
+        run: echo "KEYSTORE_BASE64 is not set as a repository secret"
+      - name: Missing secret KEYSTORE_PASSWORD
+        if: ${{ env.HAS_STORE_PASSWORD != 'true' }}
+        run: echo "KEYSTORE_PASSWORD is not set"
+      - name: Missing secret KEY_ALIAS
+        if: ${{ env.HAS_KEY_ALIAS != 'true' }}
+        run: echo "KEY_ALIAS is not set"
+      - name: Missing secret KEY_PASSWORD
+        if: ${{ env.HAS_KEY_PASSWORD != 'true' }}
+        run: echo "KEY_PASSWORD is not set"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
