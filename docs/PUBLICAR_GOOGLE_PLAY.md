@@ -5,6 +5,8 @@ Roteiro completo, da conta de desenvolvedor até a produção, incluindo o Googl
 app Capacitor, site do estúdio em `codebybrigido.github.io` com política de privacidade e
 termos, e anúncios/compras entrando por plugins nativos no lugar das simulações atuais.
 
+> Recriando o app com o pacote `com.gunmunch.game`? Siga o [roteiro curto](RECRIAR_APP_PLAY.md).
+
 > Os nomes de menus da Play Console e do Google Cloud mudam com frequência. Quando algo não
 > bater, procure pelo nome da seção na busca da própria Console. Links oficiais no fim.
 
