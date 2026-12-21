@@ -90,5 +90,5 @@ jobs:
           else
             gh release create "$TAG" out/* --target "$GITHUB_SHA" \
               --title "Gunmunch ${NAME} (versionCode ${CODE})" \
-              --notes "Signed AAB for Google Play (package com.codebybrigido.gunmunch) and a debug APK. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}."
+              --notes "Signed AAB for Google Play (package com.gunmunch.game) and a debug APK. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}."
           fi

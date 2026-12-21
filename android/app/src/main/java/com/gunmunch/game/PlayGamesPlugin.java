@@ -1,4 +1,4 @@
-package com.codebybrigido.gunmunch;
+package com.gunmunch.game;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
