@@ -33,6 +33,7 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 - The Android package is now `com.gunmunch.game` (the ID the app has in the Play Console): `capacitor.config.json`, `applicationId`/`namespace`, Java package, `strings.xml`.
 - The Android workflow also creates a GitHub Release `v<versionName>-<versionCode>` with the signed AAB and the debug APK (the same version built again replaces the files). Needs the signing secrets.
+- The first Play Console app was locked to `com.codebybrigido.gunmunch` by its first upload; the owner creates a new Play Console app for `com.gunmunch.game` (with its own Play Games Services configuration, whose project ID goes in `strings.xml`).
 - App version 1.0.3 (versionCode 4).
 
 ## Phase 12.3 — Real rewarded ads (AdMob) + consent ✅

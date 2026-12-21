@@ -168,6 +168,7 @@ nativo entra numa fase futura.
    (Opcional: um terceiro com o SHA-1 da chave de debug, `~/.android/debug.keystore`.)
    SHA-1 já informado (21/12/2026): `64:EB:C7:1F:83:A6:9C:F3:69:B3:D0:F8:95:1E:5B:1D:58:55:09:19`.
    Confira em Integridade do app se é o da chave de assinatura ou o da de upload, e cadastre o outro também.
+   **Atenção:** o pacote do cliente OAuth tem que ser exatamente `com.gunmunch.game`, o mesmo do app na Play Console. Com outro pacote, o login do Play Games falha.
    Volte à Play Console, atualize a lista e selecione o cliente.
 4. **Propriedades**: ative **Jogos salvos** (save na nuvem).
 5. **Conquistas**: crie pelo menos **5** (exigência para publicar conquistas). Sugestão a
