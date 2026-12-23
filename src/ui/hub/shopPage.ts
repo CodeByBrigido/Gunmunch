@@ -4,6 +4,7 @@ import { buyOffer, videosLeft } from '../../meta/profile';
 import { SHOP, type ShopOffer, type ShopSection } from '../../meta/shop';
 import { fmt } from '../fx';
 import { ico } from '../icons';
+import { isNative } from '../../platform/native';
 import type { HubCtx } from './Hub';
 
 function art(sec: ShopSection, o: ShopOffer): string {
@@ -29,7 +30,7 @@ function priceButton(ctx: HubCtx, sec: ShopSection, o: ShopOffer): string {
   }
   if ('gems' in p) return `<button type="button" class="price${ctx.data.wallet.gems < p.gems ? ' is-short' : ''}" data-buy="${o.id}">${ico('gem')}<b>${fmt(p.gems)}</b></button>`;
   if ('gold' in p) return `<button type="button" class="price${ctx.data.wallet.gold < p.gold ? ' is-short' : ''}" data-buy="${o.id}">${ico('coin')}<b>${fmt(p.gold)}</b></button>`;
-  return `<button type="button" class="price is-eur" data-buy="${o.id}"><b>€ ${p.eur}</b></button>`;
+  return `<button type="button" class="price is-eur" data-buy="${o.id}"><b>${ctx.store.price(p.product) ?? `€ ${p.eur}`}</b></button>`;
 }
 
 export function renderShop(ctx: HubCtx, el: HTMLElement): void {
@@ -64,7 +65,16 @@ export function renderShop(ctx: HubCtx, el: HTMLElement): void {
       const offer = sec?.offers.find((o) => o.id === id);
       if (!sec || !offer) return;
       if ('eur' in offer.price) {
-        ctx.toast(`${ico('lock')} ${t('Soon')}`);
+        if (!isNative()) {
+          ctx.toast(`${ico('lock')} ${t('Soon')}`);
+          return;
+        }
+        b.disabled = true;
+        // The gems arrive through the store's delivery (GameApp), also for payments that finish later.
+        const result = await ctx.store.buy(offer.price.product);
+        b.disabled = false;
+        if (result === 'failed') ctx.toast(`${ico('close')}`, 'bad');
+        else if (result === 'pending') ctx.toast('⏳');
         return;
       }
       if ('video' in offer.price) {

@@ -1,5 +1,7 @@
 import { buzz, exitApp, initNative, isNative, setHaptics } from '../platform/native';
 import { NativeAds } from '../platform/ads';
+import { PlayStore } from '../platform/store';
+import { PRODUCT_IDS } from '../meta/shop';
 import { pgsAvailable, pgsFlush, pgsLoad, pgsQueueSave, pgsSignIn, pgsStatus } from '../platform/playGames';
 import { setLang, t } from '../i18n';
 import { ENGINE_CONFIG, type UrlOptions } from './config';
@@ -13,7 +15,7 @@ import { mapOf } from '../game/campaign';
 import { missionRunConfig, Run } from '../game/Run';
 import { buildRunReport, type RunReport } from '../game/rewards';
 import { dungeonMission } from '../meta/dungeons';
-import { applyRun, countAd, dungeonKeysLeft, grant, playerModifiers, refreshProfile, runRewards, type RunContext, type RunRewards } from '../meta/profile';
+import { applyRun, countAd, dungeonKeysLeft, grant, grantProduct, playerModifiers, refreshProfile, runRewards, type RunContext, type RunRewards } from '../meta/profile';
 import { SaveRepository } from '../persistence/SaveRepository';
 import type { MoveIntent } from '../game/types';
 import { worldToChunk } from '../game/world/ChunkManager';
@@ -166,7 +168,17 @@ export class GameApp {
       () => this.showHub(),
       () => this.doublePayout(),
     );
-    this.hub = new Hub(uiRoot, this.save, this.ads, {
+    const store = new PlayStore(PRODUCT_IDS, (p) => {
+      for (const id of p.products) {
+        let res = null as ReturnType<typeof grantProduct>;
+        this.save.update((d) => (res = grantProduct(d, id, p.quantity, this.hub.rng)));
+        const paid = res as ReturnType<typeof grantProduct>;
+        if (!paid || !this.hub.isOpen) continue;
+        this.hub.refresh();
+        this.hub.showRewards(paid.bundle, paid.grant);
+      }
+    });
+    this.hub = new Hub(uiRoot, this.save, this.ads, store, {
       onStart: (req) => this.startRun(req),
       onSecretTap: () => this.debug.toggleUnlocked(),
       isDebug: () => this.debug.isUnlocked,
@@ -204,6 +216,8 @@ export class GameApp {
     // Android app: hardware back, app switched away / back, splash hidden.
     initNative({ back: () => this.onBack(), hidden: (h) => this.setHidden(h) });
     void this.initPlayGames();
+    // Play's prices, and packs paid for but not delivered yet.
+    void store.init().then(() => this.hub.isOpen && this.hub.refresh());
   }
 
   /** Google Play sign-in: Play Games in the app, a short simulated wait on the web. */

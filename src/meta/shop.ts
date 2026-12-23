@@ -2,8 +2,8 @@ import type { Bundle } from './bundle';
 
 /**
  * Shop: every section has 6 offers, the first one free for a video
- * (limited per day). Real-money offers are only shown in this web build;
- * the store SDK comes with the native app.
+ * (limited per day). Real-money offers are Google Play products
+ * (`product` is the ID in the Play Console); `eur` shows until Play's price is known.
  */
 export type ShopSectionId = 'gold' | 'gems' | 'runes' | 'crates';
 
@@ -11,7 +11,7 @@ export interface ShopOffer {
   id: string;
   give: Bundle;
   /** Exactly one way to pay. */
-  price: { video: true } | { gems: number } | { gold: number } | { eur: string };
+  price: { video: true } | { gems: number } | { gold: number } | { eur: string; product: string };
   /** Visual size 1–3 (how big the pile looks). */
   size: 1 | 2 | 3;
   tag?: string;
@@ -75,14 +75,21 @@ export const SHOP: readonly ShopSection[] = [
     videosPerDay: 2,
     offers: [
       { id: 'e-v', give: { gems: 15 }, price: { video: true }, size: 1 },
-      { id: 'e-1', give: { gems: 80 }, price: { eur: '0,99' }, size: 1 },
-      { id: 'e-2', give: { gems: 500 }, price: { eur: '4,99' }, size: 2 },
-      { id: 'e-3', give: { gems: 1200 }, price: { eur: '9,99' }, size: 2 },
-      { id: 'e-4', give: { gems: 2600 }, price: { eur: '19,99' }, size: 3 },
-      { id: 'e-5', give: { gems: 6500 }, price: { eur: '49,99' }, size: 3, tag: 'BEST' },
+      { id: 'e-1', give: { gems: 80 }, price: { eur: '0,99', product: 'gems_80' }, size: 1 },
+      { id: 'e-2', give: { gems: 500 }, price: { eur: '4,99', product: 'gems_500' }, size: 2 },
+      { id: 'e-3', give: { gems: 1200 }, price: { eur: '9,99', product: 'gems_1200' }, size: 2 },
+      { id: 'e-4', give: { gems: 2600 }, price: { eur: '19,99', product: 'gems_2600' }, size: 3 },
+      { id: 'e-5', give: { gems: 6500 }, price: { eur: '49,99', product: 'gems_6500' }, size: 3, tag: 'BEST' },
     ],
   },
 ];
+
+/** Google Play product IDs of the real-money offers. */
+export const PRODUCT_IDS: readonly string[] = SHOP.flatMap((s) => s.offers.flatMap((o) => ('eur' in o.price ? [o.price.product] : [])));
+
+export function findProduct(product: string): ShopOffer | undefined {
+  return SHOP.flatMap((s) => s.offers).find((o) => 'eur' in o.price && o.price.product === product);
+}
 
 export function findOffer(id: string): { section: ShopSection; offer: ShopOffer } | undefined {
   for (const section of SHOP) for (const offer of section.offers) if (offer.id === id) return { section, offer };

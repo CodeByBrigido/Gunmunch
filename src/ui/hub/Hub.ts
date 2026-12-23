@@ -16,6 +16,7 @@ import { BattlePage } from './BattlePage';
 import { renderDungeons } from './dungeonsPage';
 import { renderGear } from './gearPage';
 import { renderPets } from './petsPage';
+import type { PlayStore } from '../../platform/store';
 import { renderShop } from './shopPage';
 import { renderTalents } from './talentsPage';
 import { gearIco } from '../gearArt';
@@ -52,6 +53,7 @@ export interface HubCallbacks {
 export interface HubCtx {
   readonly data: Readonly<SaveData>;
   readonly ads: AdService;
+  readonly store: PlayStore;
   readonly rng: Random;
   readonly el: HTMLElement;
   update(change: (d: SaveData) => void): void;
@@ -96,6 +98,7 @@ export class Hub implements HubCtx {
     root: HTMLElement,
     private readonly repo: SaveRepository,
     readonly ads: AdService,
+    readonly store: PlayStore,
     private readonly cb: HubCallbacks,
   ) {
     this.el = document.createElement('div');

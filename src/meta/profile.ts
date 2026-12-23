@@ -10,7 +10,7 @@ import { activeEvent } from './events';
 import { canFuse, canUpgradeGear, fusePartners, gearModifiers, gearUpgradeCost, nextRarity, RARITIES, rollGear, type ChestKind, type GearItem } from './gear';
 import { countQuest, DAILY_QUESTS, questProgress, refreshQuests, WEEKLY_QUESTS, type QuestMetric } from './quests';
 import { rankReward, runScore, weeklyBoard } from './ranking';
-import { findOffer, SHOP, type ShopSectionId } from './shop';
+import { findOffer, findProduct, SHOP, type ShopSectionId } from './shop';
 import { findTalent, talentCost, talentMetaBonus, talentModifiers, talentState } from './talents';
 import { dayKey, weekKey } from './time';
 import { petModifiers } from './pets';
@@ -112,6 +112,14 @@ export function buyOffer(save: SaveData, offerId: string, rng: Random): BuyResul
   }
   if (offer.give.chest && !('video' in price)) save.stats.chestsBought += offer.give.chest.count;
   return { ok: true, grant: grant(save, offer.give, rng), bundle: offer.give };
+}
+
+/** Grants a pack paid for on Google Play. Null for an unknown product. */
+export function grantProduct(save: SaveData, product: string, quantity: number, rng: Random): { bundle: Bundle; grant: GrantResult } | null {
+  const offer = findProduct(product);
+  if (!offer) return null;
+  const bundle: Bundle = { ...offer.give, gems: (offer.give.gems ?? 0) * Math.max(1, quantity) };
+  return { bundle, grant: grant(save, bundle, rng) };
 }
 
 /** Called once per finished video ad, anywhere in the game. */

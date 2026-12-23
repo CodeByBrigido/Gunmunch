@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         // Play Games Services v2: initialise before anything uses it (signs the player in automatically).
         PlayGamesSdk.initialize(this);
         registerPlugin(PlayGamesPlugin.class);
+        registerPlugin(PlayBillingPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
