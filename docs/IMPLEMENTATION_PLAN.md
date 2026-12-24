@@ -149,7 +149,7 @@ One map per swipeable page with its own road shape, future maps fully locked, sm
 
 ### Phase 8.1 — Languages, settings, dungeon confirm, crate odds
 
-- `src/i18n`: 15 languages, English text as key, English fallback, device language on first start, `settings.lang` in the save.
+- `src/i18n`: 20 languages (Arabic text runs right to left inside the same layout), English text as key, English fallback, device language on first start, `settings.lang` in the save.
 - Settings sheet from the Battle lobby (above ranking): music, sound effects, language dropdown.
 - Dungeon cards: one button with tries left (n/total); confirm modal with level, reward, keys and Enter.
 - Gear tab hero: static top-down sprite render.

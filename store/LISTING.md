@@ -39,6 +39,8 @@ Igual em todos os idiomas: ícone `store/icon-512.png` (512×512). O gráfico de
 
 São os mesmos 20 idiomas do jogo. Nomes de conteúdo (mundos, chefes) ficam em inglês, como no jogo.
 
-Regerar os pôsteres: `node scripts/store-art/render.cjs` (títulos em `scripts/store-art/copy.ts`;
-se mudar um texto em japonês, russo, chinês ou hindi, baixe de novo o recorte da fonte em
-`store/fonts/` com os caracteres novos).
+Regerar as imagens: `node scripts/store-art/render.cjs all` (ou `all <idioma>`). Frases em
+`scripts/store-art/copy.ts`; depois de mudar uma, rode `node scripts/store-art/fonts.mjs` (Node 23+),
+que baixa de novo os recortes das fontes em `store/fonts/` (todas SIL OFL). As capturas do jogo em
+cada idioma (`store/raw/<idioma>/`) saem de `node scripts/store-art/raw.cjs <idioma>`, depois de
+`npm run build:single`.

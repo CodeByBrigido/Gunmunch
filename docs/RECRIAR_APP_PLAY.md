@@ -60,12 +60,12 @@ Responda igual ao app anterior:
 1. **Presença na loja > Página principal** (en-US):
    - textos de `store/listings/en-US/listing.md`;
    - ícone `store/icon-512.png`;
-   - gráfico de recursos `store/feature-1024x500.jpg`;
+   - gráfico de recursos `store/listings/en-US/feature-1024x500.jpg`;
    - as 8 imagens de `store/listings/en-US/posters/`.
 2. **Gerenciar traduções > Importar traduções**: envie `store/listings/translations.csv`. Isso
-   preenche os textos dos outros 9 idiomas.
-3. As imagens não vêm no arquivo. Em cada idioma, envie as 8 imagens da pasta
-   `store/listings/<idioma>/posters/`. Se não enviar, o idioma usa as imagens do en-US.
+   preenche o nome e os textos dos outros 19 idiomas.
+3. As imagens não vêm no arquivo. Em cada idioma, envie o `feature-1024x500.jpg` e as 8 imagens
+   de `posters/` da pasta `store/listings/<idioma>/`. Se não enviar, o idioma usa as do en-US.
 
 ## 6. Liberar o teste interno
 

@@ -115,7 +115,7 @@ Conta: a mesma de desenvolvedor do estúdio (Brigido's Studio).
      `https://codebybrigido.github.io/`.
 3. **Presença na loja > Página principal**: cole os textos de `store/listings/en-US/listing.md` e
    envie as imagens (ícone, gráfico de recursos e as 8 capturas de `store/listings/en-US/posters/`). Depois, em
-   **Gerenciar traduções > Adicionar suas próprias traduções**, adicione os outros 9 idiomas
+   **Gerenciar traduções > Adicionar suas próprias traduções**, adicione os outros 19 idiomas (ou importe `store/listings/translations.csv`)
    (pt-BR, es-419/es-ES, fr-FR, de-DE, ru-RU, id, ja-JP, zh-CN, hi-IN), cada um com seus textos
    usando o `listing.md` e os `posters/` da pasta do idioma (`store/listings/pt-BR/`…;
    índice em `store/LISTING.md`).
