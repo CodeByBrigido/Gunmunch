@@ -3,7 +3,7 @@
 Idioma na Play Console: **中文（简体）– zh-CN**
 
 ## App name (30)
-Gunmunch
+Gunmunch：怪潮生存
 
 ## Short description (80)
 单指抵御怪潮：进化技能、收集装备、击败巨型首领！
@@ -35,5 +35,5 @@ Gunmunch 是一款节奏爽快的生存动作游戏：无尽的怪潮从四面�
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

@@ -3,7 +3,7 @@
 Idioma na Play Console: **हिन्दी – hi-IN**
 
 ## App name (30)
-Gunmunch
+Gunmunch: भीड़ से बचो
 
 ## Short description (80)
 एक अंगूठे से भीड़ से बच निकलो: स्किल्स विकसित करो और विशाल बॉस को हराओ!
@@ -35,5 +35,5 @@ Abandoned City से The Hive तक, हर दुनिया में 7 स
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

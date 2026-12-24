@@ -3,7 +3,7 @@
 Idioma na Play Console: **Français (France) – fr-FR**
 
 ## App name (30)
-Gunmunch
+Gunmunch : Survie à la Horde
 
 ## Short description (80)
 Survis à la horde d'un pouce : fais évoluer tes compétences, bats les boss !
@@ -35,5 +35,5 @@ Gratuit. Vidéos récompensées facultatives. Jouable hors ligne.
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily
