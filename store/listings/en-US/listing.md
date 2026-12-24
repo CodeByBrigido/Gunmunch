@@ -3,7 +3,7 @@
 Idioma na Play Console: **English (United States) – en-US**
 
 ## App name (30)
-Gunmunch
+Gunmunch: Horde Survivor
 
 ## Short description (80)
 Survive the horde with one thumb: evolve skills, collect gear and beat bosses!
@@ -35,5 +35,5 @@ Free to play. Optional rewarded videos. Plays offline.
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

@@ -3,7 +3,7 @@
 Idioma na Play Console: **Español (Latinoamérica) – es-419** (o mesmo texto serve para Español (España) – es-ES)
 
 ## App name (30)
-Gunmunch
+Gunmunch: Sobrevive la Horda
 
 ## Short description (80)
 ¡Sobrevive a la horda con un dedo: evoluciona habilidades y vence jefes!
@@ -35,5 +35,5 @@ Gratis para jugar. Videos con recompensa opcionales. Se juega sin conexión.
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

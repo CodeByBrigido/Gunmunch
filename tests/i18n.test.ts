@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { detectLang, getLang, LANGS, setLang, t } from '../src/i18n';
-import { STRINGS } from '../src/i18n/strings';
+import { detectLang, getLang, isRtl, LANGS, setLang, t } from '../src/i18n';
+import { COLS, STRINGS } from '../src/i18n/strings';
 import { ALL_STAGES } from '../src/data/maps';
 import { chestOdds } from '../src/meta/gear';
 import { SaveRepository } from '../src/persistence/SaveRepository';
@@ -8,9 +8,10 @@ import { SaveRepository } from '../src/persistence/SaveRepository';
 const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 
 describe('i18n', () => {
-  it('offers 15 languages', () => {
-    expect(LANGS).toHaveLength(15);
-    expect(new Set(LANGS.map((l) => l.code)).size).toBe(15);
+  it('offers 20 languages, each with a translation column', () => {
+    expect(LANGS).toHaveLength(20);
+    expect(new Set(LANGS.map((l) => l.code)).size).toBe(20);
+    expect([...COLS].sort()).toEqual(LANGS.map((l) => l.code).filter((c) => c !== 'en').sort());
   });
 
   it('has every translation filled for each key', () => {
@@ -42,14 +43,32 @@ describe('i18n', () => {
     expect(getLang()).toBe('pt');
     expect(t('Play')).toBe('Jogar');
     expect(t('Not a key')).toBe('Not a key');
+    setLang('zh-Hant');
+    expect(t('Settings')).toBe('設定');
+    setLang('fil');
+    expect(t('Play')).toBe('Laro');
+    setLang('ar');
+    expect(isRtl()).toBe(true);
     setLang('en');
+    expect(isRtl()).toBe(false);
     expect(t('Play')).toBe('Play');
   });
 
   it('detects the device language', () => {
     expect(detectLang(['pt-BR', 'en'])).toBe('pt');
-    expect(detectLang(['ar-EG', 'ja-JP'])).toBe('ja');
-    expect(detectLang(['ar'])).toBe('en');
+    expect(detectLang(['sw-KE', 'ja-JP'])).toBe('ja');
+    expect(detectLang(['sw'])).toBe('en');
+    expect(detectLang(['ar-EG'])).toBe('ar');
+    expect(detectLang(['zh-CN'])).toBe('zh');
+    expect(detectLang(['zh-Hans-HK'])).toBe('zh');
+    expect(detectLang(['zh-TW'])).toBe('zh-Hant');
+    expect(detectLang(['zh-Hant'])).toBe('zh-Hant');
+    expect(detectLang(['zh-HK'])).toBe('zh-Hant');
+    expect(detectLang(['in-ID'])).toBe('id');
+    expect(detectLang(['tl-PH'])).toBe('fil');
+    expect(detectLang(['fil-PH'])).toBe('fil');
+    expect(detectLang(['ms-MY'])).toBe('ms');
+    expect(detectLang(['th_TH'])).toBe('th');
   });
 
   it('old saves get the device-language setting', () => {

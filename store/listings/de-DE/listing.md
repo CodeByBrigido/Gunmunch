@@ -3,7 +3,7 @@
 Idioma na Play Console: **Deutsch – de-DE**
 
 ## App name (30)
-Gunmunch
+Gunmunch: Horden-Überleben
 
 ## Short description (80)
 Überlebe die Horde mit einem Daumen: Fähigkeiten entwickeln, Bosse besiegen!
@@ -35,5 +35,5 @@ Kostenlos spielbar. Optionale Belohnungsvideos. Auch offline spielbar.
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

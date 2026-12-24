@@ -3,7 +3,7 @@
 Idioma na Play Console: **日本語 – ja-JP**
 
 ## App name (30)
-Gunmunch
+Gunmunch：群れサバイバル
 
 ## Short description (80)
 片手で大群を生きのびろ！スキルを進化させ、巨大ボスを倒そう！
@@ -35,5 +35,5 @@ Abandoned CityからThe Hiveまで、各世界に7つのステージ、個性的
 
 ## Graphics
 - App icon: ../../icon-512.png (the same in every language)
-- Feature graphic: ../../feature-1024x500.jpg (the same in every language: only the game's name)
+- Feature graphic: feature-1024x500.jpg (the game's name and a line in this language)
 - Phone screenshots: posters/ (1080 × 1920), in this order: horde, bosses, evolve, gear, pets, worlds, one-thumb, daily

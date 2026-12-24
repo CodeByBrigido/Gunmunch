@@ -1,6 +1,6 @@
 /**
- * Google Play store art: 8 portrait posters (1080×1920), the feature graphic
- * (1024×500), in English and Brazilian Portuguese. Everything is drawn with
+ * Google Play store art: 8 portrait posters (1080×1920) and the feature
+ * graphic (1024×500), in the game's 20 languages. Everything is drawn with
  * the game's own canvas art (sprites, pets, icons, gear) plus real
  * screenshots from store/raw. Served by Vite: scripts/store-art/render.cjs.
  */
@@ -15,7 +15,7 @@ import type { PetId } from '../../src/data/pets';
 import type { HeroLook } from '../../src/meta/heroLook';
 import type { EnemyId } from '../../src/data/enemies';
 import type { WeaponId, PassiveId } from '../../src/data/weapons';
-import { AUTO_AIM, COPY, LANG_FONT, SPACING, type Lang } from './copy';
+import { AUTO_AIM, COPY, LANG_FONT, SPACING, TAGLINE, type Lang } from './copy';
 
 const W = 1080;
 const H = 1920;
@@ -715,7 +715,7 @@ async function poster7(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   ground(c, theme('desert'), W, H, 3, 0.5, 0.4);
   rays(c, 540, 700, '#ffd45e', 0.07, 16);
   glow(c, 540, 700, 600, 'rgba(255,190,80,0.4)');
-  const shot = await img(`../../store/raw/${lang}/run0.png`);
+  const shot = await img(`../../store/raw/${lang}/run0.jpg`);
   phone(c, shot, 520, 690, 540, -0.08);
   // big joystick + thumb hint
   const jx = 830;
@@ -791,8 +791,8 @@ async function poster8(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   gradientBg(c, W, H, '#3a2a12', '#120c06');
   rays(c, 540, 700, '#ffd45e', 0.09, 20);
   glow(c, 540, 700, 640, 'rgba(255,190,60,0.45)');
-  const hub = await img(`../../store/raw/${lang}/hub.png`);
-  const shop = await img(`../../store/raw/${lang}/shop.png`);
+  const hub = await img(`../../store/raw/${lang}/hub.jpg`);
+  const shop = await img(`../../store/raw/${lang}/shop.jpg`);
   phone(c, hub, 330, 700, 470, -0.1);
   phone(c, shop, 750, 760, 470, 0.09);
   // coins + gems raining
@@ -837,7 +837,7 @@ async function poster8(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   band(c, COPY[lang][7]!);
 }
 
-async function feature(c: CanvasRenderingContext2D): Promise<void> {
+async function feature(c: CanvasRenderingContext2D, lang: Lang): Promise<void> {
   const w = 1024;
   const h = 500;
   ground(c, theme('city'), w, h, 2, 0.3, 0.5);
@@ -867,7 +867,12 @@ async function feature(c: CanvasRenderingContext2D): Promise<void> {
   mascot(c, 250, 260, 330, { gun: -0.45 });
   pet(c, 'ember', 105, 400, 5, 0.3, 1);
   pet(c, 'sparky', 405, 405, 5, 0, -1);
-  logo(c, 715, 250, 92, -0.06);
+  logo(c, 715, 230, 92, -0.06);
+  c.save();
+  c.translate(715, 350);
+  c.rotate(-0.06);
+  outlined(c, TAGLINE[lang], 0, 0, 52, 470, '#fff6d6', INK, headFont, headSpacing);
+  c.restore();
 }
 
 const POSTERS = [poster1, poster2, poster3, poster4, poster5, poster6, poster7, poster8];
@@ -881,10 +886,16 @@ declare global {
 window.renderArt = async (kind, lang) => {
   headFont = `${LANG_FONT[lang]}, ${FONT}`;
   headSpacing = SPACING[lang];
-  await Promise.all(['Fredoka', 'RoundedJP', 'NotoSC', 'Baloo'].map((f) => document.fonts.load(`700 100px ${f}`)));
+  await Promise.all(
+    ['Fredoka', 'RoundedJP', 'NotoSC', 'Baloo', 'FredokaX', 'NotoTC', 'BalooVI', 'BalooAR', 'Jua', 'Mitr'].map((f) =>
+      document.fonts.load(`700 100px ${f}`),
+    ),
+  );
   const isFeature = kind === 'feature';
   const [cv, c] = canvas(isFeature ? 1024 : W, isFeature ? 500 : H);
-  if (isFeature) await feature(c);
+  // Arabic headlines read right to left (centred, so only punctuation moves).
+  c.direction = lang === 'ar' ? 'rtl' : 'ltr';
+  if (isFeature) await feature(c, lang);
   else await POSTERS[Number(kind)]!(c, lang);
   document.getElementById('out')!.append(cv);
   // JPEG: Google Play wants screenshots and the feature graphic without alpha.

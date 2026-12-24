@@ -29,6 +29,25 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ---
 
+## Phase 12.5 — 20 languages: game + store listing ✅
+
+**Game.** Five languages added: العربية, ไทย, 繁體中文, Bahasa Melayu and Filipino. That makes 20: English, Português, Español, 简体中文, 日本語, 한국어, Русский, Bahasa Indonesia, Deutsch, Français, हिन्दी, العربية, Türkçe, ไทย, Tiếng Việt, Italiano, Polski, 繁體中文, Bahasa Melayu, Filipino.
+- Settings lists them in that order. The first start still follows the phone's language, now also for zh-TW / zh-HK / zh-Hant (Traditional Chinese), `in` (older Android code for Indonesian) and `tl` (Filipino). Anything else falls back to English.
+- `strings.ts` keeps one column per language in `COLS` order, so the picker order is free.
+- Arabic keeps the same layout; each piece of text takes its own direction (`unicode-bidi: plaintext`), so it reads right to left with punctuation in place.
+
+**Store.** `store/listings/` has 20 folders (ko-KR, ar, tr-TR, th, vi, it-IT, pl-PL, zh-TW, ms-MY and fil are new).
+- Each folder holds a localized store name ("Gunmunch: " plus a short line in that language, at most 30 characters), short and full description, 8 posters and its own feature graphic, with the line under the logo.
+- `translations.csv` has the 19 languages besides English.
+- New tools:
+  - `scripts/store-art/fonts.mjs` downloads the headline font subsets: Jua, Baloo Bhaijaan 2, Mitr, Noto Sans TC, Baloo 2 for Vietnamese, Fredoka with Latin Extended.
+  - `scripts/store-art/raw.cjs` takes the game screenshots in each language.
+- The raw screenshots are JPEG now.
+
+App version 1.0.4 (versionCode 5).
+
+**Checked.** Hub, Settings, Shop and Gear screens in Arabic, Thai and Filipino; contact sheets of all new posters and feature graphics. Content names (skills, worlds, bosses) stay in English, as before.
+
 ## Phase 12.4 — Package `com.gunmunch.game` + AAB on GitHub Releases ✅
 
 - The Android package is now `com.gunmunch.game` (the ID the app has in the Play Console): `capacitor.config.json`, `applicationId`/`namespace`, Java package, `strings.xml`.
