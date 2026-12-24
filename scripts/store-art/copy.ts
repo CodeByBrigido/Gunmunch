@@ -1,10 +1,10 @@
 /**
- * Poster headlines for the Google Play listings: the 10 most spoken
- * languages that the game itself supports (Arabic and Bengali are left out
- * because the game has no Arabic or Bengali text). Content names (worlds,
- * bosses) stay in English, as in the game.
+ * Poster headlines for the Google Play listings, in the game's 20 languages.
+ * Content names (worlds, bosses) stay in English, as in the game.
+ * After changing a text, run node scripts/store-art/fonts.cjs (the headline
+ * fonts are subsets holding only the characters used here).
  */
-export const STORE_LANGS = ['en', 'pt', 'es', 'fr', 'de', 'ru', 'id', 'ja', 'zh', 'hi'] as const;
+export const STORE_LANGS = ['en', 'pt', 'es', 'fr', 'de', 'ru', 'id', 'ja', 'zh', 'hi', 'ko', 'ar', 'tr', 'th', 'vi', 'it', 'pl', 'zh-Hant', 'ms', 'fil'] as const;
 export type Lang = (typeof STORE_LANGS)[number];
 
 type Lines = readonly [string, string];
@@ -110,6 +110,106 @@ export const COPY: Record<Lang, readonly Lines[]> = {
     ['एक अंगूठा', 'नॉन-स्टॉप एक्शन'],
     ['डेली क्वेस्ट', 'और लूट बॉक्स'],
   ],
+  ko: [
+    ['호드에서', '살아남아라!'],
+    ['거대 보스를', '물리쳐라'],
+    ['13가지 스킬', '진화'],
+    ['에픽 장비', '수집'],
+    ['펫이 함께', '싸운다'],
+    ['10개 월드', '탐험'],
+    ['한 손가락', '논스톱 액션'],
+    ['일일 퀘스트와', '전리품 상자'],
+  ],
+  ar: [
+    ['انجُ من', 'الحشود!'],
+    ['اهزم', 'زعماء عمالقة'],
+    ['طوّر', '13 مهارة'],
+    ['اجمع', 'عتادًا ملحميًا'],
+    ['رفاق يقاتلون', 'إلى جانبك'],
+    ['استكشف', '10 عوالم'],
+    ['إصبع واحد', 'أكشن بلا توقف'],
+    ['مهام يومية', 'وصناديق غنائم'],
+  ],
+  tr: [
+    ['SÜRÜDEN', 'KURTUL!'],
+    ['DEV BOSSLARI', 'YEN'],
+    ['13 YETENEĞİ', 'EVRİMLEŞTİR'],
+    ['DESTANSI', 'EKİPMAN TOPLA'],
+    ['EVCİL DOSTLAR', 'YANINDA SAVAŞIR'],
+    ['10 DÜNYAYI', 'KEŞFET'],
+    ['TEK PARMAK', 'DURMAYAN AKSİYON'],
+    ['GÜNLÜK GÖREV', 'VE SANDIKLAR'],
+  ],
+  th: [
+    ['เอาชีวิตรอด', 'จากฝูงศัตรู!'],
+    ['ล้ม', 'บอสยักษ์'],
+    ['วิวัฒนาการ', '13 สกิล'],
+    ['สะสม', 'อุปกรณ์มหากาพย์'],
+    ['สัตว์เลี้ยง', 'สู้เคียงข้างคุณ'],
+    ['สำรวจ', '10 โลก'],
+    ['นิ้วเดียว', 'แอ็กชันไม่หยุด'],
+    ['เควสต์รายวัน', 'และกล่องรางวัล'],
+  ],
+  vi: [
+    ['SỐNG SÓT', 'TRƯỚC BẦY QUÁI!'],
+    ['HẠ GỤC', 'TRÙM KHỔNG LỒ'],
+    ['TIẾN HÓA', '13 KỸ NĂNG'],
+    ['SƯU TẬP', 'TRANG BỊ SỬ THI'],
+    ['THÚ CƯNG', 'CHIẾN ĐẤU CÙNG BẠN'],
+    ['KHÁM PHÁ', '10 THẾ GIỚI'],
+    ['MỘT NGÓN TAY', 'CHIẾN KHÔNG NGỪNG'],
+    ['NHIỆM VỤ NGÀY', 'VÀ RƯƠNG BÁU'],
+  ],
+  it: [
+    ['SOPRAVVIVI', "ALL'ORDA!"],
+    ['SCONFIGGI', 'BOSS GIGANTI'],
+    ['EVOLVI', '13 ABILITÀ'],
+    ['COLLEZIONA', 'EQUIP EPICO'],
+    ['I CUCCIOLI', 'LOTTANO CON TE'],
+    ['ESPLORA', '10 MONDI'],
+    ['UN SOLO POLLICE', 'AZIONE NO-STOP'],
+    ['MISSIONI', 'E CASSE PREMIO'],
+  ],
+  pl: [
+    ['PRZETRWAJ', 'HORDĘ!'],
+    ['POKONAJ', 'WIELKICH BOSSÓW'],
+    ['ROZWIŃ', '13 UMIEJĘTNOŚCI'],
+    ['ZBIERAJ', 'EPICKI EKWIPUNEK'],
+    ['ZWIERZAKI', 'WALCZĄ Z TOBĄ'],
+    ['ODKRYJ', '10 ŚWIATÓW'],
+    ['JEDEN KCIUK', 'AKCJA BEZ PRZERWY'],
+    ['ZADANIA', 'I SKRZYNIE ŁUPÓW'],
+  ],
+  'zh-Hant': [
+    ['抵禦怪潮', '活下去！'],
+    ['擊敗', '巨型首領'],
+    ['進化', '13 種技能'],
+    ['收集', '史詩裝備'],
+    ['寵物', '與你並肩作戰'],
+    ['探索', '10 個世界'],
+    ['單指操作', '動作不停歇'],
+    ['每日任務', '和戰利品寶箱'],
+  ],
+  ms: [
+    ['KEKAL HIDUP', 'DARI GEROMBOLAN!'],
+    ['TEWASKAN', 'BOS GERGASI'],
+    ['EVOLUSIKAN', '13 KEMAHIRAN'],
+    ['KUMPUL', 'KELENGKAPAN EPIK'],
+    ['RAKAN SETIA', 'BERJUANG BERSAMA'],
+    ['TEROKA', '10 DUNIA'],
+    ['SATU IBU JARI', 'AKSI TANPA HENTI'],
+    ['MISI HARIAN', '& PETI GANJARAN'],
+  ],
+  fil: [
+    ['MAKALIGTAS', 'SA KAWAN!'],
+    ['TALUNIN', 'ANG MGA BOSS'],
+    ['I-EVOLVE', 'ANG 13 SKILL'],
+    ['MANGOLEKTA', 'NG EPIKONG GAMIT'],
+    ['MGA ALAGA', 'KASAMA SA LABAN'],
+    ['TUKLASIN', 'ANG 10 MUNDO'],
+    ['ISANG DALIRI', 'NONSTOP NA AKSYON'],
+    ['DAILY QUEST', 'AT LOOT BOX'],
+  ],
 };
 
 export const AUTO_AIM: Record<Lang, string> = {
@@ -123,9 +223,43 @@ export const AUTO_AIM: Record<Lang, string> = {
   ja: 'オートエイム',
   zh: '自动瞄准',
   hi: 'ऑटो निशाना',
+  ko: '자동 조준',
+  ar: 'تصويب تلقائي',
+  tr: 'OTOMATİK NİŞAN',
+  th: 'เล็งอัตโนมัติ',
+  vi: 'TỰ NGẮM',
+  it: 'MIRA AUTO',
+  pl: 'AUTOCELOWANIE',
+  'zh-Hant': '自動瞄準',
+  ms: 'BIDIKAN AUTO',
+  fil: 'AUTO-AIM',
 };
 
-/** Headline font per language (Fredoka has Latin only). */
+/** Line under the logo on the feature graphic (the store name's second half). */
+export const TAGLINE: Record<Lang, string> = {
+  en: 'HORDE SURVIVOR',
+  pt: 'SOBREVIVA À HORDA',
+  es: 'SOBREVIVE A LA HORDA',
+  fr: 'SURVIS À LA HORDE',
+  de: 'ÜBERLEBE DIE HORDE',
+  ru: 'ВЫЖИВИ В ОРДЕ',
+  id: 'BERTAHAN DARI HORDE',
+  ja: '群れサバイバル',
+  zh: '怪潮生存',
+  hi: 'भीड़ से बचो',
+  ko: '호드 서바이벌',
+  ar: 'النجاة من الحشود',
+  tr: 'SÜRÜDEN KURTUL',
+  th: 'เอาชีวิตรอดจากฝูง',
+  vi: 'SINH TỒN BẦY QUÁI',
+  it: "SOPRAVVIVI ALL'ORDA",
+  pl: 'PRZETRWAJ HORDĘ',
+  'zh-Hant': '怪潮生存',
+  ms: 'KEKAL HIDUP',
+  fil: 'LABANAN ANG KAWAN',
+};
+
+/** Headline font per language: the CSS family names in index.html (see fonts.cjs). */
 export const LANG_FONT: Record<Lang, string> = {
   en: 'Fredoka',
   pt: 'Fredoka',
@@ -137,7 +271,20 @@ export const LANG_FONT: Record<Lang, string> = {
   ja: 'RoundedJP',
   zh: 'NotoSC',
   hi: 'Baloo',
+  ko: 'Jua',
+  ar: 'BalooAR',
+  tr: 'FredokaX',
+  th: 'Mitr',
+  vi: 'BalooVI',
+  it: 'FredokaX',
+  pl: 'FredokaX',
+  'zh-Hant': 'NotoTC',
+  ms: 'FredokaX',
+  fil: 'FredokaX',
 };
 
 /** Letter spacing (× size): scripts that join or have no case get none. */
-export const SPACING: Record<Lang, number> = { en: 0.05, pt: 0.05, es: 0.05, fr: 0.05, de: 0.05, id: 0.05, ru: 0.03, ja: 0, zh: 0.02, hi: 0 };
+export const SPACING: Record<Lang, number> = {
+  en: 0.05, pt: 0.05, es: 0.05, fr: 0.05, de: 0.05, id: 0.05, ru: 0.03, ja: 0, zh: 0.02, hi: 0,
+  ko: 0.02, ar: 0, tr: 0.05, th: 0, vi: 0.03, it: 0.05, pl: 0.05, 'zh-Hant': 0.02, ms: 0.05, fil: 0.05,
+};
