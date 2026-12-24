@@ -44,6 +44,8 @@ The plan itself is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
   - `scripts/store-art/raw.cjs` takes the game screenshots in each language.
 - The raw screenshots are JPEG now.
 
+App version 1.0.4 (versionCode 5).
+
 **Checked.** Hub, Settings, Shop and Gear screens in Arabic, Thai and Filipino; contact sheets of all new posters and feature graphics. Content names (skills, worlds, bosses) stay in English, as before.
 
 ## Phase 12.4 — Package `com.gunmunch.game` + AAB on GitHub Releases ✅
