@@ -12,6 +12,8 @@ function boot(): void {
   }
   const app = new GameApp(canvas, surface, uiRoot, readUrlOptions(window.location.search));
   app.start();
+  // The store pictures stage their screens through this (tools/mural).
+  if (import.meta.env.DEV) Object.assign(window, { app });
 }
 
 boot();
