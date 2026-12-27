@@ -67,7 +67,9 @@ try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
         apply plugin: 'com.google.gms.google-services'
+        // Only the Play version sends statistics: the debug app has no Firebase configuration.
+        tasks.configureEach { if (name == 'processDebugGoogleServices') enabled = false }
     }
 } catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+    logger.info("google-services.json not found, google-services plugin not applied. No usage statistics (docs/MEASUREMENT.md)")
 }

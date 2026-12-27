@@ -5,6 +5,7 @@
  */
 import { AdMob, AdmobConsentStatus, RewardAdPluginEvents } from '@capacitor-community/admob';
 import type { AdService } from '../ui/AdPlayer';
+import { measureVideo, measureWhere } from './measure';
 
 /** Gunmunch's rewarded ad unit (the AdMob app ID is in AndroidManifest.xml). */
 export const REWARDED_UNIT = 'ca-app-pub-1380848367835628/3330683293';
@@ -35,6 +36,7 @@ export class NativeAds implements AdService {
   async init(): Promise<void> {
     try {
       let info = await AdMob.requestConsentInfo();
+      measureWhere(info.status);
       if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) info = await AdMob.showConsentForm();
       this.allowed = info.canRequestAds;
       this.privacyRequired = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
@@ -98,6 +100,7 @@ export class NativeAds implements AdService {
       });
       this.hooks.showing(false);
       if (earned) this.hooks.watched();
+      measureVideo('video', earned);
       return earned;
     } finally {
       this.busy = false;

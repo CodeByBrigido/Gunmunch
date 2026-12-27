@@ -37,6 +37,7 @@ import { RouletteScreen } from '../ui/RouletteScreen';
 import { heroLook } from '../meta/heroLook';
 import { activePet } from '../meta/pets';
 import { AudioService } from '../audio/AudioService';
+import { measureEnd } from '../platform/measure';
 
 /** What the last finished run paid, kept so the ×2 video can add it again. */
 interface Payout {
@@ -465,6 +466,7 @@ export class GameApp {
   /** Saves the finished run right away (closing the app keeps the rewards). */
   private finishRun(): { rewards: RunRewards; info: ResultsInfo; report: RunReport } {
     const report = buildRunReport(this.run.state);
+    measureEnd(this.request.kind, report.level, report.outcome === 'victory');
     const ctx = this.runContext;
     const rewards = runRewards(this.save.data, report, new Date(), ctx);
     let res: ReturnType<typeof applyRun> | null = null;
