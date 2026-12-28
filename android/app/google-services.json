@@ -1,0 +1,352 @@
+{
+  "project_info": {
+    "project_number": "569067509649",
+    "project_id": "brigido-studio",
+    "storage_bucket": "brigido-studio.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:90fd9684ab0573cfec6c30",
+        "android_client_info": {
+          "package_name": "com.aerohubtycoon.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:cb2e686291ea724fec6c30",
+        "android_client_info": {
+          "package_name": "com.battlebeyonddawn.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:d8a06bc842536fcdec6c30",
+        "android_client_info": {
+          "package_name": "com.bikesafari.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:c70a313e28d6f29aec6c30",
+        "android_client_info": {
+          "package_name": "com.capyzooka.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:c1ccc6da03c55cf1ec6c30",
+        "android_client_info": {
+          "package_name": "com.cubelings.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:4221056b91672741ec6c30",
+        "android_client_info": {
+          "package_name": "com.deepgold.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:21f6ce2965f0244fec6c30",
+        "android_client_info": {
+          "package_name": "com.downtownrunner.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:7b9f9506e5826ac8ec6c30",
+        "android_client_info": {
+          "package_name": "com.eternalassault.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:b0e9e3a1dd10e943ec6c30",
+        "android_client_info": {
+          "package_name": "com.farmbrook.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:700232a78a7f39c7ec6c30",
+        "android_client_info": {
+          "package_name": "com.gearrampage.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:4142b6bb4de69c64ec6c30",
+        "android_client_info": {
+          "package_name": "com.gunmunch.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:c6fb3236c7a1e269ec6c30",
+        "android_client_info": {
+          "package_name": "com.hearthlight.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:48cc46cc0abf7ca3ec6c30",
+        "android_client_info": {
+          "package_name": "com.herorampage.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:723cfc7e3b82f779ec6c30",
+        "android_client_info": {
+          "package_name": "com.idlebladequest.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:97314f0a8a53e273ec6c30",
+        "android_client_info": {
+          "package_name": "com.sudokunova.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:70b7258e83a907baec6c30",
+        "android_client_info": {
+          "package_name": "com.terminaltakeoff.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:f004a985362c0e22ec6c30",
+        "android_client_info": {
+          "package_name": "com.warroad.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569067509649:android:34154cb151fdfe98ec6c30",
+        "android_client_info": {
+          "package_name": "com.wordmountain.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA816KrbG8GC6EfgabyLkyZk60Q7DFoTc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
